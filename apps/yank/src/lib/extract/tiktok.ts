@@ -47,6 +47,14 @@ async function get(url: string, ua: string, jar: Jar): Promise<Response> {
   }
 }
 
+async function readText(res: Response): Promise<string> {
+  try {
+    return await res.text();
+  } catch {
+    throw new ExtractError("upstream", "TikTok's page didn't finish loading");
+  }
+}
+
 export async function resolveShortLink(
   url: string,
 ): Promise<{ id: string; url: string }> {
@@ -303,14 +311,14 @@ async function fromDesktop(id: string): Promise<Post | ExtractError> {
   const jar: Jar = new Map();
   const url = `https://www.tiktok.com/@/video/${id}`;
   let res = await get(url, DESKTOP_UA, jar);
-  let html = await res.text();
+  let html = await readText(res);
   if (html.includes("_wafchallengeid")) {
     const answer = solveChallenge(html);
     if (!answer)
       return new ExtractError("upstream", "TikTok challenge unsolved");
     jar.set("_wafchallengeid", answer);
     res = await get(url, DESKTOP_UA, jar);
-    html = await res.text();
+    html = await readText(res);
   }
   if (res.status === 429) return new ExtractError("rate_limited");
   try {
@@ -325,7 +333,7 @@ async function fromMobile(id: string): Promise<Post> {
   const jar: Jar = new Map();
   const res = await get(`https://www.tiktok.com/@/video/${id}`, MOBILE_UA, jar);
   if (res.status === 429) throw new ExtractError("rate_limited");
-  const html = await res.text();
+  const html = await readText(res);
   return normalizeTikTok(detailFromHtml(html), jar.get("tt_chain_token"));
 }
 
