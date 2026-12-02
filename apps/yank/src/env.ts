@@ -8,7 +8,7 @@ export const env = createEnv({
       .default("development"),
   },
   client: {
-    NEXT_PUBLIC_SITE_URL: z.url().optional(),
+    NEXT_PUBLIC_SITE_URL: z.url(),
   },
   emptyStringAsUndefined: true,
   experimental__runtimeEnv: {
@@ -16,10 +16,3 @@ export const env = createEnv({
   },
   skipValidation: !!process.env.SKIP_ENV_VALIDATION,
 });
-
-/** Canonical origin, used for metadata and shareable links. */
-export const siteUrl =
-  env.NEXT_PUBLIC_SITE_URL ??
-  (env.NODE_ENV === "production"
-    ? "https://yank.prudentbird.com"
-    : "http://localhost:3000");
