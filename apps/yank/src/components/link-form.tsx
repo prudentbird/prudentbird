@@ -51,6 +51,7 @@ export function LinkForm({
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const submitted = useRef<string | null>(null);
   const hintId = useId();
   const [value, setValue] = useState(initialUrl ?? "");
   const [hint, setHint] = useState<Hint | null>(null);
@@ -82,6 +83,7 @@ export function LinkForm({
     }
     setHint(null);
     setSuggestion(null);
+    submitted.current = text;
     tug();
     const href = `/?url=${encodeURIComponent(text)}` as const;
     startTransition(() => {
@@ -143,7 +145,8 @@ export function LinkForm({
       });
       if (status?.state !== "granted") return;
       const text = (await navigator.clipboard.readText()).trim();
-      if (text && parseLink(text).ok) setSuggestion(text);
+      if (text && text !== submitted.current && parseLink(text).ok)
+        setSuggestion(text);
     } catch {}
   }
 
@@ -184,6 +187,7 @@ export function LinkForm({
           onFocus={detectClipboard}
           onChange={(e) => {
             setValue(e.target.value);
+            setSuggestion(null);
             if (hint) setHint(null);
           }}
           onPaste={(e) => {
