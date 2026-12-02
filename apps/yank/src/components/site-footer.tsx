@@ -14,7 +14,7 @@ export function SiteFooter() {
         href="https://prudentbird.com"
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center rounded-sm underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        className="inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 transition-colors hover:text-foreground"
       >
         prudentbird
       </a>
