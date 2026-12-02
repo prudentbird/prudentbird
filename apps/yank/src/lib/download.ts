@@ -37,12 +37,19 @@ export async function fetchWithProgress(
   const chunks: Uint8Array<ArrayBuffer>[] = [];
   let received = 0;
   onProgress(0, total);
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.length;
-    onProgress(received, total);
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.length;
+      onProgress(received, total);
+    }
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    throw new DownloadError(
+      "Network error. Check your connection and try again.",
+    );
   }
   return new Blob(chunks, { type });
 }
