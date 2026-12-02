@@ -39,7 +39,18 @@ function shortLabel(url: string): string {
   return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\?.*$/, "");
 }
 
-export function LinkForm({ initialUrl }: { initialUrl?: string }) {
+export function LinkForm({
+  initialUrl,
+  activeUrl,
+  onNavigate,
+}: {
+  /** The ?url= the server rendered. */
+  initialUrl?: string;
+  /** The link being shown or fetched, ahead of the server (optimistic). */
+  activeUrl?: string;
+  /** Called inside the navigation transition with the link being loaded. */
+  onNavigate: (url: string | undefined) => void;
+}) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const hintId = useId();
@@ -80,6 +91,7 @@ export function LinkForm({ initialUrl }: { initialUrl?: string }) {
     tug();
     const href = `/?url=${encodeURIComponent(text)}` as const;
     startTransition(() => {
+      onNavigate(text);
       if (text === initialUrl) router.refresh();
       else router.push(href, { scroll: false });
     });
@@ -174,7 +186,7 @@ export function LinkForm({ initialUrl }: { initialUrl?: string }) {
           autoCorrect="off"
           autoCapitalize="off"
           spellCheck={false}
-          autoFocus={!initialUrl}
+          autoFocus={!activeUrl}
           placeholder="Paste an X or TikTok link"
           value={value}
           aria-invalid={hint ? true : undefined}
@@ -210,7 +222,10 @@ export function LinkForm({ initialUrl }: { initialUrl?: string }) {
               setHint(null);
               inputRef.current?.focus();
               if (initialUrl)
-                startTransition(() => router.push("/", { scroll: false }));
+                startTransition(() => {
+                  onNavigate(undefined);
+                  router.push("/", { scroll: false });
+                });
             }}
           >
             <XIcon />
@@ -265,7 +280,7 @@ export function LinkForm({ initialUrl }: { initialUrl?: string }) {
               </span>
             </span>
           </button>
-        ) : !initialUrl ? (
+        ) : !activeUrl ? (
           <p className="hidden text-muted-foreground pointer-fine:block">
             or press{" "}
             <kbd className="rounded border bg-card px-1.5 py-0.5 font-mono text-xs">
