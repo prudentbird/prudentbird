@@ -21,6 +21,9 @@ export const metadata: Metadata = {
   title: { default: title, template: `%s · ${siteName}` },
   description,
   applicationName: siteName,
+  // video.twimg.com refuses requests with a foreign Referer, so previews
+  // and copied links only work when we send none.
+  referrer: "no-referrer",
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName, title, description, url: "/" },
   twitter: { card: "summary_large_image", title, description },
