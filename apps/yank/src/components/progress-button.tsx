@@ -80,7 +80,11 @@ export function ProgressButton({
         aria-label={
           running
             ? `${label}: ${pct === null ? "starting" : `${pct}%`}. Press to cancel.`
-            : label
+            : state.kind === "done"
+              ? "Saved"
+              : state.kind === "error"
+                ? `Retry ${label.toLowerCase()}`
+                : label
         }
         className={cn(
           "w-full min-w-32 tabular-nums",
