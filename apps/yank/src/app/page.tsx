@@ -41,8 +41,8 @@ export async function generateMetadata({
     title,
     description,
     robots: { index: false },
-    openGraph: { title, description },
-    twitter: { title, description },
+    openGraph: { type: "website", siteName: "Yank", title, description },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
