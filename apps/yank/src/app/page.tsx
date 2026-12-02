@@ -1,4 +1,7 @@
+import { Suspense } from "react";
 import { LinkForm } from "~/components/link-form";
+import { Result } from "~/components/result";
+import { ResultSkeleton } from "~/components/result-skeleton";
 import { cn } from "~/lib/utils";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -36,6 +39,11 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           </div>
           <LinkForm initialUrl={input} />
         </section>
+        {input ? (
+          <Suspense key={input} fallback={<ResultSkeleton />}>
+            <Result input={input} />
+          </Suspense>
+        ) : null}
     </main>
   );
 }
