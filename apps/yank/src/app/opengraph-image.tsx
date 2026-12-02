@@ -6,7 +6,6 @@ export const alt = "Yank. Paste a link, keep the file.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Geist, the site's typeface (SIL OFL, see assets/fonts/OFL.txt).
 const [regular, semibold] = await Promise.all([
   readFile(join(process.cwd(), "assets/fonts/Geist-Regular.ttf")),
   readFile(join(process.cwd(), "assets/fonts/Geist-SemiBold.ttf")),
@@ -28,8 +27,6 @@ export default function OpengraphImage() {
       }}
     >
       <div style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
-        {/* The pull ring from the logo, built from boxes so Satori keeps
-            it round: the logo's 24×32 viewBox at 3×. */}
         <div
           style={{
             display: "flex",

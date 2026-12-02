@@ -41,7 +41,6 @@
   --card-foreground: oklch(0.19 0.01 60);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.19 0.01 60);
-  /* ≥4.5:1 against the white label text. */
   --primary: oklch(0.555 0.2 36);
   --primary-foreground: oklch(0.99 0.005 60);
   --secondary: oklch(0.95 0.006 80);
@@ -80,7 +79,6 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
-    /* Results make the page scroll; don't let the scrollbar shift layout. */
     scrollbar-gutter: stable;
     color-scheme: light;
   }
@@ -114,7 +112,6 @@
   }
 }
 
-/* The pull cord in the logo tugs when a link is yanked. */
 @keyframes tug {
   0% {
     transform: scaleY(1);
@@ -134,7 +131,6 @@ html[data-tugging] .logo-cord {
   animation: tug 520ms var(--ease-out-quint);
 }
 
-/* Download button: a gentle nudge on the arrow while bytes arrive. */
 @keyframes bounce-down {
   0%,
   100% {
@@ -149,7 +145,6 @@ html[data-tugging] .logo-cord {
   animation: bounce-down 900ms ease-in-out infinite;
 }
 
-/* Unknown length: a sliver that sweeps across. */
 @keyframes indeterminate {
   0% {
     transform: translateX(-100%) scaleX(0.3);

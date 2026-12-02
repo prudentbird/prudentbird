@@ -4,7 +4,6 @@ import { CheckIcon, LinkIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 
-/** Copies a link; `path` values are made absolute against this origin. */
 export function CopyButton({
   value,
   label,

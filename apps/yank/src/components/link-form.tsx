@@ -44,11 +44,8 @@ export function LinkForm({
   activeUrl,
   onNavigate,
 }: {
-  /** The ?url= the server rendered. */
   initialUrl?: string;
-  /** The link being shown or fetched, ahead of the server (optimistic). */
   activeUrl?: string;
-  /** Called inside the navigation transition with the link being loaded. */
   onNavigate: (url: string | undefined) => void;
 }) {
   const router = useRouter();
@@ -113,12 +110,10 @@ export function LinkForm({
       }
       take(text);
     } catch {
-      // Permission denied: fall back to the native paste gesture.
       inputRef.current?.focus();
     }
   }
 
-  // Paste anywhere on the page, and "/" to jump to the field.
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       if (isEditable(e.target)) return;
@@ -143,8 +138,7 @@ export function LinkForm({
     };
   });
 
-  // When clipboard access is already granted, offer a link that's sitting
-  // there. Never prompts: we only read if the browser says it's allowed.
+  // Only read the clipboard when already granted, so focusing never prompts.
   async function detectClipboard() {
     if (value.trim()) return;
     try {

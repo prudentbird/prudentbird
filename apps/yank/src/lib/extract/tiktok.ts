@@ -8,19 +8,10 @@ import {
 } from "./types";
 
 /*
- * TikTok has no public API for this. We read the post page the web app
- * server-renders:
- *
- *   1. Desktop page → `__UNIVERSAL_DATA_FOR_REHYDRATION__` →
- *      `webapp.video-detail.itemInfo.itemStruct`. It lists every encode in
- *      `video.bitrateInfo`. TikTok sometimes answers with a WAF page instead:
- *      a SHA-256 proof of work we solve and send back as a cookie.
- *   2. Mobile page → `<script id="api-data">` → `videoDetail`. One encode
- *      only, but a different code path, so it's the fallback.
- *
- * Play URLs are the web player's (no watermark). The CDN only serves them
- * with the `tt_chain_token` cookie from the page response and a tiktok.com
- * Referer, so downloads go through our proxy with that token.
+ * No public API: we parse the server-rendered post page. The desktop page
+ * lists every encode but may serve a SHA-256 WAF challenge; the mobile page
+ * (one encode) is the fallback. Play URLs need the page's tt_chain_token
+ * cookie and a tiktok.com Referer, so files are proxied.
  */
 
 const DESKTOP_UA =
@@ -63,7 +54,6 @@ async function get(url: string, ua: string, jar: Jar): Promise<Response> {
   }
 }
 
-/** vm./vt. and /t/ links redirect to the full post URL. */
 export async function resolveShortLink(
   url: string,
 ): Promise<{ id: string; url: string }> {
@@ -127,7 +117,6 @@ interface Detail {
   itemInfo?: { itemStruct?: ItemStruct };
 }
 
-/** Pull the post detail out of either page flavour. */
 export function detailFromHtml(html: string): Detail | undefined {
   const universal = script(html, "__UNIVERSAL_DATA_FOR_REHYDRATION__") as
     { __DEFAULT_SCOPE__?: Record<string, unknown> } | undefined;
@@ -217,7 +206,7 @@ function videoVariants(v: NonNullable<ItemStruct["video"]>): Variant[] {
     const quality = isHevc ? `${res} HEVC` : res;
     const size = Number(b.PlayAddr?.DataSize) || undefined;
     const key = `${quality}`;
-    if (seen.has(key)) continue; // keep the highest bitrate per label
+    if (seen.has(key)) continue;
     seen.add(key);
     out.push({
       quality,
@@ -242,7 +231,6 @@ function videoVariants(v: NonNullable<ItemStruct["video"]>): Variant[] {
       url: v.playAddr,
     });
   }
-  // H.264 first (plays everywhere), then by resolution and bitrate.
   return out.sort(
     (a, b) =>
       Number(a.quality.includes("HEVC")) - Number(b.quality.includes("HEVC")) ||
@@ -359,7 +347,6 @@ export const tiktok: Extractor = {
   async extract(id) {
     const desktop = await fromDesktop(id);
     if (!(desktop instanceof ExtractError)) return desktop;
-    // Definitive answers (missing, private, no media) don't need a retry.
     if (desktop.code !== "upstream" && desktop.code !== "rate_limited")
       throw desktop;
     try {

@@ -1,11 +1,6 @@
 import "server-only";
 
-/*
- * A fixed-window counter per key, kept in memory. On Vercel each warm
- * instance has its own map, so this caps bursts from one client rather
- * than enforcing a global quota. That's the intent: cheap abuse protection
- * without a datastore.
- */
+// In memory, so per Vercel instance: it caps bursts, not a global quota.
 
 const windows = new Map<string, { start: number; count: number }>();
 

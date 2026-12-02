@@ -6,8 +6,6 @@ import {
   type Variant,
 } from "./types";
 
-/* The public syndication endpoint behind embedded posts. No auth; the token
- * is derived from the id the same way the embed script does it. */
 export function syndicationToken(id: string): string {
   return ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "");
 }
@@ -110,7 +108,6 @@ function videoMedia(m: XMedia): Media {
   };
 }
 
-/** Text without the trailing t.co media links X appends. */
 function cleanText(tweet: XTweet): string {
   const text = tweet.text ?? "";
   const [start, end] = tweet.display_text_range ?? [0, text.length];
@@ -153,7 +150,6 @@ export function normalizeX(json: unknown, id: string): Post {
   }
   if (!tweet.user) throw new ExtractError("not_found");
 
-  // A post that only quotes another post with media: use the quoted media.
   const source =
     tweet.mediaDetails?.length || !tweet.quoted_tweet?.mediaDetails?.length
       ? tweet
@@ -184,7 +180,6 @@ export function normalizeX(json: unknown, id: string): Post {
 
 const TIMEOUT = 8000;
 
-/** Fill in byte sizes with parallel HEADs. Best effort, never throws. */
 async function addSizes(post: Post): Promise<void> {
   const jobs = post.media.flatMap((m) =>
     m.kind === "photo"

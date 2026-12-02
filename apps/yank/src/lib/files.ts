@@ -1,5 +1,3 @@
-/* Shared by the proxy route (server) and the download UI (client). */
-
 const EXACT_HOSTS = new Set(["video.twimg.com", "pbs.twimg.com"]);
 
 const TIKTOK_CDN_SUFFIXES = [
@@ -14,7 +12,6 @@ const TIKTOK_CDN_SUFFIXES = [
   ".muscdn.com",
 ];
 
-/** Media hosts we're willing to stream through. Nothing else. */
 export function isAllowedMediaUrl(raw: string): boolean {
   let url: URL;
   try {
@@ -57,7 +54,6 @@ export interface FileRequest {
   download?: boolean;
 }
 
-/** Same-origin URL that streams a media file through the proxy. */
 export function fileHref({ url, name, token, download }: FileRequest): string {
   const params = new URLSearchParams({ u: url, n: name });
   if (token) params.set("t", token);

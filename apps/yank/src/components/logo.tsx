@@ -1,9 +1,5 @@
 import { cn } from "~/lib/utils";
 
-/**
- * A pull ring on a cord. The cord stretches and snaps back whenever a link
- * is yanked (see `.tug` in globals.css), driven by `data-tugging` on <html>.
- */
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>

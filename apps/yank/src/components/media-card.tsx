@@ -7,7 +7,6 @@ import { fetchWithProgress, formatBytes, saveBlob } from "~/lib/download";
 import type { MediaView } from "~/lib/present";
 import { cn } from "~/lib/utils";
 
-/** Files past this go through a plain navigation so the browser streams them to disk. */
 const IN_MEMORY_LIMIT = 300 * 1024 * 1024;
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -26,7 +25,6 @@ function useReducedMotion(): boolean {
 
 function Preview({ media }: { media: MediaView }) {
   const reduced = useReducedMotion();
-  // GIFs loop silently, unless motion is reduced: then they wait for play.
   const autoLoop = media.kind === "gif" && !reduced;
   const ratio =
     media.width && media.height

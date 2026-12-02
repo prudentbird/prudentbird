@@ -1,6 +1,3 @@
-/* Client-side download helpers: fetch through the proxy with progress,
- * then hand the browser a blob to save. */
-
 export class DownloadError extends Error {
   constructor(
     message: string,

@@ -25,12 +25,7 @@ function fail(status: number, message: string) {
   });
 }
 
-/**
- * Streams an allowlisted media file back with a filename. Previews use it
- * inline (TikTok's CDN won't serve browsers directly), downloads add `dl=1`.
- */
 export async function GET(request: Request) {
-  // Video previews issue several range requests while seeking.
   if (!rateLimit(`file:${clientIp(request.headers)}`, 240)) {
     return fail(429, "Too many requests. Try again in a minute.");
   }
@@ -70,7 +65,6 @@ export async function GET(request: Request) {
     const location = upstream.headers.get("location");
     if (upstream.status >= 300 && upstream.status < 400 && location) {
       url = new URL(location, url).toString();
-      // Redirects must stay on the allowlist too.
       if (!isAllowedMediaUrl(url))
         return fail(502, "The source redirected somewhere unexpected.");
       continue;

@@ -11,11 +11,6 @@ export { parseLink } from "./link";
 export type ExtractResult =
   { ok: true; post: Post } | { ok: false; code: ExtractError["code"] };
 
-/**
- * Resolve whatever the user pasted into a normalized post. Expected
- * failures come back as a code instead of throwing, so the page can render
- * them; anything else is a bug and goes to the error boundary.
- */
 export const extract = cache(async (input: string): Promise<ExtractResult> => {
   const link = parseLink(input);
   if (!link.ok) return { ok: false, code: link.reason };
