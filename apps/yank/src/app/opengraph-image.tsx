@@ -13,10 +13,14 @@ const [regular, semibold] = await Promise.all([
 
 const ACCENT = "#c8431c";
 const RING = "#e5532a";
+const FERRULE = "#b23a17";
 
-const RING_SIZE = 240;
-const RING_STROKE = 34;
-const RING_TOP = 214;
+const RING_SIZE = 230;
+const RING_STROKE = 30;
+const CORD = 10;
+const CORD_LENGTH = 200;
+const FERRULE_W = 30;
+const FERRULE_H = 44;
 
 export default function OpengraphImage() {
   return new ImageResponse(
@@ -117,30 +121,38 @@ export default function OpengraphImage() {
       <div
         style={{
           position: "absolute",
-          right: 110,
-          top: 0,
+          right: 120,
+          top: -10,
           width: RING_SIZE,
-          height: RING_TOP + RING_SIZE,
           display: "flex",
-          justifyContent: "center",
+          flexDirection: "column",
+          alignItems: "center",
+          transform: "rotate(-8deg)",
+          transformOrigin: "50% 0",
         }}
       >
         <div
           style={{
-            position: "absolute",
-            top: -20,
-            width: 16,
-            height: RING_TOP + 20 + RING_STROKE / 2,
-            borderRadius: 8,
+            width: CORD,
+            height: CORD_LENGTH,
+            borderRadius: CORD / 2,
             background: RING,
           }}
         />
         <div
           style={{
-            position: "absolute",
-            top: RING_TOP,
+            width: FERRULE_W,
+            height: FERRULE_H,
+            marginTop: -6,
+            borderRadius: 10,
+            background: FERRULE,
+          }}
+        />
+        <div
+          style={{
             width: RING_SIZE,
             height: RING_SIZE,
+            marginTop: -8,
             borderRadius: 999,
             border: `${RING_STROKE}px solid ${RING}`,
           }}
