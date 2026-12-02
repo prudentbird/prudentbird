@@ -4,7 +4,13 @@ import { useOptimistic } from "react";
 import { LinkForm } from "~/components/link-form";
 import { cn } from "~/lib/utils";
 
-export function Hero({ initialUrl }: { initialUrl?: string }) {
+export function Hero({
+  initialUrl,
+  isMac,
+}: {
+  initialUrl?: string;
+  isMac: boolean;
+}) {
   const [activeUrl, setActiveUrl] = useOptimistic(initialUrl);
   const active = !!activeUrl;
 
@@ -35,6 +41,7 @@ export function Hero({ initialUrl }: { initialUrl?: string }) {
       </div>
       {active ? <h1 className="sr-only">Media in this post</h1> : null}
       <LinkForm
+        isMac={isMac}
         initialUrl={initialUrl}
         activeUrl={activeUrl}
         onNavigate={setActiveUrl}

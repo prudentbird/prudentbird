@@ -49,10 +49,14 @@ export default async function Home({
   searchParams: SearchParams;
 }) {
   const input = readUrl(await searchParams);
+  // Decided on the server so the shortcut hint doesn't flip after hydration.
+  const isMac = /Mac|iPhone|iPad/.test(
+    (await headers()).get("user-agent") ?? "",
+  );
 
   return (
     <main className="mx-auto w-full max-w-3xl px-[max(1rem,env(safe-area-inset-left))] pb-12">
-      <Hero initialUrl={input} />
+      <Hero initialUrl={input} isMac={isMac} />
       {input ? (
         <Suspense key={input} fallback={<ResultSkeleton />}>
           <Result input={input} />
