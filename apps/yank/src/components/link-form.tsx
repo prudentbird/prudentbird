@@ -4,7 +4,6 @@ import { ArrowRightIcon, ClipboardIcon, LoaderIcon, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Button } from "~/components/ui/button";
-import { useMounted } from "~/hooks/use-mounted";
 import { parseLink } from "~/lib/extract/link";
 import { cn } from "~/lib/utils";
 
@@ -40,10 +39,12 @@ function shortLabel(url: string): string {
 }
 
 export function LinkForm({
+  isMac,
   initialUrl,
   activeUrl,
   onNavigate,
 }: {
+  isMac: boolean;
   initialUrl?: string;
   activeUrl?: string;
   onNavigate: (url: string | undefined) => void;
@@ -54,9 +55,6 @@ export function LinkForm({
   const [value, setValue] = useState(initialUrl ?? "");
   const [hint, setHint] = useState<Hint | null>(null);
   const [suggestion, setSuggestion] = useState<string | null>(null);
-  const mounted = useMounted();
-  const canReadClipboard = mounted && !!navigator.clipboard?.readText;
-  const isMac = mounted && /Mac|iPhone|iPad/.test(navigator.platform);
   const [pending, startTransition] = useTransition();
 
   // Back/forward changes ?url= without remounting; follow it.
@@ -225,7 +223,7 @@ export function LinkForm({
             <XIcon />
           </Button>
         ) : null}
-        {!value && canReadClipboard ? (
+        {!value ? (
           <Button
             type="button"
             variant="secondary"
