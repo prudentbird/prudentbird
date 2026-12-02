@@ -44,17 +44,22 @@ export function ProgressButton({
     const controller = new AbortController();
     abort.current = controller;
     setState({ kind: "running", fraction: null });
+    let active = true;
     try {
       let last = -1;
       await run((fraction) => {
+        if (!active || controller.signal.aborted) return;
         const pct = fraction === null ? -1 : Math.floor(fraction * 100);
         if (pct === last) return;
         last = pct;
         setState({ kind: "running", fraction });
       }, controller.signal);
+      active = false;
       if (!controller.signal.aborted) setState({ kind: "done" });
     } catch (e) {
+      active = false;
       if (controller.signal.aborted) return;
+      controller.abort();
       setState({
         kind: "error",
         message: e instanceof Error ? e.message : "The download failed.",
