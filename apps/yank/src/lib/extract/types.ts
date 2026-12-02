@@ -35,7 +35,6 @@ export interface Post {
   text: string;
   thumbnail?: string;
   media: Media[];
-  /** TikTok's tt_chain_token: its CDN refuses play URLs without it. */
   token?: string;
 }
 
