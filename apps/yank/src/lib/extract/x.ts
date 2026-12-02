@@ -49,7 +49,7 @@ function photoMedia(m: XMedia): Media {
   const type = ext === "png" ? "image/png" : "image/jpeg";
   return {
     kind: "photo",
-    thumbnail: `${stem}?format=${ext}&name=small`,
+    thumbnail: `${stem}?format=${ext}&name=medium`,
     width,
     height,
     variants: [
