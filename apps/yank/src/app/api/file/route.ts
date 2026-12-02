@@ -84,7 +84,8 @@ export async function GET(request: Request) {
 
   const type = upstream.headers.get("content-type") ?? "";
   if (
-    !/^(video|image|audio)\/|^application\/octet-stream|^binary\//.test(type)
+    !/^(video|image|audio)\/|^application\/octet-stream|^binary\//.test(type) ||
+    /svg/i.test(type)
   ) {
     return fail(502, "The source didn't send a media file.");
   }
