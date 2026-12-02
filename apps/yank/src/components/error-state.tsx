@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { RetryButton } from "~/components/retry-button";
 import { buttonVariants } from "~/components/ui/button";
+import { siteOf } from "~/lib/extract/link";
 import type { ExtractErrorCode } from "~/lib/extract/types";
 import { cn } from "~/lib/utils";
 
@@ -91,12 +92,9 @@ const COPY: Record<
   },
 };
 
-function siteName(input: string): string {
-  return /tiktok/i.test(input)
-    ? "TikTok"
-    : /twitter|x\.com/i.test(input)
-      ? "X"
-      : "the site";
+function siteName(link: string | null): string {
+  const site = link ? siteOf(new URL(link).hostname) : null;
+  return site === "tiktok" ? "TikTok" : site === "x" ? "X" : "the site";
 }
 
 function href(input: string): string | null {
@@ -118,8 +116,8 @@ export function ErrorState({
   input: string;
 }) {
   const copy = COPY[code];
-  const site = siteName(input);
   const link = href(input);
+  const site = siteName(link);
   const Icon = copy.icon;
 
   return (
