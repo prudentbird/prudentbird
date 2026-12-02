@@ -68,7 +68,8 @@ export function saveBlob(blob: Blob, name: string) {
 
 export function formatBytes(bytes?: number): string | null {
   if (!bytes || bytes <= 0) return null;
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  if (bytes < 1023.5 * 1024)
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   const mb = bytes / (1024 * 1024);
   return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
 }
