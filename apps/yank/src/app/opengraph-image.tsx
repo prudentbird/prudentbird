@@ -1,0 +1,60 @@
+import { ImageResponse } from "next/og";
+
+export const alt = "Yank. Paste a link, keep the file.";
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
+
+export default function OpengraphImage() {
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "72px 88px",
+          background: "#faf8f4",
+          color: "#1f1b17",
+          fontFamily: "sans-serif",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
+          <svg width="66" height="120" viewBox="0 0 24 32">
+            <path d="M12 0v13" stroke="#e5532a" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="12" cy="21" r="7" fill="none" stroke="#e5532a" strokeWidth="3" />
+          </svg>
+          <div style={{ fontSize: 76, fontWeight: 700, letterSpacing: -4, marginTop: 4 }}>yank</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", fontSize: 104, fontWeight: 700, letterSpacing: -5, lineHeight: 1 }}>
+          <span>Paste a link.</span>
+          <span style={{ color: "#8a8178" }}>Keep the file.</span>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            height: 92,
+            padding: "0 14px 0 40px",
+            borderRadius: 999,
+            border: "2px solid #e5532a",
+            background: "#fff",
+            fontSize: 34,
+            color: "#8a8178",
+          }}
+        >
+          <span>x.com/… or tiktok.com/…</span>
+          <div style={{ display: "flex", width: 64, height: 64, borderRadius: 999, background: "#e5532a", alignItems: "center", justifyContent: "center" }}>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    ),
+    size,
+  );
+}
