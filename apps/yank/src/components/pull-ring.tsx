@@ -1,7 +1,5 @@
 import type { SVGProps } from "react";
 
-// Yank's mark. The logo, favicon and OG image all render this, so keep
-// any change here. Plain SVG so next/og can draw it too.
 export const PULL_RING_VIEWBOX = { width: 24, height: 34 };
 
 export function PullRing({

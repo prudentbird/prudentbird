@@ -1,7 +1,5 @@
 import "server-only";
 
-// In memory, so per Vercel instance: it caps bursts, not a global quota.
-
 const windows = new Map<string, { start: number; count: number }>();
 
 export function rateLimit(

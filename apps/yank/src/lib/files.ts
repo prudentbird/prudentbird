@@ -23,7 +23,6 @@ export function isAllowedMediaUrl(raw: string): boolean {
     return false;
   const host = url.hostname.toLowerCase();
   if (EXACT_HOSTS.has(host)) return true;
-  // The TikTok web player's video hosts: v16-webapp-prime.tiktok.com, …
   if (/^v\d+[\w-]*\.tiktok\.com$/.test(host)) return true;
   if (host === "www.tiktok.com" && url.pathname.startsWith("/aweme/v1/play/"))
     return true;
