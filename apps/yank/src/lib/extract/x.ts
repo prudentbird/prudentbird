@@ -115,9 +115,9 @@ function cleanText(tweet: XTweet): string {
     .slice(start, end)
     .join("")
     .replace(/\s*https:\/\/t\.co\/\w+$/, "")
-    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
     .trim();
 }
 
