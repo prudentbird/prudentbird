@@ -29,7 +29,8 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
               input ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
             )}
           >
-            <div className="overflow-hidden">
+            {/* Collapsed once a link is in: hidden from AT and tab order. */}
+            <div className="overflow-hidden" inert={!!input} aria-hidden={input ? true : undefined}>
               <h1 className="pb-8 text-[clamp(2.25rem,9vw,3.75rem)] leading-[0.95] font-semibold tracking-[-0.045em] text-balance">
                 Paste a link.
                 <br />
@@ -37,6 +38,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
               </h1>
             </div>
           </div>
+          {input ? <h1 className="sr-only">Media in this post</h1> : null}
           <LinkForm initialUrl={input} />
         </section>
         {input ? (
