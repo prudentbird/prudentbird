@@ -21,10 +21,7 @@ videos, GIFs and photos in the quality you want.
 
 ```sh
 pnpm dev:yank                 # next dev
-pnpm --filter yank test       # vitest: link parsing + normalization against fixtures
 pnpm --filter yank lint
 pnpm --filter yank typecheck
 pnpm build --filter=yank
 ```
-
-Fixtures in `tests/fixtures/` are real responses saved on 2026-12-02.
