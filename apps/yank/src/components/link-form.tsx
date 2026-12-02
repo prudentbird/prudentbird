@@ -9,7 +9,8 @@ import { parseLink } from "~/lib/extract/link";
 import { cn } from "~/lib/utils";
 
 const HINTS = {
-  invalid_link: "That doesn't look like a post link. Copy it from the post's Share menu.",
+  invalid_link:
+    "That doesn't look like a post link. Copy it from the post's Share menu.",
   unsupported_site: "Yank works with links from x.com and tiktok.com.",
   offline: "You're offline. Reconnect, then try again.",
 } as const;
@@ -18,7 +19,12 @@ type Hint = keyof typeof HINTS;
 
 function isEditable(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false;
-  return el.isContentEditable || el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT";
+  return (
+    el.isContentEditable ||
+    el.tagName === "INPUT" ||
+    el.tagName === "TEXTAREA" ||
+    el.tagName === "SELECT"
+  );
 }
 
 function tug() {
@@ -130,7 +136,9 @@ export function LinkForm({ initialUrl }: { initialUrl?: string }) {
   async function detectClipboard() {
     if (value.trim()) return;
     try {
-      const status = await navigator.permissions?.query({ name: "clipboard-read" as PermissionName });
+      const status = await navigator.permissions?.query({
+        name: "clipboard-read" as PermissionName,
+      });
       if (status?.state !== "granted") return;
       const text = (await navigator.clipboard.readText()).trim();
       if (text && parseLink(text).ok) setSuggestion(text);
@@ -201,14 +209,20 @@ export function LinkForm({ initialUrl }: { initialUrl?: string }) {
               setValue("");
               setHint(null);
               inputRef.current?.focus();
-              if (initialUrl) startTransition(() => router.push("/", { scroll: false }));
+              if (initialUrl)
+                startTransition(() => router.push("/", { scroll: false }));
             }}
           >
             <XIcon />
           </Button>
         ) : null}
         {!value && canReadClipboard ? (
-          <Button type="button" variant="secondary" onClick={pasteFromClipboard} className="px-4">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={pasteFromClipboard}
+            className="px-4"
+          >
             <ClipboardIcon />
             Paste
           </Button>
@@ -220,14 +234,21 @@ export function LinkForm({ initialUrl }: { initialUrl?: string }) {
             disabled={pending}
             className="disabled:opacity-100"
           >
-            {pending ? <LoaderIcon className="animate-spin" /> : <ArrowRightIcon />}
+            {pending ? (
+              <LoaderIcon className="animate-spin" />
+            ) : (
+              <ArrowRightIcon />
+            )}
           </Button>
         )}
       </form>
 
       <div className="min-h-11 px-4 pt-2.5 text-sm" aria-live="polite">
         {hint ? (
-          <p id={hintId} className="text-destructive animate-in fade-in slide-in-from-top-1 duration-200">
+          <p
+            id={hintId}
+            className="text-destructive animate-in fade-in slide-in-from-top-1 duration-200"
+          >
             {HINTS[hint]}
           </p>
         ) : suggestion ? (
@@ -238,12 +259,19 @@ export function LinkForm({ initialUrl }: { initialUrl?: string }) {
           >
             <ClipboardIcon className="size-3.5 shrink-0" />
             <span className="truncate">
-              Yank <span className="font-mono text-[13px] text-foreground">{shortLabel(suggestion)}</span>
+              Yank{" "}
+              <span className="font-mono text-[13px] text-foreground">
+                {shortLabel(suggestion)}
+              </span>
             </span>
           </button>
         ) : !initialUrl ? (
           <p className="hidden text-muted-foreground pointer-fine:block">
-            or press <kbd className="rounded border bg-card px-1.5 py-0.5 font-mono text-xs">{isMac ? "⌘V" : "Ctrl V"}</kbd> anywhere
+            or press{" "}
+            <kbd className="rounded border bg-card px-1.5 py-0.5 font-mono text-xs">
+              {isMac ? "⌘V" : "Ctrl V"}
+            </kbd>{" "}
+            anywhere
           </p>
         ) : null}
       </div>

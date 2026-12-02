@@ -12,5 +12,10 @@ export async function Result({ input }: { input: string }) {
   }
   const result = await extract(input);
   if (!result.ok) return <ErrorState code={result.code} input={input} />;
-  return <PostCard view={present(result.post)} shareUrl={`/?url=${encodeURIComponent(input)}`} />;
+  return (
+    <PostCard
+      view={present(result.post)}
+      shareUrl={`/?url=${encodeURIComponent(input)}`}
+    />
+  );
 }

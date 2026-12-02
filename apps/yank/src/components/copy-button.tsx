@@ -5,7 +5,15 @@ import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 
 /** Copies a link; `path` values are made absolute against this origin. */
-export function CopyButton({ value, label, icon }: { value: string; label: string; icon?: React.ReactNode }) {
+export function CopyButton({
+  value,
+  label,
+  icon,
+}: {
+  value: string;
+  label: string;
+  icon?: React.ReactNode;
+}) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -23,7 +31,9 @@ export function CopyButton({ value, label, icon }: { value: string; label: strin
         aria-label={label}
         title={label}
         onClick={async () => {
-          const text = value.startsWith("/") ? new URL(value, location.origin).toString() : value;
+          const text = value.startsWith("/")
+            ? new URL(value, location.origin).toString()
+            : value;
           try {
             await navigator.clipboard.writeText(text);
             setCopied(true);
@@ -31,7 +41,10 @@ export function CopyButton({ value, label, icon }: { value: string; label: strin
         }}
       >
         {copied ? (
-          <CheckIcon className="text-primary animate-in zoom-in-50 duration-200" strokeWidth={2.5} />
+          <CheckIcon
+            className="text-primary animate-in zoom-in-50 duration-200"
+            strokeWidth={2.5}
+          />
         ) : (
           (icon ?? <LinkIcon />)
         )}

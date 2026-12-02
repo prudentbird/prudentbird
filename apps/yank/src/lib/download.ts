@@ -21,11 +21,16 @@ export async function fetchWithProgress(
     res = await fetch(href, { signal });
   } catch (e) {
     if (signal?.aborted) throw e;
-    throw new DownloadError("Network error. Check your connection and try again.");
+    throw new DownloadError(
+      "Network error. Check your connection and try again.",
+    );
   }
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new DownloadError(text.slice(0, 160) || "The download failed. Try again.", res.status);
+    throw new DownloadError(
+      text.slice(0, 160) || "The download failed. Try again.",
+      res.status,
+    );
   }
   const total = Number(res.headers.get("content-length")) || null;
   const type = res.headers.get("content-type") ?? "application/octet-stream";

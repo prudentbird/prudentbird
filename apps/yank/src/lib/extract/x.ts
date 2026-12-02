@@ -1,4 +1,10 @@
-import { ExtractError, type Extractor, type Media, type Post, type Variant } from "./types";
+import {
+  ExtractError,
+  type Extractor,
+  type Media,
+  type Post,
+  type Variant,
+} from "./types";
 
 /* The public syndication endpoint behind embedded posts. No auth; the token
  * is derived from the id the same way the embed script does it. */
@@ -25,7 +31,11 @@ interface XTweet {
   id_str?: string;
   text?: string;
   display_text_range?: [number, number];
-  user?: { name: string; screen_name: string; profile_image_url_https?: string };
+  user?: {
+    name: string;
+    screen_name: string;
+    profile_image_url_https?: string;
+  };
   mediaDetails?: XMedia[];
   quoted_tweet?: XTweet;
   tombstone?: { text?: { text?: string } };
@@ -53,14 +63,26 @@ function photoMedia(m: XMedia): Media {
     width,
     height,
     variants: [
-      { quality: "Original", width, height, contentType: type, url: `${stem}?format=${ext}&name=orig` },
-      { quality: "Large", contentType: type, url: `${stem}?format=${ext}&name=large` },
+      {
+        quality: "Original",
+        width,
+        height,
+        contentType: type,
+        url: `${stem}?format=${ext}&name=orig`,
+      },
+      {
+        quality: "Large",
+        contentType: type,
+        url: `${stem}?format=${ext}&name=large`,
+      },
     ],
   };
 }
 
 function videoMedia(m: XMedia): Media {
-  const mp4s = (m.video_info?.variants ?? []).filter((v) => v.content_type === "video/mp4");
+  const mp4s = (m.video_info?.variants ?? []).filter(
+    (v) => v.content_type === "video/mp4",
+  );
   const variants: Variant[] = mp4s
     .map((v) => {
       const { width, height } = resolution(v.url);
@@ -73,7 +95,11 @@ function videoMedia(m: XMedia): Media {
         url: v.url,
       };
     })
-    .sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0) || (b.height ?? 0) - (a.height ?? 0));
+    .sort(
+      (a, b) =>
+        (b.bitrate ?? 0) - (a.bitrate ?? 0) ||
+        (b.height ?? 0) - (a.height ?? 0),
+    );
   return {
     kind: m.type === "animated_gif" ? "gif" : "video",
     thumbnail: m.media_url_https,
@@ -104,7 +130,11 @@ function tombstoneError(text: string): ExtractError {
   if (t.includes("age") || t.includes("adult") || t.includes("sensitive")) {
     return new ExtractError("age_restricted", text);
   }
-  if (t.includes("protected") || t.includes("limits who can view") || t.includes("suspended")) {
+  if (
+    t.includes("protected") ||
+    t.includes("limits who can view") ||
+    t.includes("suspended")
+  ) {
     return new ExtractError("private", text);
   }
   return new ExtractError("not_found", text);
@@ -125,7 +155,9 @@ export function normalizeX(json: unknown, id: string): Post {
 
   // A post that only quotes another post with media: use the quoted media.
   const source =
-    tweet.mediaDetails?.length || !tweet.quoted_tweet?.mediaDetails?.length ? tweet : tweet.quoted_tweet;
+    tweet.mediaDetails?.length || !tweet.quoted_tweet?.mediaDetails?.length
+      ? tweet
+      : tweet.quoted_tweet;
 
   const media = (source.mediaDetails ?? [])
     .filter((m) => m.ext_media_availability?.status !== "Unavailable")
@@ -159,7 +191,10 @@ async function addSizes(post: Post): Promise<void> {
       ? []
       : m.variants.map(async (v) => {
           try {
-            const res = await fetch(v.url, { method: "HEAD", signal: AbortSignal.timeout(1500) });
+            const res = await fetch(v.url, {
+              method: "HEAD",
+              signal: AbortSignal.timeout(1500),
+            });
             const len = Number(res.headers.get("content-length"));
             if (res.ok && len > 0) v.size = len;
           } catch {}
@@ -184,7 +219,8 @@ export const x: Extractor = {
     }
     if (res.status === 404) throw new ExtractError("not_found");
     if (res.status === 429) throw new ExtractError("rate_limited");
-    if (!res.ok) throw new ExtractError("upstream", `X responded ${res.status}`);
+    if (!res.ok)
+      throw new ExtractError("upstream", `X responded ${res.status}`);
     let json: unknown;
     try {
       json = await res.json();

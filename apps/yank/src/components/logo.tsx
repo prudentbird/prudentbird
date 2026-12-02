@@ -12,8 +12,20 @@ export function Logo({ className }: { className?: string }) {
         aria-hidden
         className="logo-cord h-7 w-auto origin-top text-primary"
       >
-        <path d="M12 0v13" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        <circle cx="12" cy="21" r="7" fill="none" stroke="currentColor" strokeWidth="3" />
+        <path
+          d="M12 0v13"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+        <circle
+          cx="12"
+          cy="21"
+          r="7"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+        />
       </svg>
       <span className="text-xl font-semibold tracking-[-0.04em]">yank</span>
     </span>

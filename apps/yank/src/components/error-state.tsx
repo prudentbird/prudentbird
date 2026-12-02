@@ -1,4 +1,15 @@
-import { ArrowUpRightIcon, type LucideIcon, CircleSlashIcon, ClockIcon, EyeOffIcon, ImageOffIcon, LinkIcon, LockIcon, Trash2Icon, WifiOffIcon } from "lucide-react";
+import {
+  ArrowUpRightIcon,
+  type LucideIcon,
+  CircleSlashIcon,
+  ClockIcon,
+  EyeOffIcon,
+  ImageOffIcon,
+  LinkIcon,
+  LockIcon,
+  Trash2Icon,
+  WifiOffIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { RetryButton } from "~/components/retry-button";
 import { buttonVariants } from "~/components/ui/button";
@@ -7,7 +18,15 @@ import { cn } from "~/lib/utils";
 
 type Action = "retry" | "open" | "clear";
 
-const COPY: Record<ExtractErrorCode, { icon: LucideIcon; title: string; body: (site: string) => string; actions: Action[] }> = {
+const COPY: Record<
+  ExtractErrorCode,
+  {
+    icon: LucideIcon;
+    title: string;
+    body: (site: string) => string;
+    actions: Action[];
+  }
+> = {
   invalid_link: {
     icon: LinkIcon,
     title: "That isn't a post link",
@@ -23,19 +42,22 @@ const COPY: Record<ExtractErrorCode, { icon: LucideIcon; title: string; body: (s
   not_found: {
     icon: Trash2Icon,
     title: "This post is gone",
-    body: (site) => `It was deleted, or the link is wrong. Open it on ${site} to check.`,
+    body: (site) =>
+      `It was deleted, or the link is wrong. Open it on ${site} to check.`,
     actions: ["open", "clear"],
   },
   private: {
     icon: LockIcon,
     title: "This post is private",
-    body: () => "The account limits who can see it, so its media can't be saved.",
+    body: () =>
+      "The account limits who can see it, so its media can't be saved.",
     actions: ["open", "clear"],
   },
   age_restricted: {
     icon: EyeOffIcon,
     title: "This post is age-restricted",
-    body: (site) => `${site} only shows it to signed-in adults, so Yank can't reach it.`,
+    body: (site) =>
+      `${site} only shows it to signed-in adults, so Yank can't reach it.`,
     actions: ["open", "clear"],
   },
   no_media: {
@@ -47,23 +69,31 @@ const COPY: Record<ExtractErrorCode, { icon: LucideIcon; title: string; body: (s
   rate_limited: {
     icon: ClockIcon,
     title: "Too many requests",
-    body: (site) => `${site} is slowing us down. Give it a minute, then try again.`,
+    body: (site) =>
+      `${site} is slowing us down. Give it a minute, then try again.`,
     actions: ["retry"],
   },
   upstream: {
     icon: WifiOffIcon,
     title: "Couldn't reach the post",
-    body: (site) => `${site} didn't answer the way we expected. This is usually brief.`,
+    body: (site) =>
+      `${site} didn't answer the way we expected. This is usually brief.`,
     actions: ["retry", "open"],
   },
 };
 
 function siteName(input: string): string {
-  return /tiktok/i.test(input) ? "TikTok" : /twitter|x\.com/i.test(input) ? "X" : "the site";
+  return /tiktok/i.test(input)
+    ? "TikTok"
+    : /twitter|x\.com/i.test(input)
+      ? "X"
+      : "the site";
 }
 
 function href(input: string): string | null {
-  const found = input.match(/https?:\/\/\S+/)?.[0] ?? (input.includes(".") ? `https://${input.trim()}` : null);
+  const found =
+    input.match(/https?:\/\/\S+/)?.[0] ??
+    (input.includes(".") ? `https://${input.trim()}` : null);
   try {
     return found ? new URL(found).toString() : null;
   } catch {
@@ -71,7 +101,13 @@ function href(input: string): string | null {
   }
 }
 
-export function ErrorState({ code, input }: { code: ExtractErrorCode; input: string }) {
+export function ErrorState({
+  code,
+  input,
+}: {
+  code: ExtractErrorCode;
+  input: string;
+}) {
   const copy = COPY[code];
   const site = siteName(input);
   const link = href(input);
@@ -85,22 +121,36 @@ export function ErrorState({ code, input }: { code: ExtractErrorCode; input: str
       <span className="grid size-12 place-items-center rounded-full bg-secondary text-muted-foreground">
         <Icon className="size-5" />
       </span>
-      <h2 className="mt-4 text-lg font-semibold tracking-tight text-balance">{copy.title}</h2>
-      <p className="mt-1.5 max-w-sm text-[15px] text-pretty text-muted-foreground">{copy.body(site)}</p>
+      <h2 className="mt-4 text-lg font-semibold tracking-tight text-balance">
+        {copy.title}
+      </h2>
+      <p className="mt-1.5 max-w-sm text-[15px] text-pretty text-muted-foreground">
+        {copy.body(site)}
+      </p>
       <div className="mt-6 flex flex-wrap justify-center gap-2">
         {copy.actions.map((a, i) => {
           const variant = i === 0 ? "default" : "outline";
           if (a === "retry") return <RetryButton key={a} />;
           if (a === "open" && link)
             return (
-              <a key={a} href={link} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant }))}>
+              <a
+                key={a}
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(buttonVariants({ variant }))}
+              >
                 Open on {site}
                 <ArrowUpRightIcon />
               </a>
             );
           if (a === "clear")
             return (
-              <Link key={a} href="/" className={cn(buttonVariants({ variant }))}>
+              <Link
+                key={a}
+                href="/"
+                className={cn(buttonVariants({ variant }))}
+              >
                 Try another link
               </Link>
             );

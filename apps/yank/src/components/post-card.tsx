@@ -6,12 +6,21 @@ import { buttonVariants } from "~/components/ui/button";
 import type { PostView } from "~/lib/present";
 import { cn } from "~/lib/utils";
 
-export function PostCard({ view, shareUrl }: { view: PostView; shareUrl: string }) {
+export function PostCard({
+  view,
+  shareUrl,
+}: {
+  view: PostView;
+  shareUrl: string;
+}) {
   const site = view.site === "x" ? "X" : "TikTok";
   const multi = view.media.length > 1;
 
   return (
-    <article aria-label={`Post by ${view.author.name}`} className="mt-6 animate-in fade-in slide-in-from-bottom-2 duration-500 ease-out-quint">
+    <article
+      aria-label={`Post by ${view.author.name}`}
+      className="mt-6 animate-in fade-in slide-in-from-bottom-2 duration-500 ease-out-quint"
+    >
       <header className="flex items-center gap-3">
         {view.author.avatarSrc ? (
           <img
@@ -21,13 +30,22 @@ export function PostCard({ view, shareUrl }: { view: PostView; shareUrl: string 
             className="size-10 shrink-0 rounded-full bg-secondary object-cover"
           />
         ) : (
-          <div aria-hidden className="size-10 shrink-0 rounded-full bg-secondary" />
+          <div
+            aria-hidden
+            className="size-10 shrink-0 rounded-full bg-secondary"
+          />
         )}
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate font-medium">{view.author.name}</p>
-          <p className="truncate text-sm text-muted-foreground">@{view.author.handle}</p>
+          <p className="truncate text-sm text-muted-foreground">
+            @{view.author.handle}
+          </p>
         </div>
-        <CopyButton value={shareUrl} label="Copy link to these results" icon={<Share2Icon />} />
+        <CopyButton
+          value={shareUrl}
+          label="Copy link to these results"
+          icon={<Share2Icon />}
+        />
         <a
           href={view.url}
           target="_blank"

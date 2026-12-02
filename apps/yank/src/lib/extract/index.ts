@@ -9,8 +9,7 @@ export * from "./types";
 export { parseLink } from "./link";
 
 export type ExtractResult =
-  | { ok: true; post: Post }
-  | { ok: false; code: ExtractError["code"] };
+  { ok: true; post: Post } | { ok: false; code: ExtractError["code"] };
 
 /**
  * Resolve whatever the user pasted into a normalized post. Expected
@@ -26,7 +25,8 @@ export const extract = cache(async (input: string): Promise<ExtractResult> => {
     return { ok: true, post: await tiktok.extract(id) };
   } catch (e) {
     if (e instanceof ExtractError) {
-      if (e.code === "upstream") console.warn(`[yank] ${link.site}: ${e.message}`);
+      if (e.code === "upstream")
+        console.warn(`[yank] ${link.site}: ${e.message}`);
       return { ok: false, code: e.code };
     }
     throw e;

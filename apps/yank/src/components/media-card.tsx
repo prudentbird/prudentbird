@@ -28,11 +28,16 @@ function Preview({ media }: { media: MediaView }) {
   const reduced = useReducedMotion();
   // GIFs loop silently, unless motion is reduced: then they wait for play.
   const autoLoop = media.kind === "gif" && !reduced;
-  const ratio = media.width && media.height ? `${media.width} / ${media.height}` : undefined;
+  const ratio =
+    media.width && media.height
+      ? `${media.width} / ${media.height}`
+      : undefined;
   return (
     <div
       className="relative flex max-h-[70svh] w-full items-center justify-center overflow-hidden bg-secondary"
-      style={{ aspectRatio: ratio ?? (media.kind === "photo" ? "1 / 1" : "16 / 9") }}
+      style={{
+        aspectRatio: ratio ?? (media.kind === "photo" ? "1 / 1" : "16 / 9"),
+      }}
     >
       {media.kind === "photo" ? (
         <img
@@ -101,7 +106,9 @@ export function MediaCard({ media }: { media: MediaView }) {
                     className="sr-only"
                   />
                   <span className="font-medium">{v.quality}</span>
-                  {size ? <span className="font-mono text-xs opacity-70">{size}</span> : null}
+                  {size ? (
+                    <span className="font-mono text-xs opacity-70">{size}</span>
+                  ) : null}
                 </label>
               );
             })}
@@ -110,14 +117,23 @@ export function MediaCard({ media }: { media: MediaView }) {
           <p className="flex min-h-11 items-center gap-1.5 px-3 text-sm">
             <span className="font-medium">{variant.quality}</span>
             {formatBytes(variant.size) ? (
-              <span className="font-mono text-xs text-muted-foreground">{formatBytes(variant.size)}</span>
+              <span className="font-mono text-xs text-muted-foreground">
+                {formatBytes(variant.size)}
+              </span>
             ) : null}
           </p>
         )}
-        <div className={cn("ml-auto flex items-center gap-1", many && "w-full sm:w-auto")}>
+        <div
+          className={cn(
+            "ml-auto flex items-center gap-1",
+            many && "w-full sm:w-auto",
+          )}
+        >
           <CopyButton
             value={variant.copy}
-            label={variant.copyIsProxy ? "Copy download link" : "Copy file link"}
+            label={
+              variant.copyIsProxy ? "Copy download link" : "Copy file link"
+            }
           />
           <ProgressButton
             label="Download"
