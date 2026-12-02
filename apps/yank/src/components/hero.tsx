@@ -32,7 +32,7 @@ export function Hero({
           inert={active}
           aria-hidden={active ? true : undefined}
         >
-          <h1 className="pb-8 text-[clamp(2.25rem,9vw,3.75rem)] leading-[0.95] font-semibold tracking-[-0.045em] text-balance">
+          <h1 className="pb-8 text-[clamp(2.25rem,9vw,3.75rem)] leading-none font-semibold tracking-[-0.03em] text-balance">
             Paste a link.
             <br />
             <span className="text-muted-foreground">Keep the file.</span>

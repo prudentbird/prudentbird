@@ -23,7 +23,7 @@ export function Logo({ className }: { className?: string }) {
           strokeWidth="3"
         />
       </svg>
-      <span className="text-xl font-semibold tracking-[-0.04em]">yank</span>
+      <span className="text-xl font-semibold tracking-[-0.02em]">yank</span>
     </span>
   );
 }

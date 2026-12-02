@@ -105,7 +105,9 @@ export function MediaCard({ media }: { media: MediaView }) {
                   />
                   <span className="font-medium">{v.quality}</span>
                   {size ? (
-                    <span className="font-mono text-xs opacity-70">{size}</span>
+                    <span className="text-xs tabular-nums opacity-70">
+                      {size}
+                    </span>
                   ) : null}
                 </label>
               );
@@ -115,7 +117,7 @@ export function MediaCard({ media }: { media: MediaView }) {
           <p className="flex min-h-11 items-center gap-1.5 px-3 text-sm">
             <span className="font-medium">{variant.quality}</span>
             {formatBytes(variant.size) ? (
-              <span className="font-mono text-xs text-muted-foreground">
+              <span className="text-xs text-muted-foreground tabular-nums">
                 {formatBytes(variant.size)}
               </span>
             ) : null}

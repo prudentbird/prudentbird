@@ -6,10 +6,13 @@ import Providers from "./providers";
 import { SiteFooter } from "~/components/site-footer";
 import { SiteHeader } from "~/components/site-header";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Outfit } from "next/font/google";
 
-const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const outfit = Outfit({
+  variable: "--font-outfit",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 const siteName = "Yank";
 const title = "Yank · Save videos and photos from X and TikTok";
@@ -43,9 +46,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${sans.variable} ${mono.variable} font-sans antialiased`}
-      >
+      <body className={`${outfit.variable} font-sans antialiased`}>
         <Providers>
           <div className="flex min-h-dvh flex-col">
             <SiteHeader />
