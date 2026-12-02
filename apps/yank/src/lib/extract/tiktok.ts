@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { siteOf } from "./link";
 import {
   ExtractError,
   type Extractor,
@@ -67,7 +68,10 @@ export async function resolveShortLink(
       throw new ExtractError("upstream", `TikTok responded ${res.status}`);
     const location = res.headers.get("location");
     if (res.status < 300 || res.status >= 400 || !location) break;
-    current = new URL(location, current).toString();
+    const next = new URL(location, current);
+    if (next.protocol !== "https:" || siteOf(next.hostname) !== "tiktok")
+      throw new ExtractError("upstream", "TikTok redirected off-site");
+    current = next.toString();
     const m = current.match(/\/(video|photo)\/(\d{8,25})/);
     if (m) {
       const path = new URL(current).pathname;
