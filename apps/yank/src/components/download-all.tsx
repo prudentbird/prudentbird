@@ -37,6 +37,7 @@ export function DownloadAll({
             };
           }),
         );
+        if (signal.aborted) return;
         saveBlob(zip(files), name);
       }}
     />
