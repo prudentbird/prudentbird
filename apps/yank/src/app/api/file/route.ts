@@ -98,7 +98,11 @@ export async function GET(request: Request) {
   if (!/^(video|image|audio)\//.test(type)) {
     headers.set(
       "content-type",
-      name.endsWith(".mp4") ? "video/mp4" : "image/jpeg",
+      name.endsWith(".mp4")
+        ? "video/mp4"
+        : name.endsWith(".png")
+          ? "image/png"
+          : "image/jpeg",
     );
   }
   const disposition = params.get("dl") === "1" ? "attachment" : "inline";
