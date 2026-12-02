@@ -1,0 +1,51 @@
+"use client";
+
+import { useOptimistic } from "react";
+import { LinkForm } from "~/components/link-form";
+import { cn } from "~/lib/utils";
+
+export function Hero({
+  initialUrl,
+  isMac,
+}: {
+  initialUrl?: string;
+  isMac: boolean;
+}) {
+  const [activeUrl, setActiveUrl] = useOptimistic(initialUrl);
+  const active = !!activeUrl;
+
+  return (
+    <section
+      className={cn(
+        "mx-auto max-w-xl transition-[padding] duration-500 ease-out-quint",
+        active ? "pt-4 sm:pt-8" : "pt-[14svh] sm:pt-[18svh]",
+      )}
+    >
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-500 ease-out-quint",
+          active ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
+        )}
+      >
+        <div
+          className="overflow-hidden"
+          inert={active}
+          aria-hidden={active ? true : undefined}
+        >
+          <h1 className="pb-8 text-[clamp(2.25rem,9vw,3.75rem)] leading-none font-semibold tracking-[-0.03em] text-balance">
+            Paste a link.
+            <br />
+            <span className="text-muted-foreground">Keep the file.</span>
+          </h1>
+        </div>
+      </div>
+      {active ? <h1 className="sr-only">Media in this post</h1> : null}
+      <LinkForm
+        isMac={isMac}
+        initialUrl={initialUrl}
+        activeUrl={activeUrl}
+        onNavigate={setActiveUrl}
+      />
+    </section>
+  );
+}
