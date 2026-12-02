@@ -32,7 +32,7 @@ function Preview({ media }: { media: MediaView }) {
       : undefined;
   return (
     <div
-      className="relative flex max-h-[70svh] w-full items-center justify-center overflow-hidden bg-secondary"
+      className="relative flex max-h-[70svh] w-full items-center justify-center overflow-hidden rounded-t-[calc(var(--radius-2xl)-1px)] bg-secondary"
       style={{
         aspectRatio: ratio ?? (media.kind === "photo" ? "1 / 1" : "16 / 9"),
       }}
@@ -70,7 +70,7 @@ export function MediaCard({ media }: { media: MediaView }) {
   const many = media.variants.length > 1;
 
   return (
-    <figure className="overflow-hidden rounded-2xl border bg-card">
+    <figure className="rounded-2xl border bg-card">
       <Preview media={media} />
       <figcaption className="flex flex-wrap items-center gap-2 p-2">
         {many ? (
