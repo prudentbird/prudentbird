@@ -5,6 +5,7 @@ import { Hero } from "~/components/hero";
 import { Result } from "~/components/result";
 import { ResultSkeleton } from "~/components/result-skeleton";
 import { extract } from "~/lib/extract";
+import { clientIp, rateLimit } from "~/lib/rate-limit";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -24,8 +25,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const input = readUrl(await searchParams);
   if (!input) return {};
-  const ua = (await headers()).get("user-agent") ?? "";
+  const requestHeaders = await headers();
+  const ua = requestHeaders.get("user-agent") ?? "";
   if (!UNFURLERS.test(ua)) return { robots: { index: false } };
+  if (!rateLimit(`extract:${clientIp(requestHeaders)}`, 30))
+    return { robots: { index: false } };
   const result = await extract(input);
   if (!result.ok) return { robots: { index: false } };
   const { post } = result;
