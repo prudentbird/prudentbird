@@ -1,8 +1,16 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "Yank. Paste a link, keep the file.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+// Geist, the site's typeface (SIL OFL, see assets/fonts/OFL.txt).
+const [regular, semibold] = await Promise.all([
+  readFile(join(process.cwd(), "assets/fonts/Geist-Regular.ttf")),
+  readFile(join(process.cwd(), "assets/fonts/Geist-SemiBold.ttf")),
+]);
 
 export default function OpengraphImage() {
   return new ImageResponse(
@@ -16,7 +24,7 @@ export default function OpengraphImage() {
         padding: "72px 88px",
         background: "#faf8f4",
         color: "#1f1b17",
-        fontFamily: "sans-serif",
+        fontFamily: "Geist",
       }}
     >
       <div style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
@@ -39,7 +47,7 @@ export default function OpengraphImage() {
         <div
           style={{
             fontSize: 76,
-            fontWeight: 700,
+            fontWeight: 600,
             letterSpacing: -4,
             marginTop: 4,
           }}
@@ -52,7 +60,7 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           fontSize: 104,
-          fontWeight: 700,
+          fontWeight: 600,
           letterSpacing: -5,
           lineHeight: 1,
         }}
@@ -102,6 +110,12 @@ export default function OpengraphImage() {
         </div>
       </div>
     </div>,
-    size,
+    {
+      ...size,
+      fonts: [
+        { name: "Geist", data: regular, style: "normal", weight: 400 },
+        { name: "Geist", data: semibold, style: "normal", weight: 600 },
+      ],
+    },
   );
 }
