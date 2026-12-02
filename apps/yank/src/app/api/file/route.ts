@@ -40,7 +40,7 @@ export async function GET(request: Request) {
   const token = params.get("t") ?? "";
   if (!isAllowedMediaUrl(target))
     return fail(400, "That file isn't from X or TikTok.");
-  if (token && !/^[\w%.=-]{1,300}$/.test(token)) return fail(400, "Bad token.");
+  if (token && !/^[\w%.=+/-]{1,300}$/.test(token)) return fail(400, "Bad token.");
 
   const name = safeFilename(params.get("n") ?? "yank");
   const range = request.headers.get("range");
