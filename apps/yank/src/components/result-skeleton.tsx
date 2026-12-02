@@ -3,7 +3,11 @@ import { Skeleton } from "~/components/ui/skeleton";
 /** Mirrors PostCard's layout box for box, so results drop in without a shift. */
 export function ResultSkeleton() {
   return (
-    <div role="status" aria-label="Fetching the post" className="mt-6 animate-in fade-in duration-300">
+    <div
+      role="status"
+      aria-label="Fetching the post"
+      className="mt-6 animate-in fade-in duration-300"
+    >
       <div className="flex items-center gap-3">
         <Skeleton className="size-10 rounded-full" />
         <div className="flex-1 space-y-2">

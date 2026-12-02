@@ -22,17 +22,22 @@ export function isAllowedMediaUrl(raw: string): boolean {
   } catch {
     return false;
   }
-  if (url.protocol !== "https:" || url.username || url.password || url.port) return false;
+  if (url.protocol !== "https:" || url.username || url.password || url.port)
+    return false;
   const host = url.hostname.toLowerCase();
   if (EXACT_HOSTS.has(host)) return true;
   // The TikTok web player's video hosts: v16-webapp-prime.tiktok.com, …
   if (/^v\d+[\w-]*\.tiktok\.com$/.test(host)) return true;
-  if (host === "www.tiktok.com" && url.pathname.startsWith("/aweme/v1/play/")) return true;
+  if (host === "www.tiktok.com" && url.pathname.startsWith("/aweme/v1/play/"))
+    return true;
   return TIKTOK_CDN_SUFFIXES.some((s) => host.endsWith(s));
 }
 
 export function isTikTokHost(host: string): boolean {
-  return host.endsWith("tiktok.com") || TIKTOK_CDN_SUFFIXES.some((s) => host.endsWith(s));
+  return (
+    host.endsWith("tiktok.com") ||
+    TIKTOK_CDN_SUFFIXES.some((s) => host.endsWith(s))
+  );
 }
 
 export function safeFilename(name: string): string {

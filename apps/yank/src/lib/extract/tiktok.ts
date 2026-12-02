@@ -1,5 +1,11 @@
 import { createHash } from "node:crypto";
-import { ExtractError, type Extractor, type Media, type Post, type Variant } from "./types";
+import {
+  ExtractError,
+  type Extractor,
+  type Media,
+  type Post,
+  type Variant,
+} from "./types";
 
 /*
  * TikTok has no public API for this. We read the post page the web app
@@ -58,7 +64,9 @@ async function get(url: string, ua: string, jar: Jar): Promise<Response> {
 }
 
 /** vm./vt. and /t/ links redirect to the full post URL. */
-export async function resolveShortLink(url: string): Promise<{ id: string; url: string }> {
+export async function resolveShortLink(
+  url: string,
+): Promise<{ id: string; url: string }> {
   let current = url;
   const jar: Jar = new Map();
   for (let hop = 0; hop < 5; hop++) {
@@ -88,7 +96,10 @@ export function solveChallenge(html: string): string | null {
     const prefix = Buffer.from(data.v.a, "base64");
     const target = Buffer.from(data.v.c, "base64").toString("hex");
     for (let n = 0; n <= 1_000_000; n++) {
-      const digest = createHash("sha256").update(prefix).update(String(n)).digest("hex");
+      const digest = createHash("sha256")
+        .update(prefix)
+        .update(String(n))
+        .digest("hex");
       if (digest === target) {
         data.d = Buffer.from(String(n)).toString("base64");
         return Buffer.from(JSON.stringify(data)).toString("base64");
@@ -119,9 +130,10 @@ interface Detail {
 /** Pull the post detail out of either page flavour. */
 export function detailFromHtml(html: string): Detail | undefined {
   const universal = script(html, "__UNIVERSAL_DATA_FOR_REHYDRATION__") as
-    | { __DEFAULT_SCOPE__?: Record<string, unknown> }
-    | undefined;
-  const fromUniversal = universal?.__DEFAULT_SCOPE__?.["webapp.video-detail"] as Detail | undefined;
+    { __DEFAULT_SCOPE__?: Record<string, unknown> } | undefined;
+  const fromUniversal = universal?.__DEFAULT_SCOPE__?.[
+    "webapp.video-detail"
+  ] as Detail | undefined;
   if (fromUniversal) return fromUniversal;
   const api = script(html, "api-data") as { videoDetail?: Detail } | undefined;
   return api?.videoDetail;
@@ -137,7 +149,12 @@ interface PlayAddr {
 interface ItemStruct {
   id: string;
   desc?: string;
-  author?: { uniqueId?: string; nickname?: string; avatarMedium?: string; avatarThumb?: string };
+  author?: {
+    uniqueId?: string;
+    nickname?: string;
+    avatarMedium?: string;
+    avatarThumb?: string;
+  };
   video?: {
     width?: number;
     height?: number;
@@ -157,7 +174,11 @@ interface ItemStruct {
     }[];
   };
   imagePost?: {
-    images?: { imageURL?: { urlList?: string[] }; imageWidth?: number; imageHeight?: number }[];
+    images?: {
+      imageURL?: { urlList?: string[] };
+      imageWidth?: number;
+      imageHeight?: number;
+    }[];
   };
 }
 
@@ -166,8 +187,10 @@ function statusError(code: number, msg = ""): ExtractError {
   // 10216/10217 removed or under review.
   if (code === 10204) return new ExtractError("not_found", msg);
   if (code === 10222) return new ExtractError("private", msg);
-  if (code === 10216 || code === 10217) return new ExtractError("not_found", msg);
-  if (code === 10101 || code === 10102) return new ExtractError("age_restricted", msg);
+  if (code === 10216 || code === 10217)
+    return new ExtractError("not_found", msg);
+  if (code === 10101 || code === 10102)
+    return new ExtractError("age_restricted", msg);
   return new ExtractError("upstream", msg || `TikTok status ${code}`);
 }
 
@@ -186,17 +209,31 @@ function videoVariants(v: NonNullable<ItemStruct["video"]>): Variant[] {
     const isHevc = hevc(b.CodecType);
     // TikTok names encodes by tier ("normal_540_0" for 576×1024).
     const tier = b.GearName?.match(/_(\d{3,4})_/)?.[1];
-    const res = tier ? `${tier}p` : width && height ? `${Math.min(width, height)}p` : "MP4";
+    const res = tier
+      ? `${tier}p`
+      : width && height
+        ? `${Math.min(width, height)}p`
+        : "MP4";
     const quality = isHevc ? `${res} HEVC` : res;
     const size = Number(b.PlayAddr?.DataSize) || undefined;
     const key = `${quality}`;
     if (seen.has(key)) continue; // keep the highest bitrate per label
     seen.add(key);
-    out.push({ quality, width, height, bitrate: b.Bitrate, size, contentType: "video/mp4", url });
+    out.push({
+      quality,
+      width,
+      height,
+      bitrate: b.Bitrate,
+      size,
+      contentType: "video/mp4",
+      url,
+    });
   }
   if (out.length === 0 && v.playAddr) {
     out.push({
-      quality: v.definition || (v.width && v.height ? `${Math.min(v.width, v.height)}p` : "MP4"),
+      quality:
+        v.definition ||
+        (v.width && v.height ? `${Math.min(v.width, v.height)}p` : "MP4"),
       width: v.width,
       height: v.height,
       bitrate: v.bitrate,
@@ -214,10 +251,16 @@ function videoVariants(v: NonNullable<ItemStruct["video"]>): Variant[] {
   );
 }
 
-export function normalizeTikTok(detail: Detail | undefined, token?: string): Post {
+export function normalizeTikTok(
+  detail: Detail | undefined,
+  token?: string,
+): Post {
   if (!detail) throw new ExtractError("upstream", "TikTok changed its page");
   if (detail.statusCode && detail.statusCode !== 0) {
-    throw statusError(detail.statusCode, detail.statusMsg || detail.statusMessage);
+    throw statusError(
+      detail.statusCode,
+      detail.statusMsg || detail.statusMessage,
+    );
   }
   const item = detail.itemInfo?.itemStruct;
   if (!item?.id) throw new ExtractError("not_found");
@@ -254,7 +297,9 @@ export function normalizeTikTok(detail: Detail | undefined, token?: string): Pos
         thumbnail: item.video.originCover || item.video.cover || "",
         width: item.video.width,
         height: item.video.height,
-        durationMs: item.video.duration ? item.video.duration * 1000 : undefined,
+        durationMs: item.video.duration
+          ? item.video.duration * 1000
+          : undefined,
         variants,
       });
     }
@@ -286,7 +331,8 @@ async function fromDesktop(id: string): Promise<Post | ExtractError> {
   let html = await res.text();
   if (html.includes("_wafchallengeid")) {
     const answer = solveChallenge(html);
-    if (!answer) return new ExtractError("upstream", "TikTok challenge unsolved");
+    if (!answer)
+      return new ExtractError("upstream", "TikTok challenge unsolved");
     jar.set("_wafchallengeid", answer);
     res = await get(url, DESKTOP_UA, jar);
     html = await res.text();
@@ -314,7 +360,8 @@ export const tiktok: Extractor = {
     const desktop = await fromDesktop(id);
     if (!(desktop instanceof ExtractError)) return desktop;
     // Definitive answers (missing, private, no media) don't need a retry.
-    if (desktop.code !== "upstream" && desktop.code !== "rate_limited") throw desktop;
+    if (desktop.code !== "upstream" && desktop.code !== "rate_limited")
+      throw desktop;
     try {
       return await fromMobile(id);
     } catch (e) {

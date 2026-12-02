@@ -60,7 +60,10 @@ export function ProgressButton({
       if (!controller.signal.aborted) setState({ kind: "done" });
     } catch (e) {
       if (controller.signal.aborted) return;
-      setState({ kind: "error", message: e instanceof Error ? e.message : "The download failed." });
+      setState({
+        kind: "error",
+        message: e instanceof Error ? e.message : "The download failed.",
+      });
     }
   }
 
@@ -74,8 +77,15 @@ export function ProgressButton({
         type="button"
         variant={variant}
         onClick={start}
-        aria-label={running ? `${label}: ${pct === null ? "starting" : `${pct}%`}. Press to cancel.` : label}
-        className={cn("w-full min-w-32 tabular-nums", state.kind === "done" && "bg-primary text-primary-foreground")}
+        aria-label={
+          running
+            ? `${label}: ${pct === null ? "starting" : `${pct}%`}. Press to cancel.`
+            : label
+        }
+        className={cn(
+          "w-full min-w-32 tabular-nums",
+          state.kind === "done" && "bg-primary text-primary-foreground",
+        )}
       >
         <span
           aria-hidden
@@ -87,7 +97,11 @@ export function ProgressButton({
         />
         <span className="relative flex items-center gap-2">
           {state.kind === "done" ? (
-            <CheckIcon key="done" className="animate-in zoom-in-50 duration-300" strokeWidth={2.5} />
+            <CheckIcon
+              key="done"
+              className="animate-in zoom-in-50 duration-300"
+              strokeWidth={2.5}
+            />
           ) : state.kind === "error" ? (
             <RotateCwIcon />
           ) : (
@@ -105,7 +119,11 @@ export function ProgressButton({
         </span>
       </Button>
       <p aria-live="polite" className="sr-only">
-        {state.kind === "done" ? "Saved." : state.kind === "error" ? state.message : ""}
+        {state.kind === "done"
+          ? "Saved."
+          : state.kind === "error"
+            ? state.message
+            : ""}
       </p>
       {state.kind === "error" ? (
         <p className="absolute top-full right-0 z-10 mt-1.5 w-max max-w-64 rounded-lg border bg-popover px-2.5 py-1.5 text-xs text-destructive shadow-sm animate-in fade-in slide-in-from-top-1">

@@ -45,7 +45,9 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${sans.variable} ${mono.variable} font-sans antialiased`}>
+      <body
+        className={`${sans.variable} ${mono.variable} font-sans antialiased`}
+      >
         <Providers>
           <div className="flex min-h-dvh flex-col">
             <SiteHeader />

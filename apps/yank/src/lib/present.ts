@@ -43,7 +43,8 @@ function ext(v: Variant): string {
 
 function qualitySlug(m: Media, v: Variant): string {
   if (m.kind === "gif") return "gif";
-  if (m.kind === "photo") return v.quality === "Original" ? "" : v.quality.toLowerCase();
+  if (m.kind === "photo")
+    return v.quality === "Original" ? "" : v.quality.toLowerCase();
   return v.quality.toLowerCase().replace(/\s+/g, "-");
 }
 
@@ -61,12 +62,14 @@ function previewVariant(m: Media): Variant {
   const playable = m.variants.filter((v) => !/HEVC/.test(v.quality));
   const pool = playable.length ? playable : m.variants;
   return [...pool].sort(
-    (a, b) => Math.abs((a.height ?? 720) - 720) - Math.abs((b.height ?? 720) - 720),
+    (a, b) =>
+      Math.abs((a.height ?? 720) - 720) - Math.abs((b.height ?? 720) - 720),
   )[0];
 }
 
 function labelFor(m: Media, i: number, total: number): string {
-  const kind = m.kind === "photo" ? "Photo" : m.kind === "gif" ? "GIF" : "Video";
+  const kind =
+    m.kind === "photo" ? "Photo" : m.kind === "gif" ? "GIF" : "Video";
   return total > 1 ? `${kind} ${i + 1} of ${total}` : kind;
 }
 
@@ -78,7 +81,12 @@ export function present(post: Post): PostView {
   const media = post.media.map((m, i): MediaView => {
     const variants = m.variants.map((v) => {
       const name = fileName(post, i, v);
-      const href = fileHref({ url: v.url, name, token: post.token, download: true });
+      const href = fileHref({
+        url: v.url,
+        name,
+        token: post.token,
+        download: true,
+      });
       return {
         quality: v.quality,
         size: v.size,
@@ -94,8 +102,14 @@ export function present(post: Post): PostView {
       label: labelFor(m, i, post.media.length),
       width: m.width ?? pv.width,
       height: m.height ?? pv.height,
-      preview: m.kind === "photo" ? inline(m.thumbnail, "preview.jpg") : inline(pv.url, "preview.mp4"),
-      poster: m.kind === "photo" || !m.thumbnail ? undefined : inline(m.thumbnail, "poster.jpg"),
+      preview:
+        m.kind === "photo"
+          ? inline(m.thumbnail, "preview.jpg")
+          : inline(pv.url, "preview.mp4"),
+      poster:
+        m.kind === "photo" || !m.thumbnail
+          ? undefined
+          : inline(m.thumbnail, "poster.jpg"),
       variants,
     };
   });
@@ -109,7 +123,9 @@ export function present(post: Post): PostView {
     url: post.url,
     author: {
       ...post.author,
-      avatarSrc: post.author.avatar ? inline(post.author.avatar, "avatar.jpg") : undefined,
+      avatarSrc: post.author.avatar
+        ? inline(post.author.avatar, "avatar.jpg")
+        : undefined,
     },
     text: post.text,
     media,

@@ -68,7 +68,8 @@ export function parseLink(input: string): ParsedLink {
     // /i/web/status/123, /user/statuses/123
     const at = parts.findIndex((p) => p === "status" || p === "statuses");
     const id = at >= 0 ? parts[at + 1] : undefined;
-    if (!id || !/^\d{1,20}$/.test(id)) return { ok: false, reason: "invalid_link" };
+    if (!id || !/^\d{1,20}$/.test(id))
+      return { ok: false, reason: "invalid_link" };
     return { ok: true, site, id, url: `https://x.com/i/status/${id}` };
   }
 
@@ -88,8 +89,11 @@ export function parseLink(input: string): ParsedLink {
   // /@user/video/123, /@user/photo/123, m.tiktok.com/v/123.html,
   // /embed/v2/123, /player/v1/123
   const id =
-    parts.find((p, i) => /^(video|photo|v|v2|v1)$/.test(parts[i - 1] ?? "") && /^\d{8,25}(\.html)?$/.test(p)) ??
-    undefined;
+    parts.find(
+      (p, i) =>
+        /^(video|photo|v|v2|v1)$/.test(parts[i - 1] ?? "") &&
+        /^\d{8,25}(\.html)?$/.test(p),
+    ) ?? undefined;
   const clean = id?.replace(/\.html$/, "");
   if (!clean) return { ok: false, reason: "invalid_link" };
   const kind = parts.includes("photo") ? "photo" : "video";

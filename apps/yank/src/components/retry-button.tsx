@@ -9,7 +9,11 @@ export function RetryButton({ label = "Try again" }: { label?: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
-    <Button type="button" disabled={pending} onClick={() => startTransition(() => router.refresh())}>
+    <Button
+      type="button"
+      disabled={pending}
+      onClick={() => startTransition(() => router.refresh())}
+    >
       <RotateCwIcon className={pending ? "animate-spin" : undefined} />
       {label}
     </Button>
