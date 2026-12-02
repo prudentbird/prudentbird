@@ -1,6 +1,8 @@
+import { env } from "~/env";
 import type { MetadataRoute } from "next";
-import { siteUrl } from "~/env";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: siteUrl, changeFrequency: "monthly", priority: 1 }];
+  return [
+    { url: env.NEXT_PUBLIC_SITE_URL, changeFrequency: "monthly", priority: 1 },
+  ];
 }

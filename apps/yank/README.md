@@ -28,9 +28,3 @@ pnpm build --filter=yank
 ```
 
 Fixtures in `tests/fixtures/` are real responses saved on 2026-12-02.
-
-## Deploy
-
-Vercel project with Root Directory `apps/yank` and the domain
-`yank.prudentbird.com`. `NEXT_PUBLIC_SITE_URL` is optional and only needed to
-override that canonical origin.

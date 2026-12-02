@@ -1,5 +1,5 @@
 import "./globals.css";
-import { siteUrl } from "~/env";
+import { env } from "~/env";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Providers from "./providers";
@@ -17,12 +17,10 @@ const description =
   "Paste a link from X or TikTok and save its videos, GIFs and photos in the quality you want.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
   title: { default: title, template: `%s · ${siteName}` },
   description,
   applicationName: siteName,
-  // video.twimg.com refuses requests with a foreign Referer, so previews
-  // and copied links only work when we send none.
   referrer: "no-referrer",
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName, title, description, url: "/" },
