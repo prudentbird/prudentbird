@@ -29,7 +29,7 @@ function isEditable(el: EventTarget | null): boolean {
 function tug() {
   const root = document.documentElement;
   root.removeAttribute("data-tugging");
-  void root.offsetWidth; // restart the animation
+  void root.offsetWidth;
   root.setAttribute("data-tugging", "");
   window.setTimeout(() => root.removeAttribute("data-tugging"), 600);
 }
@@ -57,7 +57,6 @@ export function LinkForm({
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // Back/forward changes ?url= without remounting; follow it.
   const [lastInitial, setLastInitial] = useState(initialUrl);
   if (initialUrl !== lastInitial) {
     setLastInitial(initialUrl);
@@ -136,7 +135,6 @@ export function LinkForm({
     };
   });
 
-  // Only read the clipboard when already granted, so focusing never prompts.
   async function detectClipboard() {
     if (value.trim()) return;
     try {

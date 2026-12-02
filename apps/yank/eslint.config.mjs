@@ -6,8 +6,6 @@ const eslintConfig = [
   ...nextTypeScript,
   {
     rules: {
-      // Media comes from X and TikTok CDNs at arbitrary sizes; next/image
-      // optimization would re-proxy every file for no gain.
       "@next/next/no-img-element": "off",
     },
   },

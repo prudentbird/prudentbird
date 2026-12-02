@@ -111,7 +111,6 @@ function videoMedia(m: XMedia): Media {
 function cleanText(tweet: XTweet): string {
   const text = tweet.text ?? "";
   const [start, end] = tweet.display_text_range ?? [0, text.length];
-  // display_text_range counts code points, not UTF-16 units.
   return Array.from(text)
     .slice(start, end)
     .join("")

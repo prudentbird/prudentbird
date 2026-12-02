@@ -7,13 +7,6 @@ import {
   type Variant,
 } from "./types";
 
-/*
- * No public API: we parse the server-rendered post page. The desktop page
- * lists every encode but may serve a SHA-256 WAF challenge; the mobile page
- * (one encode) is the fallback. Play URLs need the page's tt_chain_token
- * cookie and a tiktok.com Referer, so files are proxied.
- */
-
 const DESKTOP_UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const MOBILE_UA =
@@ -70,11 +63,9 @@ export async function resolveShortLink(
       return { id: m[2], url: `https://www.tiktok.com${path}` };
     }
   }
-  // Dead short links bounce to the homepage.
   throw new ExtractError("not_found");
 }
 
-/** Solve the WAF proof of work: find n where sha256(a + n) == c. */
 export function solveChallenge(html: string): string | null {
   const cs = html.match(/id="cs"\s+class="([^"]+)"/)?.[1];
   if (!cs) return null;
@@ -172,8 +163,6 @@ interface ItemStruct {
 }
 
 function statusError(code: number, msg = ""): ExtractError {
-  // Codes seen from the web app: 10204 missing, 10222 private,
-  // 10216/10217 removed or under review.
   if (code === 10204) return new ExtractError("not_found", msg);
   if (code === 10222) return new ExtractError("private", msg);
   if (code === 10216 || code === 10217)
@@ -196,7 +185,6 @@ function videoVariants(v: NonNullable<ItemStruct["video"]>): Variant[] {
     const width = b.PlayAddr?.Width;
     const height = b.PlayAddr?.Height;
     const isHevc = hevc(b.CodecType);
-    // TikTok names encodes by tier ("normal_540_0" for 576×1024).
     const tier = b.GearName?.match(/_(\d{3,4})_/)?.[1];
     const res = tier
       ? `${tier}p`
@@ -313,7 +301,6 @@ export function normalizeTikTok(
 
 async function fromDesktop(id: string): Promise<Post | ExtractError> {
   const jar: Jar = new Map();
-  // The desktop page only hydrates photo posts under /video/.
   const url = `https://www.tiktok.com/@/video/${id}`;
   let res = await get(url, DESKTOP_UA, jar);
   let html = await res.text();

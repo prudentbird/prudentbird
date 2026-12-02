@@ -17,7 +17,6 @@ function readUrl(params: Awaited<SearchParams>): string | undefined {
 const UNFURLERS =
   /bot|crawl|spider|facebookexternalhit|slack|discord|whatsapp|telegram|embedly|skype|iframely/i;
 
-// Awaiting the extractor here blocks streaming, so only unfurlers get post metadata.
 export async function generateMetadata({
   searchParams,
 }: {
