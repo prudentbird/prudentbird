@@ -123,7 +123,7 @@ function cleanText(tweet: XTweet): string {
 
 function tombstoneError(text: string): ExtractError {
   const t = text.toLowerCase();
-  if (t.includes("age") || t.includes("adult") || t.includes("sensitive")) {
+  if (/\b(age|adult|sensitive)\b/.test(t)) {
     return new ExtractError("age_restricted", text);
   }
   if (
