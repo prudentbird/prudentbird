@@ -18,8 +18,10 @@ import { cn } from "~/lib/utils";
 
 type Action = "retry" | "open" | "clear";
 
+export type ErrorCode = ExtractErrorCode | "busy";
+
 const COPY: Record<
-  ExtractErrorCode,
+  ErrorCode,
   {
     icon: LucideIcon;
     title: string;
@@ -66,6 +68,13 @@ const COPY: Record<
     body: () => "This post has no video, GIF or photo.",
     actions: ["open", "clear"],
   },
+  busy: {
+    icon: ClockIcon,
+    title: "Slow down a little",
+    body: () =>
+      "You've fetched a lot of posts in the last minute. Try again shortly.",
+    actions: ["retry"],
+  },
   rate_limited: {
     icon: ClockIcon,
     title: "Too many requests",
@@ -105,7 +114,7 @@ export function ErrorState({
   code,
   input,
 }: {
-  code: ExtractErrorCode;
+  code: ErrorCode;
   input: string;
 }) {
   const copy = COPY[code];
