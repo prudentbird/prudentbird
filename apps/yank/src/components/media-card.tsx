@@ -74,7 +74,7 @@ export function MediaCard({ media }: { media: MediaView }) {
           <div
             role="radiogroup"
             aria-label={`${media.label} quality`}
-            className="-my-1 flex min-w-0 flex-1 gap-1 overflow-x-auto py-1 [scrollbar-width:none]"
+            className="-my-1 flex w-full min-w-0 gap-1 overflow-x-auto py-1 [scrollbar-width:none] sm:w-auto sm:flex-1"
           >
             {media.variants.map((v, i) => {
               const size = formatBytes(v.size);
@@ -114,13 +114,14 @@ export function MediaCard({ media }: { media: MediaView }) {
             ) : null}
           </p>
         )}
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex w-full items-center gap-1 sm:w-auto">
           <CopyButton
             value={variant.copy}
             label={variant.copyIsProxy ? "Copy download link" : "Copy file link"}
           />
           <ProgressButton
             label="Download"
+            className="flex-1 sm:flex-none"
             run={async (progress, signal) => {
               if ((variant.size ?? 0) > IN_MEMORY_LIMIT) {
                 window.location.href = variant.href;
