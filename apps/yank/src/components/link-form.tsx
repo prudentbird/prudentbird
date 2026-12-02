@@ -192,7 +192,7 @@ export function LinkForm({
           }}
           onPaste={(e) => {
             const text = e.clipboardData.getData("text").trim();
-            if (!text) return;
+            if (!text || !parseLink(text).ok) return;
             e.preventDefault();
             take(text);
           }}
