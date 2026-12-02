@@ -28,22 +28,35 @@ export default function OpengraphImage() {
       }}
     >
       <div style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
-        <svg width="66" height="120" viewBox="0 0 24 32">
-          <path
-            d="M12 0v13"
-            stroke="#e5532a"
-            strokeWidth="2.5"
-            strokeLinecap="round"
+        {/* The pull ring from the logo, built from boxes so Satori keeps
+            it round: the logo's 24×32 viewBox at 3×. */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            width: 72,
+            height: 96,
+          }}
+        >
+          <div
+            style={{
+              width: 8,
+              height: 42,
+              borderRadius: 4,
+              background: "#e5532a",
+            }}
           />
-          <circle
-            cx="12"
-            cy="21"
-            r="7"
-            fill="none"
-            stroke="#e5532a"
-            strokeWidth="3"
+          <div
+            style={{
+              width: 51,
+              height: 51,
+              marginTop: -4,
+              borderRadius: 999,
+              border: "9px solid #e5532a",
+            }}
           />
-        </svg>
+        </div>
         <div
           style={{
             fontSize: 76,
