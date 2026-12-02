@@ -79,6 +79,8 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    /* Results make the page scroll; don't let the scrollbar shift layout. */
+    scrollbar-gutter: stable;
     color-scheme: light;
   }
   html.dark {
