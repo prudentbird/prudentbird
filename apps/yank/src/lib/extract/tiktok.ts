@@ -308,6 +308,15 @@ export function normalizeTikTok(
 }
 
 async function fromDesktop(id: string): Promise<Post | ExtractError> {
+  try {
+    return await desktopAttempt(id);
+  } catch (e) {
+    if (e instanceof ExtractError) return e;
+    throw e;
+  }
+}
+
+async function desktopAttempt(id: string): Promise<Post> {
   const jar: Jar = new Map();
   const url = `https://www.tiktok.com/@/video/${id}`;
   let res = await get(url, DESKTOP_UA, jar);
@@ -315,18 +324,13 @@ async function fromDesktop(id: string): Promise<Post | ExtractError> {
   if (html.includes("_wafchallengeid")) {
     const answer = solveChallenge(html);
     if (!answer)
-      return new ExtractError("upstream", "TikTok challenge unsolved");
+      throw new ExtractError("upstream", "TikTok challenge unsolved");
     jar.set("_wafchallengeid", answer);
     res = await get(url, DESKTOP_UA, jar);
     html = await readText(res);
   }
-  if (res.status === 429) return new ExtractError("rate_limited");
-  try {
-    return normalizeTikTok(detailFromHtml(html), jar.get("tt_chain_token"));
-  } catch (e) {
-    if (e instanceof ExtractError) return e;
-    throw e;
-  }
+  if (res.status === 429) throw new ExtractError("rate_limited");
+  return normalizeTikTok(detailFromHtml(html), jar.get("tt_chain_token"));
 }
 
 async function fromMobile(id: string): Promise<Post> {
