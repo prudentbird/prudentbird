@@ -37,7 +37,7 @@ function Preview({ media }: { media: MediaView }) {
   useEffect(() => {
     if (autoLoop) video.current?.play().catch(() => {});
     else if (media.kind === "gif") video.current?.pause();
-  }, [autoLoop, media.kind]);
+  }, [autoLoop, media.kind, media.preview]);
   const ratio =
     media.width && media.height
       ? `${media.width} / ${media.height}`
