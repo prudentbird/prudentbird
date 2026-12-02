@@ -4,11 +4,6 @@ import { useOptimistic } from "react";
 import { LinkForm } from "~/components/link-form";
 import { cn } from "~/lib/utils";
 
-/**
- * The headline and paste field. The link being yanked is held optimistically,
- * so the headline folds away the moment you submit instead of after the
- * server answers, and unfolds the moment you clear.
- */
 export function Hero({ initialUrl }: { initialUrl?: string }) {
   const [activeUrl, setActiveUrl] = useOptimistic(initialUrl);
   const active = !!activeUrl;
@@ -26,7 +21,6 @@ export function Hero({ initialUrl }: { initialUrl?: string }) {
           active ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
         )}
       >
-        {/* Collapsed once a link is in: hidden from AT and tab order. */}
         <div
           className="overflow-hidden"
           inert={active}

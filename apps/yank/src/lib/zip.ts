@@ -1,8 +1,3 @@
-/*
- * A minimal ZIP writer (store, no compression). Photos are already
- * compressed, so storing them is as small as zipping and far simpler.
- */
-
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {

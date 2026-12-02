@@ -1,16 +1,11 @@
 import { fileHref, safeFilename } from "./files";
 import type { Media, Post, Variant } from "./extract/types";
 
-/* Turns a normalized post into exactly what the UI renders: preview
- * sources, picker labels, filenames and proxy links. Pure, so it runs on
- * the server and only the result crosses to the client. */
-
 export interface VariantView {
   quality: string;
   size?: number;
   name: string;
   href: string;
-  /** Link to copy: the CDN URL when it works on its own, else the proxy. */
   copy: string;
   copyIsProxy: boolean;
 }
@@ -57,7 +52,6 @@ export function fileName(post: Post, index: number, v: Variant): string {
   return safeFilename(`${parts.join("-")}.${ext(v)}`);
 }
 
-/** The variant to stream inline: near 720p keeps previews light. */
 function previewVariant(m: Media): Variant {
   const playable = m.variants.filter((v) => !/HEVC/.test(v.quality));
   const pool = playable.length ? playable : m.variants;

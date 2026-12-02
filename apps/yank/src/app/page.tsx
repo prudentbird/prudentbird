@@ -14,14 +14,10 @@ function readUrl(params: Awaited<SearchParams>): string | undefined {
   return value ? value.slice(0, 2048) : undefined;
 }
 
-// Link unfurlers that don't always identify as bots.
 const UNFURLERS =
   /bot|crawl|spider|facebookexternalhit|slack|discord|whatsapp|telegram|embedly|skype|iframely/i;
 
-/**
- * Shared /?url= links preview as the post. Only for crawlers: awaiting the
- * extractor here would block streaming, and people get the skeleton instead.
- */
+// Awaiting the extractor here blocks streaming, so only unfurlers get post metadata.
 export async function generateMetadata({
   searchParams,
 }: {

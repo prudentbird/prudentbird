@@ -5,7 +5,6 @@ export type ParsedLink =
   | {
       ok: true;
       site: "tiktok";
-      /** Missing for short links until they're resolved. */
       id?: string;
       kind: "video" | "photo" | "short";
       url: string;
@@ -28,8 +27,6 @@ const TIKTOK_SHORT_HOSTS = new Set(["vm.tiktok.com", "vt.tiktok.com"]);
 function toUrl(input: string): URL | null {
   let value = input.trim();
   if (!value) return null;
-  // Pull the first link-looking thing out of pasted share text
-  // ("Check this out! https://vm.tiktok.com/ZM…/").
   const found = value.match(/https?:\/\/\S+/i)?.[0];
   if (found) value = found;
   else if (/\s/.test(value)) return null;
@@ -54,7 +51,6 @@ export function siteOf(host: string): Site | null {
   return null;
 }
 
-/** Recognise an X or TikTok post link from whatever the user pasted. */
 export function parseLink(input: string): ParsedLink {
   const url = toUrl(input);
   if (!url) return { ok: false, reason: "invalid_link" };
@@ -64,8 +60,6 @@ export function parseLink(input: string): ParsedLink {
   const parts = url.pathname.split("/").filter(Boolean);
 
   if (site === "x") {
-    // /user/status/123, /user/status/123/photo/1, /i/status/123,
-    // /i/web/status/123, /user/statuses/123
     const at = parts.findIndex((p) => p === "status" || p === "statuses");
     const id = at >= 0 ? parts[at + 1] : undefined;
     if (!id || !/^\d{1,20}$/.test(id))
@@ -86,8 +80,6 @@ export function parseLink(input: string): ParsedLink {
     };
   }
 
-  // /@user/video/123, /@user/photo/123, m.tiktok.com/v/123.html,
-  // /embed/v2/123, /player/v1/123
   const id =
     parts.find(
       (p, i) =>

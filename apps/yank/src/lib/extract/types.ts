@@ -3,13 +3,10 @@ export type Site = "x" | "tiktok";
 export type MediaKind = "video" | "gif" | "photo";
 
 export interface Variant {
-  /** Short label shown in the picker: "1080p", "720p · HEVC", "Original". */
   quality: string;
   width?: number;
   height?: number;
-  /** Bits per second, when the source reports it. */
   bitrate?: number;
-  /** Bytes, when known up front. */
   size?: number;
   contentType: string;
   url: string;
@@ -17,12 +14,10 @@ export interface Variant {
 
 export interface Media {
   kind: MediaKind;
-  /** Poster for videos, the image itself (small) for photos. */
   thumbnail: string;
   width?: number;
   height?: number;
   durationMs?: number;
-  /** Best first. The first entry is the default choice. */
   variants: Variant[];
 }
 
@@ -40,10 +35,7 @@ export interface Post {
   text: string;
   thumbnail?: string;
   media: Media[];
-  /**
-   * Session token some CDNs need alongside the media URL (TikTok's
-   * tt_chain_token). It's anonymous and tied to the signed URLs.
-   */
+  /** TikTok's tt_chain_token: its CDN refuses play URLs without it. */
   token?: string;
 }
 

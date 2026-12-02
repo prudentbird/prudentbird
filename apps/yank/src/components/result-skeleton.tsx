@@ -1,6 +1,5 @@
 import { Skeleton } from "~/components/ui/skeleton";
 
-/** Mirrors PostCard's layout box for box, so results drop in without a shift. */
 export function ResultSkeleton() {
   return (
     <div

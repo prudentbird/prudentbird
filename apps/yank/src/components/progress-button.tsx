@@ -13,10 +13,6 @@ type State =
   | { kind: "done" }
   | { kind: "error"; message: string };
 
-/**
- * A button that fills like a progress bar while it works, lands on a check,
- * then settles back. Errors stay visible with a retry until clicked again.
- */
 export function ProgressButton({
   label,
   run,
@@ -51,7 +47,6 @@ export function ProgressButton({
     try {
       let last = -1;
       await run((fraction) => {
-        // Re-render at most once per percent.
         const pct = fraction === null ? -1 : Math.floor(fraction * 100);
         if (pct === last) return;
         last = pct;

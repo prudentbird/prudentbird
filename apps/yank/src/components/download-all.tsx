@@ -4,7 +4,6 @@ import { ProgressButton } from "~/components/progress-button";
 import { fetchWithProgress, saveBlob } from "~/lib/download";
 import { zip } from "~/lib/zip";
 
-/** Every photo in one .zip, with progress across all of them. */
 export function DownloadAll({
   photos,
   name,
