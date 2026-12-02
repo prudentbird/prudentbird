@@ -62,6 +62,9 @@ export async function resolveShortLink(
   const jar: Jar = new Map();
   for (let hop = 0; hop < 5; hop++) {
     const res = await get(current, MOBILE_UA, jar);
+    if (res.status === 429) throw new ExtractError("rate_limited");
+    if (res.status === 403 || res.status >= 500)
+      throw new ExtractError("upstream", `TikTok responded ${res.status}`);
     const location = res.headers.get("location");
     if (res.status < 300 || res.status >= 400 || !location) break;
     current = new URL(location, current).toString();
