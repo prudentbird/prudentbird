@@ -6,7 +6,6 @@ export const env = createEnv({
     NODE_ENV: z
       .enum(["local", "test", "development", "staging", "production"])
       .default("development"),
-    VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
   },
   client: {
     NEXT_PUBLIC_SITE_URL: z.url().optional(),
@@ -21,6 +20,6 @@ export const env = createEnv({
 /** Canonical origin, used for metadata and shareable links. */
 export const siteUrl =
   env.NEXT_PUBLIC_SITE_URL ??
-  (env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
+  (env.NODE_ENV === "production"
+    ? "https://yank.prudentbird.com"
     : "http://localhost:3000");

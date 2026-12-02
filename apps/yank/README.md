@@ -1,6 +1,6 @@
 # Yank
 
-`yank.prudentbird.com` (domain TBD). Paste an X or TikTok post link and save its
+[yank.prudentbird.com](https://yank.prudentbird.com). Paste an X or TikTok post link and save its
 videos, GIFs and photos in the quality you want.
 
 ## How it works
@@ -31,5 +31,6 @@ Fixtures in `tests/fixtures/` are real responses saved on 2026-12-02.
 
 ## Deploy
 
-Vercel project with Root Directory `apps/yank`. Optional env: `NEXT_PUBLIC_SITE_URL`
-(falls back to the production Vercel URL).
+Vercel project with Root Directory `apps/yank` and the domain
+`yank.prudentbird.com`. `NEXT_PUBLIC_SITE_URL` is optional and only needed to
+override that canonical origin.
