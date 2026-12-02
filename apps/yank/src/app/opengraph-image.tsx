@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { PULL_RING_VIEWBOX, PullRing } from "~/components/pull-ring";
 
 export const alt = "Yank. Paste a link, keep the file.";
 export const size = { width: 1200, height: 630 };
@@ -13,14 +14,7 @@ const [regular, semibold] = await Promise.all([
 
 const ACCENT = "#c8431c";
 const RING = "#e5532a";
-const FERRULE = "#b23a17";
-
-const RING_SIZE = 230;
-const RING_STROKE = 30;
-const CORD = 10;
-const CORD_LENGTH = 200;
-const FERRULE_W = 30;
-const FERRULE_H = 44;
+const RING_HEIGHT = 430;
 
 export default function OpengraphImage() {
   return new ImageResponse(
@@ -118,45 +112,13 @@ export default function OpengraphImage() {
         yank.prudentbird.com
       </div>
 
-      <div
-        style={{
-          position: "absolute",
-          right: 120,
-          top: -10,
-          width: RING_SIZE,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          transform: "rotate(-8deg)",
-          transformOrigin: "50% 0",
-        }}
-      >
-        <div
-          style={{
-            width: CORD,
-            height: CORD_LENGTH,
-            borderRadius: CORD / 2,
-            background: RING,
-          }}
-        />
-        <div
-          style={{
-            width: FERRULE_W,
-            height: FERRULE_H,
-            marginTop: -6,
-            borderRadius: 10,
-            background: FERRULE,
-          }}
-        />
-        <div
-          style={{
-            width: RING_SIZE,
-            height: RING_SIZE,
-            marginTop: -8,
-            borderRadius: 999,
-            border: `${RING_STROKE}px solid ${RING}`,
-          }}
-        />
+      <div style={{ position: "absolute", right: 96, top: 0, display: "flex" }}>
+        {PullRing({
+          width:
+            (RING_HEIGHT * PULL_RING_VIEWBOX.width) / PULL_RING_VIEWBOX.height,
+          height: RING_HEIGHT,
+          color: RING,
+        })}
       </div>
     </div>,
     {
