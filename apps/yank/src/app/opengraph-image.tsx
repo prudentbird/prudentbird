@@ -26,43 +26,61 @@ export default function OpengraphImage() {
         fontFamily: "Geist",
       }}
     >
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            width: 72,
-            height: 96,
-          }}
-        >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
           <div
             style={{
-              width: 8,
-              height: 42,
-              borderRadius: 4,
-              background: "#e5532a",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              width: 72,
+              height: 96,
             }}
-          />
+          >
+            <div
+              style={{
+                width: 8,
+                height: 42,
+                borderRadius: 4,
+                background: "#e5532a",
+              }}
+            />
+            <div
+              style={{
+                width: 51,
+                height: 51,
+                marginTop: -4,
+                borderRadius: 999,
+                border: "9px solid #e5532a",
+              }}
+            />
+          </div>
           <div
             style={{
-              width: 51,
-              height: 51,
-              marginTop: -4,
-              borderRadius: 999,
-              border: "9px solid #e5532a",
+              fontSize: 76,
+              fontWeight: 600,
+              letterSpacing: -4,
+              marginTop: 4,
             }}
-          />
+          >
+            yank
+          </div>
         </div>
         <div
           style={{
-            fontSize: 76,
-            fontWeight: 600,
-            letterSpacing: -4,
-            marginTop: 4,
+            display: "flex",
+            marginTop: 34,
+            fontSize: 30,
+            color: "#8a8178",
           }}
         >
-          yank
+          made by prudentbird
         </div>
       </div>
       <div
