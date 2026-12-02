@@ -1,6 +1,12 @@
 "use client";
 
-import { useId, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { CopyButton } from "~/components/copy-button";
 import { ProgressButton } from "~/components/progress-button";
 import { fetchWithProgress, formatBytes, saveBlob } from "~/lib/download";
@@ -26,6 +32,12 @@ function useReducedMotion(): boolean {
 function Preview({ media }: { media: MediaView }) {
   const reduced = useReducedMotion();
   const autoLoop = media.kind === "gif" && !reduced;
+  const video = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (autoLoop) video.current?.play().catch(() => {});
+    else if (media.kind === "gif") video.current?.pause();
+  }, [autoLoop, media.kind]);
   const ratio =
     media.width && media.height
       ? `${media.width} / ${media.height}`
@@ -47,11 +59,11 @@ function Preview({ media }: { media: MediaView }) {
         />
       ) : (
         <video
+          ref={video}
           src={media.preview}
           poster={media.poster}
           aria-label={media.label}
           controls={!autoLoop}
-          autoPlay={autoLoop}
           loop={media.kind === "gif"}
           muted={media.kind === "gif"}
           playsInline
