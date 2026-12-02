@@ -267,9 +267,7 @@ export function LinkForm({
             <ClipboardIcon className="size-3.5 shrink-0" />
             <span className="truncate">
               Yank{" "}
-              <span className="font-mono text-[13px] text-foreground">
-                {shortLabel(suggestion)}
-              </span>
+              <span className="text-foreground">{shortLabel(suggestion)}</span>
             </span>
           </button>
         ) : !activeUrl ? (

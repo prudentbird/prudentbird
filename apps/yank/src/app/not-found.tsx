@@ -4,7 +4,7 @@ import { buttonVariants } from "~/components/ui/button";
 export default function NotFound() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-col items-center px-4 pt-[16svh] text-center">
-      <p className="font-mono text-sm text-muted-foreground">404</p>
+      <p className="text-sm text-muted-foreground tabular-nums">404</p>
       <h1 className="mt-2 text-xl font-semibold tracking-tight">
         Nothing to yank here
       </h1>
