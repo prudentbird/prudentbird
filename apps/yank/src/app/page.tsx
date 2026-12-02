@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LinkForm } from "~/components/link-form";
 import { Result } from "~/components/result";
 import { ResultSkeleton } from "~/components/result-skeleton";
+import { extract } from "~/lib/extract";
 import { cn } from "~/lib/utils";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -10,6 +12,25 @@ function readUrl(params: Awaited<SearchParams>): string | undefined {
   const raw = params.url;
   const value = (Array.isArray(raw) ? raw[0] : raw)?.trim();
   return value ? value.slice(0, 2048) : undefined;
+}
+
+/** Shared /?url= links preview as the post. Results pages stay out of search. */
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  const input = readUrl(await searchParams);
+  if (!input) return {};
+  const result = await extract(input);
+  if (!result.ok) return { robots: { index: false } };
+  const { post } = result;
+  const site = post.site === "x" ? "X" : "TikTok";
+  const title = `@${post.author.handle} on ${site}`;
+  const description = post.text.slice(0, 160) || `Save media from @${post.author.handle}'s post.`;
+  return {
+    title,
+    description,
+    robots: { index: false },
+    openGraph: { title, description },
+    twitter: { title, description },
+  };
 }
 
 export default async function Home({ searchParams }: { searchParams: SearchParams }) {
