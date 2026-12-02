@@ -107,21 +107,21 @@ export function MediaCard({ media }: { media: MediaView }) {
             })}
           </div>
         ) : (
-          <p className="flex min-h-11 flex-1 items-center gap-1.5 px-3 text-sm">
+          <p className="flex min-h-11 items-center gap-1.5 px-3 text-sm">
             <span className="font-medium">{variant.quality}</span>
             {formatBytes(variant.size) ? (
               <span className="font-mono text-xs text-muted-foreground">{formatBytes(variant.size)}</span>
             ) : null}
           </p>
         )}
-        <div className="ml-auto flex w-full items-center gap-1 sm:w-auto">
+        <div className={cn("ml-auto flex items-center gap-1", many && "w-full sm:w-auto")}>
           <CopyButton
             value={variant.copy}
             label={variant.copyIsProxy ? "Copy download link" : "Copy file link"}
           />
           <ProgressButton
             label="Download"
-            className="flex-1 sm:flex-none"
+            className={cn(many && "flex-1 sm:flex-none")}
             run={async (progress, signal) => {
               if ((variant.size ?? 0) > IN_MEMORY_LIMIT) {
                 window.location.href = variant.href;
