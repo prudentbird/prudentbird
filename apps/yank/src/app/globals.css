@@ -110,3 +110,23 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The pull cord in the logo tugs when a link is yanked. */
+@keyframes tug {
+  0% {
+    transform: scaleY(1);
+  }
+  30% {
+    transform: scaleY(1.28);
+  }
+  60% {
+    transform: scaleY(0.94);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+html[data-tugging] .logo-cord {
+  animation: tug 520ms var(--ease-out-quint);
+}
