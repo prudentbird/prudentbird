@@ -69,7 +69,7 @@ export function PostCard({
         </div>
       ) : null}
 
-      <div className={cn("mt-4 grid gap-3", multi && "sm:grid-cols-2")}>
+      <div className={cn("mt-4 grid items-start gap-3", multi && "sm:grid-cols-2")}>
         {view.media.map((m, i) => (
           <MediaCard key={i} media={m} />
         ))}
