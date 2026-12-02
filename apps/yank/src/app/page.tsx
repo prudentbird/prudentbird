@@ -1,5 +1,4 @@
 import { LinkForm } from "~/components/link-form";
-import { SiteHeader } from "~/components/site-header";
 import { cn } from "~/lib/utils";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -14,9 +13,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   const input = readUrl(await searchParams);
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-[max(1rem,env(safe-area-inset-left))] pb-[max(3rem,env(safe-area-inset-bottom))]">
+    <main className="mx-auto w-full max-w-3xl px-[max(1rem,env(safe-area-inset-left))] pb-12">
         <section
           className={cn(
             "mx-auto max-w-xl transition-[padding] duration-500 ease-out-quint",
@@ -39,7 +36,6 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           </div>
           <LinkForm initialUrl={input} />
         </section>
-      </main>
-    </div>
+    </main>
   );
 }
