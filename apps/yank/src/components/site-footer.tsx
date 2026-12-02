@@ -2,7 +2,7 @@ import { HeartIcon } from "lucide-react";
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto w-full max-w-3xl px-[max(1rem,env(safe-area-inset-left))] pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center text-[13px] text-muted-foreground/80">
+    <footer className="mx-auto w-full max-w-3xl pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center text-[13px] text-muted-foreground/80">
       made with{" "}
       <HeartIcon
         role="img"

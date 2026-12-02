@@ -57,7 +57,7 @@ export default async function Home({
   );
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-[max(1rem,env(safe-area-inset-left))] pb-12">
+    <main className="mx-auto w-full max-w-3xl pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] pb-12">
       <Hero initialUrl={input} isMac={isMac} />
       {input ? (
         <Suspense key={input} fallback={<ResultSkeleton />}>
