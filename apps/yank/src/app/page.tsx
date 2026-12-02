@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Suspense } from "react";
 import { LinkForm } from "~/components/link-form";
 import { Result } from "~/components/result";
@@ -14,15 +15,23 @@ function readUrl(params: Awaited<SearchParams>): string | undefined {
   return value ? value.slice(0, 2048) : undefined;
 }
 
-/** Shared /?url= links preview as the post. Results pages stay out of search. */
+// Link unfurlers that don't always identify as bots.
+const UNFURLERS = /bot|crawl|spider|facebookexternalhit|slack|discord|whatsapp|telegram|embedly|skype|iframely/i;
+
+/**
+ * Shared /?url= links preview as the post. Only for crawlers: awaiting the
+ * extractor here would block streaming, and people get the skeleton instead.
+ */
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const input = readUrl(await searchParams);
   if (!input) return {};
+  const ua = (await headers()).get("user-agent") ?? "";
+  if (!UNFURLERS.test(ua)) return { robots: { index: false } };
   const result = await extract(input);
   if (!result.ok) return { robots: { index: false } };
   const { post } = result;
   const site = post.site === "x" ? "X" : "TikTok";
-  const title = `@${post.author.handle} on ${site}`;
+  const title = `@${post.author.handle} on ${site} · Yank`;
   const description = post.text.slice(0, 160) || `Save media from @${post.author.handle}'s post.`;
   return {
     title,
