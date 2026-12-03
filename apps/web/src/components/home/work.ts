@@ -16,6 +16,11 @@ export const work: Work[] = [
     tagline: "Environment variables, shared without the Slack paste.",
   },
   {
+    name: "Yank",
+    link: "https://yank.prudentbird.com",
+    tagline: "Save videos and photos from X and TikTok.",
+  },
+  {
     name: "Sudoku",
     link: "https://sudoku.prudentbird.com",
     tagline: "Sudoku with friends, in real time.",
