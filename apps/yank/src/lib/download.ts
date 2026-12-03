@@ -100,12 +100,21 @@ export async function deliver(
   fallback: () => void | Promise<void>,
 ): Promise<void | (() => Promise<void>)> {
   if (!canShareFiles(files)) return void (await fallback());
-  const share = () => navigator.share({ files });
+  const refused = (e: unknown) =>
+    e instanceof DOMException && e.name === "NotAllowedError";
   try {
-    await share();
+    await navigator.share({ files });
   } catch (e) {
-    // A long fetch can outlast the tap's activation; hand back a retry.
-    if (e instanceof DOMException && e.name === "NotAllowedError") return share;
-    throw e;
+    if (!refused(e)) throw e;
+    // A long fetch can outlast the tap's activation, so ask for a fresh tap.
+    // Chromium also refuses files over its size cap, so download those.
+    return async () => {
+      try {
+        await navigator.share({ files });
+      } catch (e) {
+        if (!refused(e)) throw e;
+        await fallback();
+      }
+    };
   }
 }
