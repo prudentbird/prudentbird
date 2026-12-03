@@ -42,6 +42,7 @@ export function DownloadAll({
               data: new Uint8Array(await f.arrayBuffer()),
             })),
           );
+          if (signal.aborted) return;
           saveBlob(zip(entries), name);
         });
       }}
