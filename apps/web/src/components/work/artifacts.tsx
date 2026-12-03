@@ -774,7 +774,7 @@ function Row({
           ref={demo}
           aria-hidden="true"
           data-work-demo
-          className="mx-auto h-80 w-full max-w-[34rem] lg:col-span-6 lg:col-start-7"
+          className="mx-auto h-96 w-full max-w-[34rem] px-4 py-8 sm:px-10 lg:col-span-6 lg:col-start-7"
         >
           {near && (
             <Artifact
