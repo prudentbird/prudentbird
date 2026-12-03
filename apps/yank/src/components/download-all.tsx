@@ -1,7 +1,7 @@
 "use client";
 
 import { ProgressButton } from "~/components/progress-button";
-import { fetchWithProgress, saveBlob } from "~/lib/download";
+import { deliver, fetchWithProgress, saveBlob, toFile } from "~/lib/download";
 import { zip } from "~/lib/zip";
 
 export function DownloadAll({
@@ -31,14 +31,20 @@ export function DownloadAll({
             );
             done[i] = 1;
             report();
-            return {
-              name: p.name,
-              data: new Uint8Array(await blob.arrayBuffer()),
-            };
+            return toFile(blob, p.name);
           }),
         );
         if (signal.aborted) return;
-        saveBlob(zip(files), name);
+        return deliver(files, async () => {
+          const entries = await Promise.all(
+            files.map(async (f) => ({
+              name: f.name,
+              data: new Uint8Array(await f.arrayBuffer()),
+            })),
+          );
+          if (signal.aborted) return;
+          saveBlob(zip(entries), name);
+        });
       }}
     />
   );
