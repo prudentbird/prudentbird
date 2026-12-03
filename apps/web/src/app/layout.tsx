@@ -30,6 +30,7 @@ const keywords = [
   "Portfolio",
   "Voxx",
   "Beakcrypt",
+  "Yank",
   "Sudoku",
   "FuseIon",
   "Retailytics",
