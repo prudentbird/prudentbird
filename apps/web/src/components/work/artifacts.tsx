@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check } from "lucide-react";
+import Image from "next/image";
 import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -346,6 +347,207 @@ function SudokuArtifact({ active }: { active: boolean }) {
   );
 }
 
+const LINK = "x.com/prudentbird/status/1990";
+const PRESS = LINK.length;
+const LOADING = PRESS + 1;
+const POST = PRESS + 2;
+const PICK = PRESS + 3;
+const SAVE = PRESS + 4;
+const SAVE_STEPS = 18;
+const END = SAVE + SAVE_STEPS + 4;
+function yankDelay(t: number) {
+  if (t < PRESS) return 45;
+  if (t === PRESS) return 350;
+  if (t === LOADING) return 800;
+  if (t === POST) return 900;
+  if (t === PICK) return 600;
+  if (t < END) return 60;
+  return 3000;
+}
+function SaveButton({ progress }: { progress: number }) {
+  const done = progress >= 1;
+  return (
+    <span className="relative grid size-8 shrink-0 place-items-center rounded-full bg-foreground/10 text-foreground">
+      <svg viewBox="0 0 32 32" className="absolute -inset-1 size-10 -rotate-90">
+        <circle
+          cx="16"
+          cy="16"
+          r="15"
+          fill="none"
+          className="stroke-foreground transition-[stroke-dashoffset] duration-75 ease-linear"
+          strokeWidth="1.5"
+          strokeDasharray={94.25}
+          strokeDashoffset={94.25 * (1 - progress)}
+          opacity={progress > 0 && !done ? 1 : 0}
+        />
+      </svg>
+      {done ? (
+        <m.span
+          initial={{ scale: 0.4, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 500, damping: 20 }}
+        >
+          <Check className="size-3.5" strokeWidth={2.5} />
+        </m.span>
+      ) : (
+        <ArrowDown className="size-3.5" strokeWidth={2.5} />
+      )}
+    </span>
+  );
+}
+function YankArtifact({ active }: { active: boolean }) {
+  const [t, setT] = useState(END);
+  useLoop(
+    active,
+    45,
+    () => {
+      if (t >= END) {
+        setT(0);
+        return 900;
+      }
+      setT(t + 1);
+      return yankDelay(t + 1);
+    },
+    3000,
+  );
+  const typed = LINK.slice(0, Math.min(t, LINK.length));
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+  const video = clamp((t - SAVE) / (SAVE_STEPS - 4));
+  const photo = clamp((t - SAVE - 4) / (SAVE_STEPS - 4));
+  const enter = active ? { opacity: 0, y: 8 } : false;
+  return (
+    <div className="mx-auto flex h-full w-full max-w-100 flex-col gap-5">
+      <div className="flex items-center gap-2 rounded-full border border-border/70 bg-card py-1.5 pr-1.5 pl-4">
+        <span className="min-w-0 flex-1 truncate text-[13px]">
+          {typed || (
+            <span className="text-muted-foreground/70">
+              Paste an X or TikTok link
+            </span>
+          )}
+          {active && t < PRESS && (
+            <span className="ml-px inline-block h-3.5 w-px translate-y-0.5 animate-pulse bg-foreground/70" />
+          )}
+        </span>
+        <m.span
+          animate={{ scale: t === PRESS ? 0.92 : 1 }}
+          className="rounded-full bg-foreground px-3.5 py-1.5 text-xs font-medium text-background"
+        >
+          Yank
+        </m.span>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col">
+        {t < LOADING && (
+          <div className="grid flex-1 grid-cols-2 gap-3 pt-10">
+            <span className="rounded-xl border border-dashed border-border" />
+            <span className="rounded-xl border border-dashed border-border" />
+          </div>
+        )}
+        {t === LOADING && (
+          <div className="flex flex-1 flex-col gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="size-7 animate-pulse rounded-full bg-muted" />
+              <span className="h-2.5 w-24 animate-pulse rounded-full bg-muted" />
+            </div>
+            <div className="grid flex-1 grid-cols-2 gap-3">
+              <span className="animate-pulse rounded-xl bg-muted" />
+              <span className="animate-pulse rounded-xl bg-muted" />
+            </div>
+          </div>
+        )}
+        {t >= POST && (
+          <div className="flex flex-1 flex-col gap-3">
+            <m.div
+              initial={enter}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-center gap-2.5"
+            >
+              <Image
+                src="/pfp.png"
+                alt=""
+                width={56}
+                height={56}
+                className="size-7 rounded-full bg-muted object-cover"
+              />
+              <span className="text-xs leading-tight">
+                <span className="block font-medium">Prudent Bird</span>
+                <span className="text-muted-foreground">@prudentbird</span>
+              </span>
+            </m.div>
+            <div className="grid flex-1 grid-cols-2 gap-3">
+              <m.figure
+                initial={enter}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: active ? 0.08 : 0 }}
+                className="flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card"
+              >
+                <div className="relative grid flex-1 place-items-center bg-muted">
+                  <span className="grid size-8 place-items-center rounded-full bg-background/80">
+                    <span className="ml-0.5 size-0 border-y-[5px] border-l-[8px] border-y-transparent border-l-foreground/70" />
+                  </span>
+                  <span className="absolute right-2 bottom-2 rounded bg-background/80 px-1 text-[9px] tabular-nums">
+                    0:14
+                  </span>
+                </div>
+                <figcaption className="flex items-center gap-1 p-2">
+                  {["1080p", "720p"].map((q) => (
+                    <span
+                      key={q}
+                      className={cn(
+                        "rounded-full px-2 py-1 text-[10px] font-medium transition-colors duration-300",
+                        (t >= PICK ? q === "1080p" : q === "720p")
+                          ? "bg-foreground/10 text-foreground"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {q}
+                    </span>
+                  ))}
+                  <span className="ml-auto">
+                    <SaveButton progress={video} />
+                  </span>
+                </figcaption>
+              </m.figure>
+              <m.figure
+                initial={enter}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: active ? 0.16 : 0 }}
+                className="flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card"
+              >
+                <div className="relative flex-1 bg-muted">
+                  <svg
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="xMidYMax slice"
+                    className="absolute inset-0 size-full"
+                  >
+                    <circle
+                      cx="70"
+                      cy="40"
+                      r="6"
+                      className="fill-foreground/15"
+                    />
+                    <path
+                      d="M0 100 L30 62 L48 82 L62 70 L100 100 Z"
+                      className="fill-foreground/10"
+                    />
+                  </svg>
+                </div>
+                <figcaption className="flex items-center gap-1 p-2">
+                  <span className="rounded-full px-2 py-1 text-[10px] font-medium">
+                    4096 × 2731
+                  </span>
+                  <span className="ml-auto">
+                    <SaveButton progress={photo} />
+                  </span>
+                </figcaption>
+              </m.figure>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 const CHAT = [
   { from: "you", text: "What's a monad, briefly?" },
   {
@@ -505,6 +707,7 @@ function FamilyTreeArtifact({ active }: { active: boolean }) {
 const ARTIFACTS: Record<string, (props: { active: boolean }) => ReactNode> = {
   Voxx: VoxxArtifact,
   Beakcrypt: BeakcryptArtifact,
+  Yank: YankArtifact,
   Sudoku: SudokuArtifact,
   FuseIon: FuseIonArtifact,
   Retailytics: RetailyticsState,
