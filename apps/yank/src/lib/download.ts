@@ -106,8 +106,6 @@ export async function deliver(
     await navigator.share({ files });
   } catch (e) {
     if (!refused(e)) throw e;
-    // A long fetch can outlast the tap's activation, so ask for a fresh tap.
-    // Chromium also refuses files over its size cap, so download those.
     return async () => {
       try {
         await navigator.share({ files });
