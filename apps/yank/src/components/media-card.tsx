@@ -154,6 +154,7 @@ export function MediaCard({ media }: { media: MediaView }) {
             }
           />
           <ProgressButton
+            key={variant.href}
             label="Download"
             className={cn(many && "flex-1 sm:flex-none")}
             run={async (progress, signal) => {
