@@ -73,3 +73,39 @@ export function formatBytes(bytes?: number): string | null {
   const mb = bytes / (1024 * 1024);
   return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
 }
+
+const TYPES: Record<string, string> = {
+  jpg: "image/jpeg",
+  png: "image/png",
+  mp4: "video/mp4",
+};
+
+export function toFile(blob: Blob, name: string): File {
+  const type = TYPES[name.split(".").pop()?.toLowerCase() ?? ""] ?? blob.type;
+  return new File([blob], name, { type });
+}
+
+function canShareFiles(files: File[]): boolean {
+  if (typeof navigator.canShare !== "function") return false;
+  if (!window.matchMedia("(pointer: coarse)").matches) return false;
+  try {
+    return navigator.canShare({ files });
+  } catch {
+    return false;
+  }
+}
+
+export async function deliver(
+  files: File[],
+  fallback: () => void | Promise<void>,
+): Promise<void | (() => Promise<void>)> {
+  if (!canShareFiles(files)) return void (await fallback());
+  const share = () => navigator.share({ files });
+  try {
+    await share();
+  } catch (e) {
+    // A long fetch can outlast the tap's activation; hand back a retry.
+    if (e instanceof DOMException && e.name === "NotAllowedError") return share;
+    throw e;
+  }
+}
