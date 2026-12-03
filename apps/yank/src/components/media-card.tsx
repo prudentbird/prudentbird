@@ -9,7 +9,13 @@ import {
 } from "react";
 import { CopyButton } from "~/components/copy-button";
 import { ProgressButton } from "~/components/progress-button";
-import { fetchWithProgress, formatBytes, saveBlob } from "~/lib/download";
+import {
+  deliver,
+  fetchWithProgress,
+  formatBytes,
+  saveBlob,
+  toFile,
+} from "~/lib/download";
 import type { MediaView } from "~/lib/present";
 import { cn } from "~/lib/utils";
 
@@ -160,7 +166,9 @@ export function MediaCard({ media }: { media: MediaView }) {
                 (got, total) => progress(total ? got / total : null),
                 signal,
               );
-              saveBlob(blob, variant.name);
+              return deliver([toFile(blob, variant.name)], () =>
+                saveBlob(blob, variant.name),
+              );
             }}
           />
         </div>
