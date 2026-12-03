@@ -58,6 +58,13 @@ Environment variables, shared without the Slack paste.
 - Site: [https://beakcrypt.com](https://beakcrypt.com)
 - Source: [https://github.com/prudentbird/beakcrypt](https://github.com/prudentbird/beakcrypt)
 
+### Yank
+
+Save videos and photos from X and TikTok.
+
+- Site: [https://yank.prudentbird.com](https://yank.prudentbird.com)
+- Source: [https://github.com/prudentbird/prudentbird](https://github.com/prudentbird/prudentbird)
+
 ### Sudoku
 
 Sudoku with friends, in real time.
