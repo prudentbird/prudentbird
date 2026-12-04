@@ -49,6 +49,15 @@ const nextConfig: NextConfig = {
           { key: "Vary", value: "Accept, Accept-Encoding" },
         ],
       },
+      {
+        source: "/cv.pdf",
+        headers: [
+          {
+            key: "Content-Disposition",
+            value: 'inline; filename="Daniel-Wari-CV.pdf"',
+          },
+        ],
+      },
     ];
   },
 };
