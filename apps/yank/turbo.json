@@ -3,8 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "cache": false,
-      "passThroughEnv": ["$TURBO_EXTENDS$"]
+      "cache": false
     },
     "dev": {
       "passThroughEnv": ["$TURBO_EXTENDS$", "YT_COOKIES"]
