@@ -158,6 +158,17 @@ export function LinkForm({
     };
   });
 
+  useEffect(() => {
+    const onSaved = () => {
+      setValue("");
+      setHint(null);
+      setSuggestion(null);
+      if (location.search) history.replaceState(null, "", "/");
+    };
+    window.addEventListener("yank:saved", onSaved);
+    return () => window.removeEventListener("yank:saved", onSaved);
+  }, []);
+
   async function detectClipboard() {
     if (value.trim()) return;
     try {
