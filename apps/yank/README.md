@@ -1,7 +1,7 @@
 # Yank
 
-Paste an X, TikTok or YouTube link and save its
-videos, GIFs and photos in the quality you want.
+Paste a link and save it in the quality you want: videos, GIFs and
+photos from X and TikTok, or video and audio from YouTube.
 
 ## Commands
 
