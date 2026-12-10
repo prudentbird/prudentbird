@@ -11,7 +11,7 @@ const TTL = 5 * 60_000;
 const MIN_HEIGHT = 360;
 
 export interface YouTubeStream {
-  itag: number;
+  format: string;
   url: string;
   headers: Record<string, string>;
   availableAt?: number;
@@ -25,6 +25,7 @@ export interface YouTubeStream {
   hasAudio: boolean;
   hdr: boolean;
   original: boolean;
+  drc: boolean;
 }
 
 export interface YouTubeVideo {
@@ -183,18 +184,18 @@ async function load(id: string): Promise<YouTubeVideo> {
         f.url &&
         f.protocol === "https" &&
         !f.has_drm &&
-        /^\d+$/.test(f.format_id),
+        /^[\w-]{1,24}$/.test(f.format_id),
     )
     .map((f): YouTubeStream => {
       const hasVideo = !!f.vcodec && f.vcodec !== "none";
       const hasAudio = !!f.acodec && f.acodec !== "none";
       return {
-        itag: Number(f.format_id),
+        format: f.format_id,
         url: f.url!,
         headers: f.http_headers ?? {},
         availableAt: f.available_at ? f.available_at * 1000 : undefined,
         mime: mimeOf(f, hasVideo),
-        size: f.filesize ?? undefined,
+        size: f.filesize ?? f.filesize_approx ?? undefined,
         width: f.width ?? undefined,
         height: f.height ?? undefined,
         fps: f.fps ?? undefined,
@@ -203,6 +204,7 @@ async function load(id: string): Promise<YouTubeVideo> {
         hasAudio,
         hdr: !!f.dynamic_range && f.dynamic_range !== "SDR",
         original: !/dubbed|descriptive|secondary/i.test(f.format_note ?? ""),
+        drc: /-drc$/.test(f.format_id) || /\bDRC\b/.test(f.format_note ?? ""),
       };
     });
   if (streams.length === 0) throw new ExtractError("no_media");
@@ -266,7 +268,9 @@ function bestAudio(streams: YouTubeStream[]): YouTubeStream | undefined {
     .filter((s) => s.hasAudio && !s.hasVideo && s.mime.startsWith("audio/mp4"))
     .sort(
       (a, b) =>
-        Number(b.original) - Number(a.original) || b.bitrate - a.bitrate,
+        Number(b.original) - Number(a.original) ||
+        Number(a.drc) - Number(b.drc) ||
+        b.bitrate - a.bitrate,
     )[0];
 }
 
@@ -297,9 +301,9 @@ export function youtubeVariants(video: YouTubeVideo): Variant[] {
     height: s.height,
     bitrate: s.bitrate,
     size: s.size && audio ? s.size + (audio.size ?? 0) : s.size,
-    contentType: "video/mp4",
+    contentType: audio ? "video/mp4" : s.mime.split(";")[0],
     url: video.id,
-    stream: { itag: s.itag, audio: audio?.itag },
+    stream: { format: s.format, audio: audio?.format },
   }));
   if (audio) {
     out.push({
@@ -308,7 +312,7 @@ export function youtubeVariants(video: YouTubeVideo): Variant[] {
       size: audio.size,
       contentType: "audio/mp4",
       url: video.id,
-      stream: { itag: audio.itag },
+      stream: { format: audio.format },
     });
   }
   return out;
