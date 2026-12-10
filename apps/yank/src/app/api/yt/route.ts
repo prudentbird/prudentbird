@@ -7,35 +7,64 @@ export const maxDuration = 300;
 
 const CHUNK = 10 * 1024 * 1024;
 
-function fail(status: number, message: string) {
-  return new Response(message, {
-    status,
-    headers: {
-      "content-type": "text/plain; charset=utf-8",
-      "cache-control": "no-store",
-    },
-  });
+function fail(status: number, message: string, reason?: string) {
+  const headers: Record<string, string> = {
+    "content-type": "text/plain; charset=utf-8",
+    "cache-control": "no-store",
+  };
+  if (reason)
+    headers["x-yank-reason"] = reason
+      .replace(/[^\x20-\x7e]/g, "")
+      .slice(0, 200);
+  return new Response(message, { status, headers });
 }
 
 async function find(
   id: string,
-  itag: number,
+  format: string,
   fresh: boolean,
 ): Promise<YouTubeStream | undefined> {
   const video = await youtubeVideo(id, { fresh });
-  return video.streams.find((s) => s.itag === itag);
+  return video.streams.find((s) => s.format === format);
 }
 
 class UnexpectedRange extends Error {}
 
+class NotReady extends Error {}
+
+const MAX_WAIT = 30_000;
+
+async function ready(stream: YouTubeStream, signal: AbortSignal) {
+  signal.throwIfAborted();
+  const wait = (stream.availableAt ?? 0) - Date.now();
+  if (wait <= 0) return;
+  if (wait > MAX_WAIT)
+    throw new NotReady(`ready in ${Math.ceil(wait / 1000)}s`);
+  await new Promise<void>((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(t);
+      reject(signal.reason);
+    };
+    const t = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, wait + 250);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
 async function chunk(
-  url: string,
+  stream: YouTubeStream,
   start: number,
   end: number,
   signal: AbortSignal,
 ): Promise<Response> {
-  const res = await fetch(url, {
-    headers: { range: `bytes=${start}-${end}`, accept: "*/*" },
+  const res = await fetch(stream.url, {
+    headers: {
+      ...stream.headers,
+      range: `bytes=${start}-${end}`,
+      accept: "*/*",
+    },
     signal,
     cache: "no-store",
   });
@@ -60,7 +89,7 @@ function totalOf(res: Response): number | undefined {
 }
 
 function rangedBody(
-  url: string,
+  stream: YouTubeStream,
   total: number,
   first: Response,
   signal: AbortSignal,
@@ -84,7 +113,7 @@ function rangedBody(
             return;
           }
           const end = Math.min(next + CHUNK, total) - 1;
-          const res = await chunk(url, next, end, linked);
+          const res = await chunk(stream, next, end, linked);
           if (!res.body) throw new Error(`YouTube responded ${res.status}`);
           if (res.status === 403) {
             await res.body.cancel();
@@ -112,8 +141,8 @@ export async function GET(request: Request) {
 
   const params = new URL(request.url).searchParams;
   const id = params.get("v") ?? "";
-  const itag = Number(params.get("i"));
-  if (!/^[\w-]{11}$/.test(id) || !Number.isInteger(itag) || itag <= 0)
+  const format = params.get("f") ?? "";
+  if (!/^[\w-]{11}$/.test(id) || !/^[\w-]{1,24}$/.test(format))
     return fail(400, "That isn't a YouTube file.");
   const name = safeFilename(params.get("n") ?? "yank");
 
@@ -121,25 +150,34 @@ export async function GET(request: Request) {
   let first: Response | undefined;
   try {
     for (const fresh of [false, true]) {
-      stream = await find(id, itag, fresh);
+      stream = await find(id, format, fresh);
       if (!stream) {
         if (fresh) return fail(404, "That quality isn't available anymore.");
         continue;
       }
       const end = stream.size ? Math.min(CHUNK, stream.size) - 1 : CHUNK - 1;
-      first = await chunk(stream.url, 0, end, request.signal);
+      await ready(stream, request.signal);
+      first = await chunk(stream, 0, end, request.signal);
       if (first.status !== 403) break;
       await first.body?.cancel();
     }
   } catch (e) {
     if (request.signal.aborted) return fail(499, "Cancelled.");
+    const reason = e instanceof Error ? e.message : String(e);
+    console.warn(`[yank] yt ${id}/${format}: ${reason}`);
     if (e instanceof ExtractError && e.code === "upstream")
-      return fail(502, "YouTube didn't answer. Try again.");
+      return fail(502, "YouTube didn't answer. Try again.", reason);
     if (e instanceof ExtractError)
       return fail(404, "That video isn't available anymore.");
+    if (e instanceof NotReady)
+      return fail(
+        503,
+        "YouTube isn't ready yet. Try again in a moment.",
+        reason,
+      );
     if (e instanceof UnexpectedRange)
-      return fail(502, "YouTube sent the file in an unexpected way.");
-    return fail(502, "The source didn't respond.");
+      return fail(502, "YouTube sent the file in an unexpected way.", reason);
+    return fail(502, "The source didn't respond.", reason);
   }
 
   if (!stream || !first?.body) return fail(502, "The source sent nothing.");
@@ -153,7 +191,7 @@ export async function GET(request: Request) {
   }
   const body =
     total > CHUNK
-      ? rangedBody(stream.url, total, first, request.signal)
+      ? rangedBody(stream, total, first, request.signal)
       : first.body;
 
   const headers = new Headers();

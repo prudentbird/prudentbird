@@ -347,9 +347,6 @@ importers:
       tailwind-merge:
         specifier: ^3.6.0
         version: 3.6.0
-      youtubei.js:
-        specifier: 18.3.0
-        version: 18.3.0
       zod:
         specifier: ^4.5.4
         version: 4.5.4
@@ -378,6 +375,9 @@ importers:
       eslint-config-next:
         specifier: 16.3.3
         version: 16.3.3(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2)
+      fflate:
+        specifier: 0.8.2
+        version: 0.8.2
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.3
@@ -543,9 +543,6 @@ packages:
 
   '@better-fetch/fetch@1.3.1':
     resolution: {integrity: sha512-ABkD1WhyfPZprKRQI3bhATjeiFuNWC9PXhfGWqL+sg/gKrM977oFrYkdb4msM3hgUGonr7KlOsOFT5TU2rht9g==}
-
-  '@bufbuild/protobuf@2.17.0':
-    resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
 
   '@convex-dev/better-auth@0.12.5':
     resolution: {integrity: sha512-YFUbGk04OlINno9FpOTNZN67AP+kSQsblfep5zs1f/WTgMWjD5FymU6rSSh3mu52gukmDNnBJTjC/lj4QRpjlQ==}
@@ -2678,6 +2675,9 @@ packages:
   fflate@0.4.9:
     resolution: {integrity: sha512-zdxgIEddhfsyCaWpJ2SdXEP8ZMrKJ6+5jl4OupODcywU0IhRk6gdXuVGcPICyfx2H97hVK7xmJtRLPjkxAX8Vw==}
 
+  fflate@0.8.2:
+    resolution: {integrity: sha512-cPJU47OaAoCbg0pBvzsgpTPhmhqI5eJjh/JIu8tPj5q+T7iLvW/JAYUqmE7KOB4R1ZyEhzBaIQpQpardBF5z8A==}
+
   fflate@0.8.3:
     resolution: {integrity: sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==}
 
@@ -3159,10 +3159,6 @@ packages:
   merge2@1.4.1:
     resolution: {integrity: sha512-8q7VEgMJW4J8tcfVPy8g09NcQwZdbwFEqhe/WZkoIzjn/3TGDwtOCYtXGxA3O8tPzpczCCDgv+P2P5y00ZJOOg==}
     engines: {node: '>= 8'}
-
-  meriyah@7.4.5:
-    resolution: {integrity: sha512-hFdlGw2whP9+ZYqmZ7uxwyNdKaPYG2x08bQdi9kicvaMkC+5+4cwTti0fnhYoCWPBpkGAOw2iIYGTEweV6xe/A==}
-    engines: {node: '>=20.0.0'}
 
   meshoptimizer@1.1.1:
     resolution: {integrity: sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==}
@@ -3882,9 +3878,6 @@ packages:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
 
-  youtubei.js@18.3.0:
-    resolution: {integrity: sha512-6Cwn/U8a+OjpZp5XgqOjwy7Lk0RrGavm3I5zO7qZWO+fes20vhWMZnlUs0h/97SwjS0AsxAZrZ5bJ85XBJVWTw==}
-
   zod-validation-error@4.0.2:
     resolution: {integrity: sha512-Q6/nZLe6jxuU80qb/4uJ4t5v2VEZ44lzQjPDhYJNztRQ4wyWc6VF3D3Kb/fAuPetZQnhS3hnajCf9CsWesghLQ==}
     engines: {node: '>=18.0.0'}
@@ -4090,8 +4083,6 @@ snapshots:
       '@noble/hashes': 2.4.0
 
   '@better-fetch/fetch@1.3.1': {}
-
-  '@bufbuild/protobuf@2.17.0': {}
 
   '@convex-dev/better-auth@0.12.5(@standard-schema/spec@1.1.0)(better-auth@1.6.30(next@16.3.3(@babel/core@7.29.7)(@types/node@26.4.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(convex@1.45.0(react@19.2.8))(react@19.2.8)(typescript@6.0.2)':
     dependencies:
@@ -6143,6 +6134,8 @@ snapshots:
 
   fflate@0.4.9: {}
 
+  fflate@0.8.2: {}
+
   fflate@0.8.3: {}
 
   file-entry-cache@8.0.0:
@@ -6608,8 +6601,6 @@ snapshots:
       '@types/dom-webcodecs': 0.1.13
 
   merge2@1.4.1: {}
-
-  meriyah@7.4.5: {}
 
   meshoptimizer@1.1.1: {}
 
@@ -7501,12 +7492,6 @@ snapshots:
   yallist@3.1.1: {}
 
   yocto-queue@0.1.0: {}
-
-  youtubei.js@18.3.0:
-    dependencies:
-      '@bufbuild/protobuf': 2.17.0
-      fflate: 0.8.3
-      meriyah: 7.4.5
 
   zod-validation-error@4.0.2(zod@4.5.4):
     dependencies:
