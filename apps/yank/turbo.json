@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "cache": false,
+      "passThroughEnv": ["YT_DLP_ZIP"]
+    },
+    "dev": {
+      "passThroughEnv": ["YT_DLP_ZIP"]
+    }
+  }
+}
