@@ -1,4 +1,8 @@
-export async function joinTracks(video: Blob, audio: Blob): Promise<Blob> {
+export async function joinTracks(
+  video: Blob,
+  audio: Blob,
+  signal?: AbortSignal,
+): Promise<Blob> {
   const {
     ALL_FORMATS,
     BlobSource,
@@ -24,8 +28,9 @@ export async function joinTracks(video: Blob, audio: Blob): Promise<Blob> {
       videoInput.getPrimaryVideoTrack(),
       audioInput.getPrimaryAudioTrack(),
     ]);
-    if (!videoTrack?.codec || !audioTrack?.codec)
+    if (!videoTrack?.codec)
       throw new Error("Couldn't read the video. Try another quality.");
+    if (!audioTrack?.codec) throw new Error("Couldn't read the video's sound.");
 
     const output = new Output({
       format: new Mp4OutputFormat({ fastStart: "in-memory" }),
@@ -50,6 +55,7 @@ export async function joinTracks(video: Blob, audio: Blob): Promise<Blob> {
         for await (const packet of new EncodedPacketSink(
           videoTrack,
         ).packets()) {
+          signal?.throwIfAborted();
           await videoSource.add(
             packet,
             first ? { decoderConfig: videoConfig } : undefined,
@@ -62,6 +68,7 @@ export async function joinTracks(video: Blob, audio: Blob): Promise<Blob> {
         for await (const packet of new EncodedPacketSink(
           audioTrack,
         ).packets()) {
+          signal?.throwIfAborted();
           await audioSource.add(
             packet,
             first ? { decoderConfig: audioConfig } : undefined,
@@ -70,6 +77,7 @@ export async function joinTracks(video: Blob, audio: Blob): Promise<Blob> {
         }
       })(),
     ]);
+    signal?.throwIfAborted();
     await output.finalize();
     const buffer = output.target.buffer;
     if (!buffer) throw new Error("Couldn't join the video and its sound.");
