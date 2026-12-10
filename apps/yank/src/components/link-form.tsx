@@ -109,7 +109,7 @@ export function LinkForm({
     const href = `/?url=${encodeURIComponent(text)}` as const;
     startTransition(() => {
       onNavigate(text);
-      if (text === initialUrl) router.refresh();
+      if (location.pathname + location.search === href) router.refresh();
       else router.push(href, { scroll: false });
     });
   }
