@@ -163,11 +163,14 @@ export function LinkForm({
       setValue("");
       setHint(null);
       setSuggestion(null);
-      if (location.search) history.replaceState(null, "", "/");
+      startTransition(() => {
+        onNavigate(undefined);
+        router.push("/", { scroll: false });
+      });
     };
     window.addEventListener("yank:saved", onSaved);
     return () => window.removeEventListener("yank:saved", onSaved);
-  }, []);
+  });
 
   async function detectClipboard() {
     if (value.trim()) return;
