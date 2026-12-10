@@ -71,6 +71,7 @@ function saver(): Promise<ServiceWorker | null> {
 async function throughWorker(
   name: string,
   type: string,
+  signal?: AbortSignal,
 ): Promise<WritableStream<Uint8Array> | null> {
   const sw = await saver();
   if (!sw) return null;
@@ -113,6 +114,17 @@ async function throughWorker(
       frame.remove();
     }, 60_000);
   };
+  signal?.addEventListener(
+    "abort",
+    () => {
+      if (!cancelled) port.postMessage({ type: "abort" });
+      cancelled = true;
+      wake?.();
+      wake = null;
+      done();
+    },
+    { once: true },
+  );
   const stopped = () =>
     new DOMException("The download was cancelled.", "AbortError");
 
@@ -139,7 +151,8 @@ async function throughWorker(
 export function openBigFile(
   name: string,
   type: string,
+  signal?: AbortSignal,
 ): Promise<WritableStream<Uint8Array> | null> {
   if (canStreamToDisk()) return pickFile(name, type);
-  return throughWorker(name, type);
+  return throughWorker(name, type, signal);
 }
