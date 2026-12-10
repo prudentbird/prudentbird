@@ -224,7 +224,7 @@ export function LinkForm({
               setHint(null);
             }
           }}
-          className="h-11 min-w-0 flex-1 bg-transparent pl-4 text-base outline-none placeholder:text-muted-foreground/80 [&::-webkit-search-cancel-button]:hidden"
+          className="h-11 min-w-0 flex-1 bg-transparent pl-3 text-base text-ellipsis sm:pl-4 outline-none placeholder:text-muted-foreground/80 [&::-webkit-search-cancel-button]:hidden"
         />
         {value && !pending ? (
           <Button
