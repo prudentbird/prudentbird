@@ -26,11 +26,75 @@ async function find(
   return video.streams.find((s) => s.itag === itag);
 }
 
-function chunk(url: string, start: number, end: number, signal: AbortSignal) {
-  return fetch(url, {
+class UnexpectedRange extends Error {}
+
+async function chunk(
+  url: string,
+  start: number,
+  end: number,
+  signal: AbortSignal,
+): Promise<Response> {
+  const res = await fetch(url, {
     headers: { range: `bytes=${start}-${end}`, accept: "*/*" },
     signal,
     cache: "no-store",
+  });
+  if (res.status === 403) return res;
+  const range = res.headers.get("content-range") ?? "";
+  if (res.status !== 206 || !range.startsWith(`bytes ${start}-${end}/`)) {
+    await res.body?.cancel();
+    throw new UnexpectedRange(`YouTube sent ${res.status} ${range}`.trim());
+  }
+  return res;
+}
+
+function totalOf(res: Response): number | undefined {
+  return Number(res.headers.get("content-range")?.split("/")[1]) || undefined;
+}
+
+function rangedBody(
+  url: string,
+  total: number,
+  first: Response,
+  signal: AbortSignal,
+): ReadableStream<Uint8Array> {
+  const abort = new AbortController();
+  const linked = AbortSignal.any([signal, abort.signal]);
+  let reader = first.body!.getReader();
+  let next = Math.min(CHUNK, total);
+
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (!done) {
+            controller.enqueue(value);
+            return;
+          }
+          if (next >= total) {
+            controller.close();
+            return;
+          }
+          const end = Math.min(next + CHUNK, total) - 1;
+          const res = await chunk(url, next, end, linked);
+          if (!res.body) throw new Error(`YouTube responded ${res.status}`);
+          if (res.status === 403) {
+            await res.body.cancel();
+            throw new Error("YouTube refused the rest of the file");
+          }
+          reader = res.body.getReader();
+          next = end + 1;
+        }
+      } catch (e) {
+        abort.abort();
+        controller.error(e);
+      }
+    },
+    async cancel(reason) {
+      abort.abort(reason);
+      await reader.cancel(reason).catch(() => {});
+    },
   });
 }
 
@@ -51,59 +115,46 @@ export async function GET(request: Request) {
   try {
     for (const fresh of [false, true]) {
       stream = await find(id, itag, fresh);
-      if (!stream) return fail(404, "That quality isn't available anymore.");
+      if (!stream) {
+        if (fresh) return fail(404, "That quality isn't available anymore.");
+        continue;
+      }
       const end = stream.size ? Math.min(CHUNK, stream.size) - 1 : CHUNK - 1;
       first = await chunk(stream.url, 0, end, request.signal);
       if (first.status !== 403) break;
+      await first.body?.cancel();
     }
   } catch (e) {
     if (request.signal.aborted) return fail(499, "Cancelled.");
-    if (e instanceof ExtractError)
+    if (e instanceof ExtractError && e.code === "upstream")
       return fail(502, "YouTube didn't answer. Try again.");
+    if (e instanceof ExtractError)
+      return fail(404, "That video isn't available anymore.");
+    if (e instanceof UnexpectedRange)
+      return fail(502, "YouTube sent the file in an unexpected way.");
     return fail(502, "The source didn't respond.");
   }
 
   if (!stream || !first?.body) return fail(502, "The source sent nothing.");
   if (first.status === 403)
     return fail(502, "YouTube refused the download. Try again shortly.");
-  if (!first.ok) return fail(502, `The source responded ${first.status}.`);
 
-  const total =
-    stream.size ??
-    (Number(first.headers.get("content-range")?.split("/")[1]) || undefined);
-  const url = stream.url;
-  const signal = request.signal;
-  let body: ReadableStream<Uint8Array> = first.body;
-
-  if (total && total > CHUNK) {
-    const firstBody = first.body;
-    body = new ReadableStream<Uint8Array>({
-      async start(controller) {
-        try {
-          for await (const part of firstBody) controller.enqueue(part);
-          for (let start = CHUNK; start < total; start += CHUNK) {
-            const end = Math.min(start + CHUNK, total) - 1;
-            const res = await chunk(url, start, end, signal);
-            if (!res.ok || !res.body)
-              throw new Error(`YouTube responded ${res.status}`);
-            for await (const part of res.body) controller.enqueue(part);
-          }
-          controller.close();
-        } catch (e) {
-          controller.error(e);
-        }
-      },
-    });
+  const total = stream.size ?? totalOf(first);
+  if (!total) {
+    await first.body.cancel();
+    return fail(502, "YouTube didn't say how big the file is.");
   }
+  const body =
+    total > CHUNK
+      ? rangedBody(stream.url, total, first, request.signal)
+      : first.body;
 
   const headers = new Headers();
   headers.set(
     "content-type",
-    stream.mime.startsWith("audio/")
-      ? "audio/mp4"
-      : stream.mime.split(";")[0] || "video/mp4",
+    stream.mime.split(";")[0] || (stream.hasVideo ? "video/mp4" : "audio/mp4"),
   );
-  if (total) headers.set("content-length", String(total));
+  headers.set("content-length", String(total));
   const disposition = params.get("dl") === "1" ? "attachment" : "inline";
   headers.set(
     "content-disposition",
