@@ -16,6 +16,8 @@ type State =
   | { kind: "done" }
   | { kind: "error"; message: string };
 
+let activeDownloads = 0;
+
 export function ProgressButton({
   label,
   run,
@@ -32,12 +34,20 @@ export function ProgressButton({
 
   useEffect(() => () => abort.current?.abort(), []);
 
+  const busy = state.kind === "running" || state.kind === "ready";
+  useEffect(() => {
+    if (!busy) return;
+    activeDownloads++;
+    return () => {
+      activeDownloads--;
+    };
+  }, [busy]);
+
   useEffect(() => {
     if (state.kind !== "done") return;
-    const saved = window.setTimeout(
-      () => window.dispatchEvent(new Event("yank:saved")),
-      1000,
-    );
+    const saved = window.setTimeout(() => {
+      if (activeDownloads === 0) window.dispatchEvent(new Event("yank:saved"));
+    }, 1000);
     const t = window.setTimeout(() => setState({ kind: "idle" }), 1800);
     return () => {
       window.clearTimeout(saved);
