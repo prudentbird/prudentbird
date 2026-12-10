@@ -160,6 +160,8 @@ export function LinkForm({
 
   useEffect(() => {
     const onSaved = () => {
+      const typed = value.trim();
+      if (typed && typed !== submitted.current) return;
       setValue("");
       setHint(null);
       setSuggestion(null);
