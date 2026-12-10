@@ -35,6 +35,26 @@ function tug() {
   window.setTimeout(() => root.removeAttribute("data-tugging"), 600);
 }
 
+async function readClipboard(): Promise<string> {
+  if (!navigator.clipboard.read)
+    return (await navigator.clipboard.readText()).trim();
+  for (const item of await navigator.clipboard.read()) {
+    if (item.types.includes("text/plain")) {
+      const text = (await (await item.getType("text/plain")).text()).trim();
+      if (text) return text;
+    }
+    if (item.types.includes("text/uri-list")) {
+      const list = await (await item.getType("text/uri-list")).text();
+      const url = list
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .find((l) => l && !l.startsWith("#"));
+      if (url) return url;
+    }
+  }
+  return "";
+}
+
 function shortLabel(url: string): string {
   return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\?.*$/, "");
 }
@@ -103,7 +123,7 @@ export function LinkForm({
 
   async function pasteFromClipboard() {
     try {
-      const text = (await navigator.clipboard.readText()).trim();
+      const text = await readClipboard();
       if (!text) {
         inputRef.current?.focus();
         return;
