@@ -9,6 +9,7 @@ export interface VariantView {
   copy?: string;
   copyIsProxy: boolean;
   audio?: { href: string };
+  soundOnly?: boolean;
 }
 
 export interface MediaView {
