@@ -17,7 +17,7 @@ const outfit = Outfit({
 const siteName = "Yank";
 const title = "Yank · Save media from X, TikTok and YouTube";
 const description =
-  "Paste a link and save it in the quality you want: videos, GIFs and photos from X and TikTok, or video and audio from YouTube.";
+  "Paste a link and save media from X, TikTok and YouTube in the quality you want.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
