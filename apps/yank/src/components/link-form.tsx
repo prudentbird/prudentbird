@@ -38,11 +38,8 @@ function tug() {
 async function readClipboard(): Promise<string> {
   if (!navigator.clipboard.read)
     return (await navigator.clipboard.readText()).trim();
+  let plain = "";
   for (const item of await navigator.clipboard.read()) {
-    if (item.types.includes("text/plain")) {
-      const text = (await (await item.getType("text/plain")).text()).trim();
-      if (text) return text;
-    }
     if (item.types.includes("text/uri-list")) {
       const list = await (await item.getType("text/uri-list")).text();
       const url = list
@@ -51,8 +48,10 @@ async function readClipboard(): Promise<string> {
         .find((l) => l && !l.startsWith("#"));
       if (url) return url;
     }
+    if (!plain && item.types.includes("text/plain"))
+      plain = (await (await item.getType("text/plain")).text()).trim();
   }
-  return "";
+  return plain;
 }
 
 function shortLabel(url: string): string {
