@@ -42,7 +42,7 @@ if ((await readFile(stamp, "utf8").catch(() => "")) === want) process.exit(0);
 
 async function download() {
   const url = `https://github.com/yt-dlp/yt-dlp/releases/download/${VERSION}/${build.zip}`;
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(10 * 60_000) });
   if (!res.ok) throw new Error(`[yt-dlp] ${url} responded ${res.status}`);
   return new Uint8Array(await res.arrayBuffer());
 }
