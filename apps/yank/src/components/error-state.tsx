@@ -7,6 +7,7 @@ import {
   ImageOffIcon,
   LinkIcon,
   LockIcon,
+  RadioIcon,
   Trash2Icon,
   WifiOffIcon,
 } from "lucide-react";
@@ -67,6 +68,12 @@ const COPY: Record<
     icon: ImageOffIcon,
     title: "Nothing to save here",
     body: () => "This post has no video, GIF or photo.",
+    actions: ["open", "clear"],
+  },
+  live: {
+    icon: RadioIcon,
+    title: "This stream is live",
+    body: () => "Live streams can't be saved yet. Try again once it ends.",
     actions: ["open", "clear"],
   },
   busy: {

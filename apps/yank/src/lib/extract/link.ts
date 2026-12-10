@@ -9,6 +9,7 @@ export type ParsedLink =
       kind: "video" | "photo" | "short";
       url: string;
     }
+  | { ok: true; site: "youtube"; id: string; short: boolean; url: string }
   | { ok: false; reason: "invalid_link" | "unsupported_site" };
 
 const X_HOSTS = new Set([
@@ -21,6 +22,16 @@ const X_HOSTS = new Set([
   "fixupx.com",
   "fixvx.com",
 ]);
+
+const YOUTUBE_HOSTS = new Set([
+  "youtube.com",
+  "m.youtube.com",
+  "music.youtube.com",
+  "youtube-nocookie.com",
+  "youtu.be",
+]);
+
+const YOUTUBE_ID = /^[\w-]{11}$/;
 
 const TIKTOK_SHORT_HOSTS = new Set(["vm.tiktok.com", "vt.tiktok.com"]);
 
@@ -48,6 +59,7 @@ export function siteOf(host: string): Site | null {
   const h = host.toLowerCase().replace(/^www\./, "");
   if (X_HOSTS.has(h)) return "x";
   if (h === "tiktok.com" || h.endsWith(".tiktok.com")) return "tiktok";
+  if (YOUTUBE_HOSTS.has(h)) return "youtube";
   return null;
 }
 
@@ -65,6 +77,29 @@ export function parseLink(input: string): ParsedLink {
     if (!id || !/^\d{1,20}$/.test(id))
       return { ok: false, reason: "invalid_link" };
     return { ok: true, site, id, url: `https://x.com/i/status/${id}` };
+  }
+
+  if (site === "youtube") {
+    const id =
+      host === "youtu.be"
+        ? parts[0]
+        : parts[0] === "watch"
+          ? url.searchParams.get("v")
+          : /^(shorts|live|embed|v|e)$/.test(parts[0] ?? "")
+            ? parts[1]
+            : null;
+    if (!id || !YOUTUBE_ID.test(id))
+      return { ok: false, reason: "invalid_link" };
+    const short = parts[0] === "shorts";
+    return {
+      ok: true,
+      site,
+      id,
+      short,
+      url: short
+        ? `https://www.youtube.com/shorts/${id}`
+        : `https://www.youtube.com/watch?v=${id}`,
+    };
   }
 
   if (TIKTOK_SHORT_HOSTS.has(host) || parts[0] === "t") {
