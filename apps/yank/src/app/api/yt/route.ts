@@ -41,15 +41,15 @@ async function ready(stream: YouTubeStream, signal: AbortSignal) {
   if (wait > MAX_WAIT)
     throw new NotReady(`ready in ${Math.ceil(wait / 1000)}s`);
   await new Promise<void>((resolve, reject) => {
-    const t = setTimeout(resolve, wait + 250);
-    signal.addEventListener(
-      "abort",
-      () => {
-        clearTimeout(t);
-        reject(signal.reason);
-      },
-      { once: true },
-    );
+    const onAbort = () => {
+      clearTimeout(t);
+      reject(signal.reason);
+    };
+    const t = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, wait + 250);
+    signal.addEventListener("abort", onAbort, { once: true });
   });
 }
 
