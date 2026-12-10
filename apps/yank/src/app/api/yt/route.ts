@@ -30,6 +30,12 @@ async function find(
 
 class UnexpectedRange extends Error {}
 
+class PastEnd extends Error {
+  constructor(readonly total: number) {
+    super(`past the end of ${total} bytes`);
+  }
+}
+
 class NotReady extends Error {}
 
 const MAX_WAIT = 30_000;
@@ -70,6 +76,11 @@ async function chunk(
   });
   if (res.status === 403) return res;
   const range = res.headers.get("content-range") ?? "";
+  const past = range.match(/^bytes \*\/(\d+)$/);
+  if (res.status === 416 && past) {
+    await res.body?.cancel();
+    throw new PastEnd(Number(past[1]));
+  }
   const m = range.match(/^bytes (\d+)-(\d+)\/(\d+)$/);
   const total = Number(m?.[3]);
   if (
@@ -160,12 +171,7 @@ export async function GET(request: Request) {
         if (fresh) return fail(404, "That quality isn't available anymore.");
         continue;
       }
-      if (stream.size && from >= stream.size)
-        return new Response(null, {
-          status: 416,
-          headers: { "content-range": `bytes */${stream.size}` },
-        });
-      const end = Math.min(from + CHUNK, until, stream.size ?? Infinity) - 1;
+      const end = Math.min(from + CHUNK, until) - 1;
       await ready(stream, request.signal);
       first = await chunk(stream, from, end, request.signal);
       if (first.status !== 403) break;
@@ -173,6 +179,11 @@ export async function GET(request: Request) {
     }
   } catch (e) {
     if (request.signal.aborted) return fail(499, "Cancelled.");
+    if (e instanceof PastEnd)
+      return new Response(null, {
+        status: 416,
+        headers: { "content-range": `bytes */${e.total}` },
+      });
     const reason = e instanceof Error ? e.message : String(e);
     console.warn(`[yank] yt ${id}/${format}: ${reason}`);
     if (e instanceof ExtractError && e.code === "upstream")
@@ -200,7 +211,7 @@ export async function GET(request: Request) {
     return fail(502, "YouTube didn't say how big the file is.");
   }
   const stop = Math.min(until, total);
-  const firstEnd = Math.min(from + CHUNK, stop);
+  const firstEnd = Math.min(from + CHUNK, until, total);
   const body =
     stop > firstEnd
       ? rangedBody(stream, firstEnd, stop, first, request.signal)
