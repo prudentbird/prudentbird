@@ -41,7 +41,14 @@ async function chunk(
   });
   if (res.status === 403) return res;
   const range = res.headers.get("content-range") ?? "";
-  if (res.status !== 206 || !range.startsWith(`bytes ${start}-${end}/`)) {
+  const m = range.match(/^bytes (\d+)-(\d+)\/(\d+)$/);
+  const total = Number(m?.[3]);
+  if (
+    res.status !== 206 ||
+    !m ||
+    Number(m[1]) !== start ||
+    Number(m[2]) !== Math.min(end, total - 1)
+  ) {
     await res.body?.cancel();
     throw new UnexpectedRange(`YouTube sent ${res.status} ${range}`.trim());
   }
