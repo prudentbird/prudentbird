@@ -4,10 +4,10 @@
   "tasks": {
     "build": {
       "cache": false,
-      "passThroughEnv": ["YT_DLP_ZIP"]
+      "passThroughEnv": ["$TURBO_EXTENDS$", "YT_DLP_ZIP"]
     },
     "dev": {
-      "passThroughEnv": ["YT_DLP_ZIP"]
+      "passThroughEnv": ["$TURBO_EXTENDS$", "YT_DLP_ZIP", "YT_COOKIES"]
     }
   }
 }

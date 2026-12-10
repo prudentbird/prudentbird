@@ -1,6 +1,7 @@
 import "server-only";
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { env } from "~/env";
@@ -111,12 +112,25 @@ function errorFrom(stderr: string): ExtractError {
   return new ExtractError("upstream", reason || "yt-dlp failed");
 }
 
+let cookieFile: { key: string; path: string } | undefined;
+
 function cookieArgs(): string[] {
   if (!env.YT_COOKIES) return [];
-  const file = join(tmpdir(), "yt-cookies.txt");
-  if (!existsSync(file))
-    writeFileSync(file, Buffer.from(env.YT_COOKIES, "base64"), { mode: 0o600 });
-  return ["--cookies", file];
+  const key = createHash("sha256").update(env.YT_COOKIES).digest("hex");
+  if (cookieFile?.key !== key) {
+    const path = join(
+      tmpdir(),
+      `yt-cookies-${process.pid}-${key.slice(0, 16)}.txt`,
+    );
+    const temp = `${path}.${randomUUID()}`;
+    writeFileSync(temp, Buffer.from(env.YT_COOKIES, "base64"), {
+      mode: 0o600,
+      flag: "wx",
+    });
+    renameSync(temp, path);
+    cookieFile = { key, path };
+  }
+  return ["--cookies", cookieFile.path];
 }
 
 function ytDlp(id: string): Promise<YtDlpInfo> {
