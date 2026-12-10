@@ -28,14 +28,34 @@ async function find(
 
 class UnexpectedRange extends Error {}
 
+async function ready(stream: YouTubeStream, signal: AbortSignal) {
+  const wait = Math.min((stream.availableAt ?? 0) - Date.now(), 15_000);
+  if (wait <= 0) return;
+  await new Promise<void>((resolve, reject) => {
+    const t = setTimeout(resolve, wait + 250);
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(t);
+        reject(signal.reason);
+      },
+      { once: true },
+    );
+  });
+}
+
 async function chunk(
-  url: string,
+  stream: YouTubeStream,
   start: number,
   end: number,
   signal: AbortSignal,
 ): Promise<Response> {
-  const res = await fetch(url, {
-    headers: { range: `bytes=${start}-${end}`, accept: "*/*" },
+  const res = await fetch(stream.url, {
+    headers: {
+      ...stream.headers,
+      range: `bytes=${start}-${end}`,
+      accept: "*/*",
+    },
     signal,
     cache: "no-store",
   });
@@ -60,7 +80,7 @@ function totalOf(res: Response): number | undefined {
 }
 
 function rangedBody(
-  url: string,
+  stream: YouTubeStream,
   total: number,
   first: Response,
   signal: AbortSignal,
@@ -84,7 +104,7 @@ function rangedBody(
             return;
           }
           const end = Math.min(next + CHUNK, total) - 1;
-          const res = await chunk(url, next, end, linked);
+          const res = await chunk(stream, next, end, linked);
           if (!res.body) throw new Error(`YouTube responded ${res.status}`);
           if (res.status === 403) {
             await res.body.cancel();
@@ -127,7 +147,8 @@ export async function GET(request: Request) {
         continue;
       }
       const end = stream.size ? Math.min(CHUNK, stream.size) - 1 : CHUNK - 1;
-      first = await chunk(stream.url, 0, end, request.signal);
+      await ready(stream, request.signal);
+      first = await chunk(stream, 0, end, request.signal);
       if (first.status !== 403) break;
       await first.body?.cancel();
     }
@@ -153,7 +174,7 @@ export async function GET(request: Request) {
   }
   const body =
     total > CHUNK
-      ? rangedBody(stream.url, total, first, request.signal)
+      ? rangedBody(stream, total, first, request.signal)
       : first.body;
 
   const headers = new Headers();

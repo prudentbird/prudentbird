@@ -26,7 +26,6 @@
     "react-dom": "^19.2.8",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.6.0",
-    "youtubei.js": "18.3.0",
     "zod": "^4.5.4"
   },
   "devDependencies": {

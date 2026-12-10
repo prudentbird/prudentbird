@@ -1,16 +1,19 @@
 import "server-only";
-import { Innertube, Log } from "youtubei.js";
+import { execFile } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { ExtractError, type Media, type Post, type Variant } from "./types";
 
-Log.setLevel(Log.Level.NONE);
-
-const TIMEOUT = 9000;
+const TIMEOUT = 40_000;
 const TTL = 5 * 60_000;
 const MIN_HEIGHT = 360;
 
 export interface YouTubeStream {
   itag: number;
   url: string;
+  headers: Record<string, string>;
+  availableAt?: number;
   mime: string;
   size?: number;
   width?: number;
@@ -19,7 +22,7 @@ export interface YouTubeStream {
   bitrate: number;
   hasVideo: boolean;
   hasAudio: boolean;
-  label?: string;
+  hdr: boolean;
   original: boolean;
 }
 
@@ -27,100 +30,180 @@ export interface YouTubeVideo {
   id: string;
   title: string;
   author: string;
-  channelId?: string;
+  handle?: string;
   durationMs?: number;
   thumbnail?: string;
   streams: YouTubeStream[];
 }
 
-let client: Promise<Innertube> | undefined;
-
-function innertube(): Promise<Innertube> {
-  client ??= Innertube.create({
-    retrieve_player: false,
-    generate_session_locally: true,
-    fetch: (input, init) =>
-      fetch(input, {
-        ...init,
-        signal: init?.signal ?? AbortSignal.timeout(TIMEOUT),
-      }),
-  }).catch((e: unknown) => {
-    client = undefined;
-    throw e;
-  });
-  return client;
+interface YtDlpFormat {
+  format_id: string;
+  url?: string;
+  protocol?: string;
+  ext?: string;
+  vcodec?: string;
+  acodec?: string;
+  width?: number;
+  height?: number;
+  fps?: number;
+  filesize?: number;
+  filesize_approx?: number;
+  tbr?: number;
+  dynamic_range?: string;
+  format_note?: string;
+  has_drm?: boolean;
+  available_at?: number;
+  http_headers?: Record<string, string>;
 }
 
-function playabilityError(status: string, reason: string): ExtractError {
+interface YtDlpInfo {
+  title?: string;
+  uploader?: string;
+  channel?: string;
+  uploader_id?: string;
+  duration?: number;
+  thumbnail?: string;
+  live_status?: string;
+  formats?: YtDlpFormat[];
+}
+
+const root = join(/* turbopackIgnore: true */ process.cwd(), ".yt-dlp");
+
+function binary(): string {
+  try {
+    return join(
+      /* turbopackIgnore: true */ root,
+      readFileSync(
+        /* turbopackIgnore: true */ join(root, "BIN"),
+        "utf8",
+      ).trim(),
+    );
+  } catch {
+    throw new ExtractError("upstream", "yt-dlp isn't installed");
+  }
+}
+
+function errorFrom(stderr: string): ExtractError {
+  const line =
+    stderr
+      .split("\n")
+      .reverse()
+      .find((l) => l.startsWith("ERROR:")) ?? stderr.trim().split("\n").pop();
+  const reason = (line ?? "")
+    .replace(/^ERROR:\s*(\[[^\]]+\]\s*)?([\w-]{11}:\s*)?/, "")
+    .trim();
   const r = reason.toLowerCase();
   if (r.includes("bot")) return new ExtractError("upstream", reason);
   if (/\b(age|inappropriate|mature)\b/.test(r))
     return new ExtractError("age_restricted", reason);
   if (r.includes("private") || r.includes("members"))
     return new ExtractError("private", reason);
-  if (status === "LIVE_STREAM_OFFLINE" || r.includes("premiere"))
+  if (/\blive\b|premiere|will begin/.test(r))
     return new ExtractError("live", reason);
   if (
-    status === "ERROR" ||
-    (r.includes("unavailable") && !r.includes("country"))
+    (r.includes("unavailable") && !r.includes("country")) ||
+    r.includes("removed") ||
+    r.includes("does not exist")
   )
     return new ExtractError("not_found", reason);
-  if (status === "LOGIN_REQUIRED") return new ExtractError("private", reason);
-  return new ExtractError("upstream", reason || `YouTube status ${status}`);
+  return new ExtractError("upstream", reason || "yt-dlp failed");
+}
+
+function ytDlp(id: string): Promise<YtDlpInfo> {
+  const args = [
+    "--dump-json",
+    "--no-playlist",
+    "--no-warnings",
+    "--no-progress",
+    "--ignore-config",
+    "--js-runtimes",
+    `node:${process.execPath}`,
+    "--cache-dir",
+    join(tmpdir(), "yt-dlp-cache"),
+    "--",
+    id,
+  ];
+  return new Promise((resolve, reject) => {
+    let bin: string;
+    try {
+      bin = binary();
+    } catch (e) {
+      return reject(e);
+    }
+    execFile(
+      /* turbopackIgnore: true */ bin,
+      args,
+      {
+        timeout: TIMEOUT,
+        maxBuffer: 64 * 1024 * 1024,
+        env: { ...process.env, HOME: tmpdir() },
+      },
+      (error, stdout, stderr) => {
+        if (error) {
+          if (error.killed)
+            return reject(new ExtractError("upstream", "yt-dlp timed out"));
+          return reject(errorFrom(stderr));
+        }
+        try {
+          resolve(JSON.parse(stdout) as YtDlpInfo);
+        } catch {
+          reject(
+            new ExtractError("upstream", "yt-dlp sent something unexpected"),
+          );
+        }
+      },
+    );
+  });
+}
+
+function mimeOf(f: YtDlpFormat, video: boolean): string {
+  const codec = video ? f.vcodec : f.acodec;
+  const ext = !f.ext || f.ext === "m4a" ? "mp4" : f.ext;
+  return `${video ? "video" : "audio"}/${ext}; codecs="${codec}"`;
 }
 
 async function load(id: string): Promise<YouTubeVideo> {
-  let info: Awaited<ReturnType<Innertube["getBasicInfo"]>>;
-  try {
-    const yt = await innertube();
-    info = await yt.getBasicInfo(id, { client: "IOS" });
-  } catch (e) {
-    if (e instanceof ExtractError) throw e;
-    const playability = (
-      e as { info?: { status?: string; reason?: string } } | undefined
-    )?.info;
-    if (playability?.status)
-      throw playabilityError(
-        playability.status,
-        playability.reason ?? (e instanceof Error ? e.message : ""),
-      );
-    throw new ExtractError(
-      "upstream",
-      e instanceof Error ? e.message : "YouTube didn't respond",
-    );
-  }
+  const info = await ytDlp(id);
+  if (info.live_status === "is_live" || info.live_status === "is_upcoming")
+    throw new ExtractError("live");
 
-  const status = info.playability_status?.status ?? "ERROR";
-  if (status !== "OK")
-    throw playabilityError(status, info.playability_status?.reason ?? "");
-  const basic = info.basic_info;
-  if (basic.is_live || basic.is_upcoming) throw new ExtractError("live");
-
-  const streams = (info.streaming_data?.adaptive_formats ?? [])
-    .filter((f) => f.url && !f.drm_families?.length && !f.is_type_otf)
-    .map((f): YouTubeStream => ({
-      itag: f.itag,
-      url: f.url!,
-      mime: f.mime_type,
-      size: f.content_length || undefined,
-      width: f.width,
-      height: f.height,
-      fps: f.fps,
-      bitrate: f.bitrate,
-      hasVideo: f.has_video,
-      hasAudio: f.has_audio,
-      label: f.quality_label,
-      original: !f.audio_track || f.audio_track.audio_is_default,
-    }));
+  const streams = (info.formats ?? [])
+    .filter(
+      (f) =>
+        f.url &&
+        f.protocol === "https" &&
+        !f.has_drm &&
+        /^\d+$/.test(f.format_id),
+    )
+    .map((f): YouTubeStream => {
+      const hasVideo = !!f.vcodec && f.vcodec !== "none";
+      const hasAudio = !!f.acodec && f.acodec !== "none";
+      return {
+        itag: Number(f.format_id),
+        url: f.url!,
+        headers: f.http_headers ?? {},
+        availableAt: f.available_at ? f.available_at * 1000 : undefined,
+        mime: mimeOf(f, hasVideo),
+        size: f.filesize ?? undefined,
+        width: f.width ?? undefined,
+        height: f.height ?? undefined,
+        fps: f.fps ?? undefined,
+        bitrate: Math.round((f.tbr ?? 0) * 1000),
+        hasVideo,
+        hasAudio,
+        hdr: !!f.dynamic_range && f.dynamic_range !== "SDR",
+        original: !/dubbed|descriptive|secondary/i.test(f.format_note ?? ""),
+      };
+    });
   if (streams.length === 0) throw new ExtractError("no_media");
 
   return {
     id,
-    title: basic.title ?? "",
-    author: basic.author ?? "YouTube",
-    channelId: basic.channel_id,
-    durationMs: basic.duration ? basic.duration * 1000 : undefined,
-    thumbnail: basic.thumbnail?.[0]?.url,
+    title: info.title ?? "",
+    author: info.channel ?? info.uploader ?? "YouTube",
+    handle: info.uploader_id?.match(/^@([\w.-]+)$/)?.[1],
+    durationMs: info.duration ? info.duration * 1000 : undefined,
+    thumbnail: info.thumbnail,
     streams,
   };
 }
@@ -182,7 +265,7 @@ export function youtubeVariants(video: YouTubeVideo): Variant[] {
   const picked = new Map<string, YouTubeStream>();
   for (const s of video.streams) {
     if (!s.hasVideo || s.hasAudio || codecRank(s.mime) > 2) continue;
-    if (s.label?.includes("HDR")) continue;
+    if (s.hdr) continue;
     const key = qualityLabel(s);
     const current = picked.get(key);
     if (
@@ -221,20 +304,6 @@ export function youtubeVariants(video: YouTubeVideo): Variant[] {
   return out;
 }
 
-async function channelHandle(id: string): Promise<string | undefined> {
-  try {
-    const res = await fetch(
-      `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`,
-      { signal: AbortSignal.timeout(3000), cache: "no-store" },
-    );
-    if (!res.ok) return undefined;
-    const json = (await res.json()) as { author_url?: string };
-    return json.author_url?.match(/\/@([\w.-]+)/)?.[1];
-  } catch {
-    return undefined;
-  }
-}
-
 function slug(name: string): string {
   return (
     name
@@ -248,10 +317,7 @@ export async function extractYouTube(
   id: string,
   { short = false } = {},
 ): Promise<Post> {
-  const [video, handle] = await Promise.all([
-    youtubeVideo(id, { fresh: true }),
-    channelHandle(id),
-  ]);
+  const video = await youtubeVideo(id, { fresh: true });
   const variants = youtubeVariants(video);
   if (!variants.some((v) => v.contentType.startsWith("video/")))
     throw new ExtractError("no_media");
@@ -259,7 +325,7 @@ export async function extractYouTube(
   const top = variants[0];
   const media: Media = {
     kind: "video",
-    thumbnail: video.thumbnail ?? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
     width: top.width,
     height: top.height,
     durationMs: video.durationMs,
@@ -272,7 +338,7 @@ export async function extractYouTube(
     url: short
       ? `https://www.youtube.com/shorts/${id}`
       : `https://www.youtube.com/watch?v=${id}`,
-    author: { name: video.author, handle: handle ?? slug(video.author) },
+    author: { name: video.author, handle: video.handle ?? slug(video.author) },
     text: video.title.trim(),
     thumbnail: media.thumbnail,
     media: [media],
