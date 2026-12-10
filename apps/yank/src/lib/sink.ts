@@ -97,9 +97,15 @@ async function throughWorker(
   frame.src = `/save/${id}/${encodeURIComponent(name)}`;
   document.body.append(frame);
 
-  if (!(await within(ready, WAIT, false))) {
+  const startAborted = () => started(false);
+  signal?.addEventListener("abort", startAborted, { once: true });
+  const ok = await within(ready, WAIT, false);
+  signal?.removeEventListener("abort", startAborted);
+  if (!ok || signal?.aborted) {
+    port.postMessage({ type: "abort" });
     port.close();
     frame.remove();
+    signal?.throwIfAborted();
     return null;
   }
 
