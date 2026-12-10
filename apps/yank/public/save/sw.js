@@ -8,8 +8,22 @@ self.addEventListener("activate", (event) =>
 self.addEventListener("message", (event) => {
   const job = event.data;
   if (job?.type !== "save" || !event.ports[0]) return;
-  jobs.set(job.id, { ...job, port: event.ports[0] });
-  setTimeout(() => jobs.delete(job.id), 30_000);
+  event.waitUntil(
+    new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        jobs.delete(job.id);
+        resolve();
+      }, 30_000);
+      jobs.set(job.id, {
+        ...job,
+        port: event.ports[0],
+        claimed: () => {
+          clearTimeout(timer);
+          resolve();
+        },
+      });
+    }),
+  );
 });
 
 self.addEventListener("fetch", (event) => {
@@ -24,6 +38,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  job.claimed();
   const { port, name, mime } = job;
   let arrived = null;
   const body = new ReadableStream({
