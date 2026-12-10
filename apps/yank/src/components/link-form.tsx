@@ -201,7 +201,7 @@ export function LinkForm({
           autoCapitalize="off"
           spellCheck={false}
           autoFocus={!activeUrl}
-          placeholder="Paste an X, TikTok or YouTube link"
+          placeholder="Paste a post link"
           value={value}
           aria-invalid={hint ? true : undefined}
           aria-describedby={hint ? hintId : undefined}
