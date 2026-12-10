@@ -251,7 +251,7 @@ export function LinkForm({
             type="button"
             variant="secondary"
             onClick={pasteFromClipboard}
-            className="px-4"
+            className="px-3 sm:px-4"
           >
             <ClipboardIcon />
             Paste
