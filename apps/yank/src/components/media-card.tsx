@@ -20,7 +20,7 @@ import {
 } from "~/lib/download";
 import { joinTracks, joinTracksTo } from "~/lib/mux";
 import type { MediaView, VariantView } from "~/lib/present";
-import { STREAM_OVER, canStreamToDisk, pickFile } from "~/lib/sink";
+import { STREAM_OVER, openBigFile } from "~/lib/sink";
 import { cn } from "~/lib/utils";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -200,27 +200,26 @@ export function MediaCard({ media }: { media: MediaView }) {
             label="Download"
             className={cn(many && "flex-1 sm:flex-none")}
             run={async (progress, signal) => {
-              const big = (variant.size ?? 0) > STREAM_OVER;
-              if (big && !variant.audio && canStreamToDisk()) {
-                const file = await pickFile(
-                  variant.name,
-                  typeOf(variant.name) ?? "video/mp4",
-                );
+              const file =
+                (variant.size ?? 0) > STREAM_OVER
+                  ? await openBigFile(
+                      variant.name,
+                      typeOf(variant.name) ?? "video/mp4",
+                    )
+                  : null;
+              if (file && variant.audio)
+                return joinTracksTo(variant.href, variant.audio.href, file, {
+                  durationMs: media.durationMs,
+                  progress,
+                  signal,
+                });
+              if (file)
                 return pipeWithProgress(
                   variant.href,
                   file,
                   (got, total) => progress(total ? got / total : null),
                   signal,
                 );
-              }
-              if (big && variant.audio && canStreamToDisk()) {
-                const file = await pickFile(variant.name, "video/mp4");
-                return joinTracksTo(variant.href, variant.audio.href, file, {
-                  durationMs: media.durationMs,
-                  progress,
-                  signal,
-                });
-              }
               if (variant.audio) {
                 const blob = await fetchJoined(
                   { ...variant, audio: variant.audio },
