@@ -224,3 +224,63 @@ export async function joinTracksTo(
     audioInput.dispose();
   }
 }
+
+export async function pullAudio(
+  video: Blob,
+  signal?: AbortSignal,
+): Promise<Blob> {
+  const {
+    ALL_FORMATS,
+    BlobSource,
+    BufferTarget,
+    EncodedAudioPacketSource,
+    EncodedPacketSink,
+    Input,
+    Mp4OutputFormat,
+    Output,
+  } = await import("mediabunny");
+
+  const input = new Input({
+    source: new BlobSource(video),
+    formats: ALL_FORMATS,
+  });
+  try {
+    const track = await input.getPrimaryAudioTrack();
+    if (!track?.codec) throw new Error("This video has no sound.");
+
+    const output = new Output({
+      format: new Mp4OutputFormat({ fastStart: "in-memory" }),
+      target: new BufferTarget(),
+    });
+    const source = new EncodedAudioPacketSource(track.codec);
+    output.addAudioTrack(source);
+    const stop = () => void output.cancel().catch(() => {});
+    signal?.addEventListener("abort", stop, { once: true });
+    try {
+      await output.start();
+      const config = await track.getDecoderConfig();
+      if (!config) throw new Error("Couldn't read the video's sound.");
+
+      let first = true;
+      for await (const packet of new EncodedPacketSink(track).packets()) {
+        signal?.throwIfAborted();
+        await source.add(packet, first ? { decoderConfig: config } : undefined);
+        first = false;
+      }
+      signal?.throwIfAborted();
+      await output.finalize();
+      signal?.throwIfAborted();
+      const buffer = output.target.buffer;
+      if (!buffer) throw new Error("Couldn't pull the sound out.");
+      return new Blob([buffer], { type: "audio/mp4" });
+    } catch (e) {
+      stop();
+      signal?.throwIfAborted();
+      throw e;
+    } finally {
+      signal?.removeEventListener("abort", stop);
+    }
+  } finally {
+    input.dispose();
+  }
+}
