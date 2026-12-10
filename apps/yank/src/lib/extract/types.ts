@@ -1,5 +1,11 @@
 export type Site = "x" | "tiktok" | "youtube";
 
+export const SITE_NAMES: Record<Site, string> = {
+  x: "X",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+};
+
 export type MediaKind = "video" | "gif" | "photo";
 
 export interface Variant {

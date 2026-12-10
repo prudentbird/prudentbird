@@ -94,7 +94,7 @@ export default function OpengraphImage() {
             color: "#555",
           }}
         >
-          Videos, GIFs and photos from X and TikTok
+          Videos, GIFs and photos from X, TikTok and YouTube
         </div>
       </div>
 
