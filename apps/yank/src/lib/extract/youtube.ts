@@ -60,7 +60,11 @@ function playabilityError(status: string, reason: string): ExtractError {
     return new ExtractError("private", reason);
   if (status === "LIVE_STREAM_OFFLINE" || r.includes("premiere"))
     return new ExtractError("live", reason);
-  if (status === "ERROR") return new ExtractError("not_found", reason);
+  if (
+    status === "ERROR" ||
+    (r.includes("unavailable") && !r.includes("country"))
+  )
+    return new ExtractError("not_found", reason);
   if (status === "LOGIN_REQUIRED") return new ExtractError("private", reason);
   return new ExtractError("upstream", reason || `YouTube status ${status}`);
 }
@@ -72,6 +76,14 @@ async function load(id: string): Promise<YouTubeVideo> {
     info = await yt.getBasicInfo(id, { client: "IOS" });
   } catch (e) {
     if (e instanceof ExtractError) throw e;
+    const playability = (
+      e as { info?: { status?: string; reason?: string } } | undefined
+    )?.info;
+    if (playability?.status)
+      throw playabilityError(
+        playability.status,
+        playability.reason ?? (e instanceof Error ? e.message : ""),
+      );
     throw new ExtractError(
       "upstream",
       e instanceof Error ? e.message : "YouTube didn't respond",
