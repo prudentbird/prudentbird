@@ -4,6 +4,7 @@ import { parseLink } from "./link";
 import { resolveShortLink, tiktok } from "./tiktok";
 import { ExtractError, type Post } from "./types";
 import { x } from "./x";
+import { extractYouTube } from "./youtube";
 
 export * from "./types";
 export { parseLink } from "./link";
@@ -16,6 +17,11 @@ export const extract = cache(async (input: string): Promise<ExtractResult> => {
   if (!link.ok) return { ok: false, code: link.reason };
   try {
     if (link.site === "x") return { ok: true, post: await x.extract(link.id) };
+    if (link.site === "youtube")
+      return {
+        ok: true,
+        post: await extractYouTube(link.id, { short: link.short }),
+      };
     const id = link.id ?? (await resolveShortLink(link.url)).id;
     return { ok: true, post: await tiktok.extract(id) };
   } catch (e) {

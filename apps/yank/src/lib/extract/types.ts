@@ -1,4 +1,4 @@
-export type Site = "x" | "tiktok";
+export type Site = "x" | "tiktok" | "youtube";
 
 export type MediaKind = "video" | "gif" | "photo";
 
@@ -10,6 +10,7 @@ export interface Variant {
   size?: number;
   contentType: string;
   url: string;
+  stream?: { itag: number; audio?: number };
 }
 
 export interface Media {
@@ -45,6 +46,7 @@ export type ExtractErrorCode =
   | "private"
   | "age_restricted"
   | "no_media"
+  | "live"
   | "rate_limited"
   | "upstream";
 
