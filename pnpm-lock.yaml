@@ -378,6 +378,9 @@ importers:
       eslint-config-next:
         specifier: 16.3.3
         version: 16.3.3(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2)
+      fflate:
+        specifier: 0.8.2
+        version: 0.8.2
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.3
@@ -2677,6 +2680,9 @@ packages:
 
   fflate@0.4.9:
     resolution: {integrity: sha512-zdxgIEddhfsyCaWpJ2SdXEP8ZMrKJ6+5jl4OupODcywU0IhRk6gdXuVGcPICyfx2H97hVK7xmJtRLPjkxAX8Vw==}
+
+  fflate@0.8.2:
+    resolution: {integrity: sha512-cPJU47OaAoCbg0pBvzsgpTPhmhqI5eJjh/JIu8tPj5q+T7iLvW/JAYUqmE7KOB4R1ZyEhzBaIQpQpardBF5z8A==}
 
   fflate@0.8.3:
     resolution: {integrity: sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==}
@@ -6143,6 +6149,8 @@ snapshots:
 
   fflate@0.4.9: {}
 
+  fflate@0.8.2: {}
+
   fflate@0.8.3: {}
 
   file-entry-cache@8.0.0:
@@ -7505,7 +7513,7 @@ snapshots:
   youtubei.js@18.3.0:
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      fflate: 0.8.3
+      fflate: 0.8.2
       meriyah: 7.4.5
 
   zod-validation-error@4.0.2(zod@4.5.4):
