@@ -20,8 +20,6 @@ import { joinTracks } from "~/lib/mux";
 import type { MediaView, VariantView } from "~/lib/present";
 import { cn } from "~/lib/utils";
 
-const IN_MEMORY_LIMIT = 300 * 1024 * 1024;
-
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
 function useReducedMotion(): boolean {
@@ -209,10 +207,6 @@ export function MediaCard({ media }: { media: MediaView }) {
                 return deliver([toFile(blob, variant.name)], () =>
                   saveBlob(blob, variant.name),
                 );
-              }
-              if ((variant.size ?? 0) > IN_MEMORY_LIMIT) {
-                window.location.href = variant.href;
-                return;
               }
               const blob = await fetchWithProgress(
                 variant.href,
