@@ -2,7 +2,42 @@ type Bunny = typeof import("mediabunny");
 type Input = InstanceType<Bunny["Input"]>;
 type Output = InstanceType<Bunny["Output"]>;
 
+function untilAborted<T>(
+  promise: Promise<T>,
+  signal?: AbortSignal,
+): Promise<T> {
+  if (!signal) return promise;
+  signal.throwIfAborted();
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason);
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener("abort", onAbort));
+  });
+}
+
 async function copyTracks(
+  bunny: Bunny,
+  videoInput: Input,
+  audioInput: Input,
+  output: Output,
+  signal?: AbortSignal,
+  onTime?: (seconds: number) => void,
+): Promise<void> {
+  const drop = () => {
+    videoInput.dispose();
+    audioInput.dispose();
+  };
+  signal?.addEventListener("abort", drop, { once: true });
+  try {
+    await copyPackets(bunny, videoInput, audioInput, output, signal, onTime);
+  } finally {
+    signal?.removeEventListener("abort", drop);
+  }
+}
+
+async function copyPackets(
   bunny: Bunny,
   videoInput: Input,
   audioInput: Input,
@@ -15,10 +50,13 @@ async function copyTracks(
     EncodedPacketSink,
     EncodedVideoPacketSource,
   } = bunny;
-  const [videoTrack, audioTrack] = await Promise.all([
-    videoInput.getPrimaryVideoTrack(),
-    audioInput.getPrimaryAudioTrack(),
-  ]);
+  const [videoTrack, audioTrack] = await untilAborted(
+    Promise.all([
+      videoInput.getPrimaryVideoTrack(),
+      audioInput.getPrimaryAudioTrack(),
+    ]),
+    signal,
+  );
   if (!videoTrack?.codec)
     throw new Error("Couldn't read the video. Try another quality.");
   if (!audioTrack?.codec) throw new Error("Couldn't read the video's sound.");
