@@ -141,6 +141,10 @@ export function youtubeVideo(
   });
   if (videos.size > 500) {
     for (const [k, v] of videos) if (now - v.at >= TTL) videos.delete(k);
+    for (const k of videos.keys()) {
+      if (videos.size <= 500) break;
+      videos.delete(k);
+    }
   }
   return video;
 }
