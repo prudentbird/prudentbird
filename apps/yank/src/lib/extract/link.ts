@@ -88,7 +88,7 @@ export function parseLink(input: string): ParsedLink {
           : /^(shorts|live|embed|v|e)$/.test(parts[0] ?? "")
             ? parts[1]
             : null;
-    if (!id || !YOUTUBE_ID.test(id))
+    if (!id || !YOUTUBE_ID.test(id) || /^(videoseries|live_stream)$/.test(id))
       return { ok: false, reason: "invalid_link" };
     const short = parts[0] === "shorts";
     return {
