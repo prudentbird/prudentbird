@@ -34,9 +34,15 @@ export function ProgressButton({
 
   useEffect(() => {
     if (state.kind !== "done") return;
-    window.dispatchEvent(new Event("yank:saved"));
+    const saved = window.setTimeout(
+      () => window.dispatchEvent(new Event("yank:saved")),
+      1000,
+    );
     const t = window.setTimeout(() => setState({ kind: "idle" }), 1800);
-    return () => window.clearTimeout(t);
+    return () => {
+      window.clearTimeout(saved);
+      window.clearTimeout(t);
+    };
   }, [state.kind]);
 
   function fail(e: unknown) {
