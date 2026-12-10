@@ -40,48 +40,59 @@ export async function joinTracks(
     const audioSource = new EncodedAudioPacketSource(audioTrack.codec);
     output.addVideoTrack(videoSource);
     output.addAudioTrack(audioSource);
-    await output.start();
+    const stop = () => void output.cancel().catch(() => {});
+    signal?.addEventListener("abort", stop, { once: true });
+    try {
+      await output.start();
 
-    const [videoConfig, audioConfig] = await Promise.all([
-      videoTrack.getDecoderConfig(),
-      audioTrack.getDecoderConfig(),
-    ]);
-    if (!videoConfig || !audioConfig)
-      throw new Error("Couldn't read the video. Try another quality.");
+      const [videoConfig, audioConfig] = await Promise.all([
+        videoTrack.getDecoderConfig(),
+        audioTrack.getDecoderConfig(),
+      ]);
+      if (!videoConfig || !audioConfig)
+        throw new Error("Couldn't read the video. Try another quality.");
 
-    await Promise.all([
-      (async () => {
-        let first = true;
-        for await (const packet of new EncodedPacketSink(
-          videoTrack,
-        ).packets()) {
-          signal?.throwIfAborted();
-          await videoSource.add(
-            packet,
-            first ? { decoderConfig: videoConfig } : undefined,
-          );
-          first = false;
-        }
-      })(),
-      (async () => {
-        let first = true;
-        for await (const packet of new EncodedPacketSink(
-          audioTrack,
-        ).packets()) {
-          signal?.throwIfAborted();
-          await audioSource.add(
-            packet,
-            first ? { decoderConfig: audioConfig } : undefined,
-          );
-          first = false;
-        }
-      })(),
-    ]);
-    signal?.throwIfAborted();
-    await output.finalize();
-    const buffer = output.target.buffer;
-    if (!buffer) throw new Error("Couldn't join the video and its sound.");
-    return new Blob([buffer], { type: "video/mp4" });
+      await Promise.all([
+        (async () => {
+          let first = true;
+          for await (const packet of new EncodedPacketSink(
+            videoTrack,
+          ).packets()) {
+            signal?.throwIfAborted();
+            await videoSource.add(
+              packet,
+              first ? { decoderConfig: videoConfig } : undefined,
+            );
+            first = false;
+          }
+        })(),
+        (async () => {
+          let first = true;
+          for await (const packet of new EncodedPacketSink(
+            audioTrack,
+          ).packets()) {
+            signal?.throwIfAborted();
+            await audioSource.add(
+              packet,
+              first ? { decoderConfig: audioConfig } : undefined,
+            );
+            first = false;
+          }
+        })(),
+      ]);
+      signal?.throwIfAborted();
+      await output.finalize();
+      signal?.throwIfAborted();
+      const buffer = output.target.buffer;
+      if (!buffer) throw new Error("Couldn't join the video and its sound.");
+      return new Blob([buffer], { type: "video/mp4" });
+    } catch (e) {
+      stop();
+      signal?.throwIfAborted();
+      throw e;
+    } finally {
+      signal?.removeEventListener("abort", stop);
+    }
   } finally {
     videoInput.dispose();
     audioInput.dispose();
