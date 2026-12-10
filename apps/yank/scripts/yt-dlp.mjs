@@ -32,12 +32,12 @@ const BUILDS = {
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", ".yt-dlp");
 const build = BUILDS[`${process.platform}-${process.arch}`];
 if (!build) {
-  console.warn(`[yt-dlp] no build for ${process.platform}-${process.arch}`);
-  process.exit(0);
+  console.error(`[yt-dlp] no build for ${process.platform}-${process.arch}`);
+  process.exit(1);
 }
 
 const stamp = join(root, "VERSION");
-const want = `${VERSION} ${build.zip}`;
+const want = `${VERSION} ${build.zip} ${build.sha256}`;
 if ((await readFile(stamp, "utf8").catch(() => "")) === want) process.exit(0);
 
 async function download() {
