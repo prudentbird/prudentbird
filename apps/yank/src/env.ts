@@ -6,6 +6,7 @@ export const env = createEnv({
     NODE_ENV: z
       .enum(["local", "test", "development", "staging", "production"])
       .default("development"),
+    YT_COOKIES: z.string().optional(),
   },
   client: {
     NEXT_PUBLIC_SITE_URL: z.url(),

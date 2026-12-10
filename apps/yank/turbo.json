@@ -1,0 +1,12 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "cache": false
+    },
+    "dev": {
+      "passThroughEnv": ["$TURBO_EXTENDS$", "YT_COOKIES"]
+    }
+  }
+}

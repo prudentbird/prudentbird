@@ -16,7 +16,7 @@ export interface Variant {
   size?: number;
   contentType: string;
   url: string;
-  stream?: { itag: number; audio?: number };
+  stream?: { format: string; audio?: string };
 }
 
 export interface Media {

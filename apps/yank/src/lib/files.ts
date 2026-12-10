@@ -62,16 +62,16 @@ export function fileHref({ url, name, token, download }: FileRequest): string {
 
 export function youtubeHref({
   id,
-  itag,
+  format,
   name,
   download,
 }: {
   id: string;
-  itag: number;
+  format: string;
   name: string;
   download?: boolean;
 }): string {
-  const params = new URLSearchParams({ v: id, i: String(itag), n: name });
+  const params = new URLSearchParams({ v: id, f: format, n: name });
   if (download) params.set("dl", "1");
   return `/api/yt?${params}`;
 }

@@ -37,6 +37,7 @@ function ext(v: Variant): string {
   if (v.contentType === "image/png") return "png";
   if (v.contentType.startsWith("audio/")) return "m4a";
   if (v.contentType.startsWith("image/")) return "jpg";
+  if (v.contentType === "video/webm") return "webm";
   return "mp4";
 }
 
@@ -74,8 +75,8 @@ function labelFor(m: Media, i: number, total: number): string {
 function presentYouTube(post: Post, m: Media): MediaView {
   const variants = m.variants.map((v) => {
     const name = fileName(post, 0, v);
-    const itag = v.stream?.itag ?? 0;
-    const href = youtubeHref({ id: post.id, itag, name, download: true });
+    const format = v.stream?.format ?? "";
+    const href = youtubeHref({ id: post.id, format, name, download: true });
     const audio = v.stream?.audio;
     return {
       quality: v.quality,
@@ -88,7 +89,7 @@ function presentYouTube(post: Post, m: Media): MediaView {
         ? {
             href: youtubeHref({
               id: post.id,
-              itag: audio,
+              format: audio,
               name: `${name}.m4a`,
               download: true,
             }),
