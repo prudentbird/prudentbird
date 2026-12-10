@@ -16,7 +16,8 @@ import {
   saveBlob,
   toFile,
 } from "~/lib/download";
-import type { MediaView } from "~/lib/present";
+import { joinTracks } from "~/lib/mux";
+import type { MediaView, VariantView } from "~/lib/present";
 import { cn } from "~/lib/utils";
 
 const IN_MEMORY_LIMIT = 300 * 1024 * 1024;
@@ -35,6 +36,27 @@ function useReducedMotion(): boolean {
   );
 }
 
+async function fetchJoined(
+  variant: VariantView & { audio: { href: string } },
+  progress: (fraction: number | null) => void,
+  signal: AbortSignal,
+): Promise<Blob> {
+  const got = [0, 0];
+  const totals: (number | null)[] = [null, null];
+  const report = (i: number) => (received: number, total: number | null) => {
+    got[i] = received;
+    totals[i] = total;
+    const [a, b] = totals;
+    progress(a && b ? ((got[0] + got[1]) / (a + b)) * 0.97 : null);
+  };
+  const [video, audio] = await Promise.all([
+    fetchWithProgress(variant.href, report(0), signal),
+    fetchWithProgress(variant.audio.href, report(1), signal),
+  ]);
+  progress(null);
+  return joinTracks(video, audio);
+}
+
 function Preview({ media }: { media: MediaView }) {
   const reduced = useReducedMotion();
   const autoLoop = media.kind === "gif" && !reduced;
@@ -48,6 +70,23 @@ function Preview({ media }: { media: MediaView }) {
     media.width && media.height
       ? `${media.width} / ${media.height}`
       : undefined;
+  if (media.embed) {
+    return (
+      <div
+        className="relative w-full overflow-hidden rounded-t-[calc(var(--radius-2xl)-1px)] bg-secondary"
+        style={{ aspectRatio: ratio ?? "16 / 9", maxHeight: "70svh" }}
+      >
+        <iframe
+          src={media.embed}
+          title={media.label}
+          loading="lazy"
+          allow="encrypted-media; picture-in-picture; fullscreen"
+          referrerPolicy="strict-origin-when-cross-origin"
+          className="absolute inset-0 size-full"
+        />
+      </div>
+    );
+  }
   return (
     <div
       className="relative flex max-h-[70svh] w-full items-center justify-center overflow-hidden rounded-t-[calc(var(--radius-2xl)-1px)] bg-secondary"
@@ -82,7 +121,7 @@ function Preview({ media }: { media: MediaView }) {
 }
 
 export function MediaCard({ media }: { media: MediaView }) {
-  const [selected, setSelected] = useState(0);
+  const [selected, setSelected] = useState(media.selected);
   const group = useId();
   const variant = media.variants[selected] ?? media.variants[0];
   const many = media.variants.length > 1;
@@ -147,17 +186,29 @@ export function MediaCard({ media }: { media: MediaView }) {
             many && "w-full sm:w-auto",
           )}
         >
-          <CopyButton
-            value={variant.copy}
-            label={
-              variant.copyIsProxy ? "Copy download link" : "Copy file link"
-            }
-          />
+          {variant.copy ? (
+            <CopyButton
+              value={variant.copy}
+              label={
+                variant.copyIsProxy ? "Copy download link" : "Copy file link"
+              }
+            />
+          ) : null}
           <ProgressButton
             key={variant.href}
             label="Download"
             className={cn(many && "flex-1 sm:flex-none")}
             run={async (progress, signal) => {
+              if (variant.audio) {
+                const blob = await fetchJoined(
+                  { ...variant, audio: variant.audio },
+                  progress,
+                  signal,
+                );
+                return deliver([toFile(blob, variant.name)], () =>
+                  saveBlob(blob, variant.name),
+                );
+              }
               if ((variant.size ?? 0) > IN_MEMORY_LIMIT) {
                 window.location.href = variant.href;
                 return;
