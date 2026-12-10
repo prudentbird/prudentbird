@@ -1,8 +1,9 @@
 import "server-only";
 import { execFile } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { env } from "~/env";
 import { ExtractError, type Media, type Post, type Variant } from "./types";
 
 const TIMEOUT = 40_000;
@@ -109,8 +110,17 @@ function errorFrom(stderr: string): ExtractError {
   return new ExtractError("upstream", reason || "yt-dlp failed");
 }
 
+function cookieArgs(): string[] {
+  if (!env.YT_COOKIES) return [];
+  const file = join(tmpdir(), "yt-cookies.txt");
+  if (!existsSync(file))
+    writeFileSync(file, Buffer.from(env.YT_COOKIES, "base64"), { mode: 0o600 });
+  return ["--cookies", file];
+}
+
 function ytDlp(id: string): Promise<YtDlpInfo> {
   const args = [
+    ...cookieArgs(),
     "--dump-json",
     "--no-playlist",
     "--no-warnings",
