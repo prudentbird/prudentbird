@@ -10,7 +10,8 @@ import { cn } from "~/lib/utils";
 const HINTS = {
   invalid_link:
     "That doesn't look like a post link. Copy it from the post's Share menu.",
-  unsupported_site: "Yank works with links from x.com and tiktok.com.",
+  unsupported_site:
+    "Yank works with links from x.com, tiktok.com and youtube.com.",
   offline: "You're offline. Reconnect, then try again.",
 } as const;
 
@@ -166,7 +167,7 @@ export function LinkForm({
         )}
       >
         <label htmlFor="link" className="sr-only">
-          Link to a post on X or TikTok
+          Link to a post on X, TikTok or YouTube
         </label>
         <input
           ref={inputRef}
@@ -180,7 +181,7 @@ export function LinkForm({
           autoCapitalize="off"
           spellCheck={false}
           autoFocus={!activeUrl}
-          placeholder="Paste an X or TikTok link"
+          placeholder="Paste an X, TikTok or YouTube link"
           value={value}
           aria-invalid={hint ? true : undefined}
           aria-describedby={hint ? hintId : undefined}

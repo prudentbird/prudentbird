@@ -15,7 +15,7 @@ import Link from "next/link";
 import { RetryButton } from "~/components/retry-button";
 import { buttonVariants } from "~/components/ui/button";
 import { siteOf } from "~/lib/extract/link";
-import type { ExtractErrorCode } from "~/lib/extract/types";
+import { type ExtractErrorCode, SITE_NAMES } from "~/lib/extract/types";
 import { cn } from "~/lib/utils";
 
 type Action = "retry" | "open" | "clear";
@@ -39,8 +39,8 @@ const COPY: Record<
   },
   unsupported_site: {
     icon: CircleSlashIcon,
-    title: "Yank only works with X and TikTok",
-    body: () => "Paste a link to a post on x.com or tiktok.com.",
+    title: "Yank works with X, TikTok and YouTube",
+    body: () => "Paste a link from x.com, tiktok.com or youtube.com.",
     actions: ["clear"],
   },
   not_found: {
@@ -101,7 +101,7 @@ const COPY: Record<
 
 function siteName(link: string | null): string {
   const site = link ? siteOf(new URL(link).hostname) : null;
-  return site === "tiktok" ? "TikTok" : site === "x" ? "X" : "the site";
+  return site ? SITE_NAMES[site] : "the site";
 }
 
 function href(input: string): string | null {

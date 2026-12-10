@@ -3,6 +3,7 @@ import { CopyButton } from "~/components/copy-button";
 import { DownloadAll } from "~/components/download-all";
 import { MediaCard } from "~/components/media-card";
 import { buttonVariants } from "~/components/ui/button";
+import { SITE_NAMES } from "~/lib/extract/types";
 import type { PostView } from "~/lib/present";
 import { cn } from "~/lib/utils";
 
@@ -13,7 +14,7 @@ export function PostCard({
   view: PostView;
   shareUrl: string;
 }) {
-  const site = view.site === "x" ? "X" : "TikTok";
+  const site = SITE_NAMES[view.site];
   const multi = view.media.length > 1;
 
   return (
