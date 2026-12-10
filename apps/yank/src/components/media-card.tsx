@@ -16,7 +16,7 @@ import {
   saveBlob,
   toFile,
 } from "~/lib/download";
-import { joinTracks } from "~/lib/mux";
+import { joinTracks, pullAudio } from "~/lib/mux";
 import type { MediaView, VariantView } from "~/lib/present";
 import { cn } from "~/lib/utils";
 
@@ -203,6 +203,19 @@ export function MediaCard({ media }: { media: MediaView }) {
                   progress,
                   signal,
                 );
+                signal.throwIfAborted();
+                return deliver([toFile(blob, variant.name)], () =>
+                  saveBlob(blob, variant.name),
+                );
+              }
+              if (variant.soundOnly) {
+                const video = await fetchWithProgress(
+                  variant.href,
+                  (got, total) => progress(total ? (got / total) * 0.97 : null),
+                  signal,
+                );
+                progress(null);
+                const blob = await pullAudio(video, signal);
                 signal.throwIfAborted();
                 return deliver([toFile(blob, variant.name)], () =>
                   saveBlob(blob, variant.name),

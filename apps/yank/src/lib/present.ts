@@ -9,6 +9,7 @@ export interface VariantView {
   copy?: string;
   copyIsProxy: boolean;
   audio?: { href: string };
+  soundOnly?: boolean;
 }
 
 export interface MediaView {
@@ -121,7 +122,7 @@ export function present(post: Post): PostView {
 
   const media = post.media.map((m, i): MediaView => {
     if (post.site === "youtube") return presentYouTube(post, m);
-    const variants = m.variants.map((v) => {
+    const variants = m.variants.map((v): VariantView => {
       const name = fileName(post, i, v);
       const href = fileHref({
         url: v.url,
@@ -138,6 +139,26 @@ export function present(post: Post): PostView {
         copyIsProxy: proxied,
       };
     });
+    const source = m.variants.find((v) => !/HEVC/.test(v.quality));
+    if (m.kind === "video" && source) {
+      const name = fileName(post, i, {
+        quality: "Audio",
+        contentType: "audio/mp4",
+        url: source.url,
+      });
+      variants.push({
+        quality: "Audio",
+        name,
+        href: fileHref({
+          url: source.url,
+          name: name.replace(/\.m4a$/, ".mp4"),
+          token: post.token,
+          download: true,
+        }),
+        copyIsProxy: proxied,
+        soundOnly: true,
+      });
+    }
     const pv = previewVariant(m);
     return {
       kind: m.kind,
