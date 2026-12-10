@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Hero } from "~/components/hero";
 import { Result } from "~/components/result";
 import { ResultSkeleton } from "~/components/result-skeleton";
-import { extract } from "~/lib/extract";
+import { extract, SITE_NAMES } from "~/lib/extract";
 import { clientIp, rateLimit } from "~/lib/rate-limit";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -33,7 +33,7 @@ export async function generateMetadata({
   const result = await extract(input);
   if (!result.ok) return { robots: { index: false } };
   const { post } = result;
-  const site = post.site === "x" ? "X" : "TikTok";
+  const site = SITE_NAMES[post.site];
   const title = `@${post.author.handle} on ${site} · Yank`;
   const description =
     post.text.slice(0, 160) || `Save media from @${post.author.handle}'s post.`;

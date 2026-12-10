@@ -1,4 +1,4 @@
-import { fileHref, safeFilename } from "./files";
+import { fileHref, safeFilename, youtubeHref } from "./files";
 import type { Media, Post, Variant } from "./extract/types";
 
 export interface VariantView {
@@ -6,8 +6,9 @@ export interface VariantView {
   size?: number;
   name: string;
   href: string;
-  copy: string;
+  copy?: string;
   copyIsProxy: boolean;
+  audio?: { href: string };
 }
 
 export interface MediaView {
@@ -17,6 +18,8 @@ export interface MediaView {
   height?: number;
   preview: string;
   poster?: string;
+  embed?: string;
+  selected: number;
   variants: VariantView[];
 }
 
@@ -32,6 +35,7 @@ export interface PostView {
 
 function ext(v: Variant): string {
   if (v.contentType === "image/png") return "png";
+  if (v.contentType.startsWith("audio/")) return "m4a";
   if (v.contentType.startsWith("image/")) return "jpg";
   return "mp4";
 }
@@ -67,12 +71,55 @@ function labelFor(m: Media, i: number, total: number): string {
   return total > 1 ? `${kind} ${i + 1} of ${total}` : kind;
 }
 
+function presentYouTube(post: Post, m: Media): MediaView {
+  const variants = m.variants.map((v) => {
+    const name = fileName(post, 0, v);
+    const itag = v.stream?.itag ?? 0;
+    const href = youtubeHref({ id: post.id, itag, name, download: true });
+    const audio = v.stream?.audio;
+    return {
+      quality: v.quality,
+      size: v.size,
+      name,
+      href,
+      copy: audio ? undefined : href,
+      copyIsProxy: true,
+      audio: audio
+        ? {
+            href: youtubeHref({
+              id: post.id,
+              itag: audio,
+              name: `${name}.m4a`,
+              download: true,
+            }),
+          }
+        : undefined,
+    };
+  });
+  const selected = m.variants.findIndex(
+    (v) =>
+      v.contentType.startsWith("video/") &&
+      Math.min(v.width ?? 0, v.height ?? 0) <= 1080,
+  );
+  return {
+    kind: m.kind,
+    label: "Video",
+    width: m.width,
+    height: m.height,
+    preview: m.thumbnail,
+    embed: `https://www.youtube-nocookie.com/embed/${post.id}?rel=0&playsinline=1`,
+    selected: Math.max(0, selected),
+    variants,
+  };
+}
+
 export function present(post: Post): PostView {
   const proxied = post.site === "tiktok";
   const inline = (url: string, name: string) =>
     proxied ? fileHref({ url, name, token: post.token }) : url;
 
   const media = post.media.map((m, i): MediaView => {
+    if (post.site === "youtube") return presentYouTube(post, m);
     const variants = m.variants.map((v) => {
       const name = fileName(post, i, v);
       const href = fileHref({
@@ -104,6 +151,7 @@ export function present(post: Post): PostView {
         m.kind === "photo" || !m.thumbnail
           ? undefined
           : inline(m.thumbnail, "poster.jpg"),
+      selected: 0,
       variants,
     };
   });
