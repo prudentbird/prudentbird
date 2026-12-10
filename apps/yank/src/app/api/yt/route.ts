@@ -30,6 +30,12 @@ async function find(
 
 class UnexpectedRange extends Error {}
 
+class PastEnd extends Error {
+  constructor(readonly total: number) {
+    super(`past the end of ${total} bytes`);
+  }
+}
+
 class NotReady extends Error {}
 
 const MAX_WAIT = 30_000;
@@ -70,6 +76,11 @@ async function chunk(
   });
   if (res.status === 403) return res;
   const range = res.headers.get("content-range") ?? "";
+  const past = range.match(/^bytes \*\/(\d+)$/);
+  if (res.status === 416 && past) {
+    await res.body?.cancel();
+    throw new PastEnd(Number(past[1]));
+  }
   const m = range.match(/^bytes (\d+)-(\d+)\/(\d+)$/);
   const total = Number(m?.[3]);
   if (
@@ -90,6 +101,7 @@ function totalOf(res: Response): number | undefined {
 
 function rangedBody(
   stream: YouTubeStream,
+  next: number,
   total: number,
   first: Response,
   signal: AbortSignal,
@@ -97,7 +109,6 @@ function rangedBody(
   const abort = new AbortController();
   const linked = AbortSignal.any([signal, abort.signal]);
   let reader = first.body!.getReader();
-  let next = Math.min(CHUNK, total);
 
   return new ReadableStream<Uint8Array>({
     async pull(controller) {
@@ -145,6 +156,11 @@ export async function GET(request: Request) {
   if (!/^[\w-]{11}$/.test(id) || !/^[\w-]{1,24}$/.test(format))
     return fail(400, "That isn't a YouTube file.");
   const name = safeFilename(params.get("n") ?? "yank");
+  const asked = request.headers.get("range")?.match(/^bytes=(\d+)-(\d*)$/);
+  const from = asked ? Number(asked[1]) : 0;
+  const until = asked?.[2] ? Number(asked[2]) + 1 : Infinity;
+  if (!Number.isSafeInteger(from) || until <= from)
+    return fail(416, "That range isn't valid.");
 
   let stream: YouTubeStream | undefined;
   let first: Response | undefined;
@@ -155,14 +171,19 @@ export async function GET(request: Request) {
         if (fresh) return fail(404, "That quality isn't available anymore.");
         continue;
       }
-      const end = stream.size ? Math.min(CHUNK, stream.size) - 1 : CHUNK - 1;
+      const end = Math.min(from + CHUNK, until) - 1;
       await ready(stream, request.signal);
-      first = await chunk(stream, 0, end, request.signal);
+      first = await chunk(stream, from, end, request.signal);
       if (first.status !== 403) break;
       await first.body?.cancel();
     }
   } catch (e) {
     if (request.signal.aborted) return fail(499, "Cancelled.");
+    if (e instanceof PastEnd)
+      return new Response(null, {
+        status: 416,
+        headers: { "content-range": `bytes */${e.total}` },
+      });
     const reason = e instanceof Error ? e.message : String(e);
     console.warn(`[yank] yt ${id}/${format}: ${reason}`);
     if (e instanceof ExtractError && e.code === "upstream")
@@ -189,9 +210,11 @@ export async function GET(request: Request) {
     await first.body.cancel();
     return fail(502, "YouTube didn't say how big the file is.");
   }
+  const stop = Math.min(until, total);
+  const firstEnd = Math.min(from + CHUNK, until, total);
   const body =
-    total > CHUNK
-      ? rangedBody(stream, total, first, request.signal)
+    stop > firstEnd
+      ? rangedBody(stream, firstEnd, stop, first, request.signal)
       : first.body;
 
   const headers = new Headers();
@@ -199,7 +222,9 @@ export async function GET(request: Request) {
     "content-type",
     stream.mime.split(";")[0] || (stream.hasVideo ? "video/mp4" : "audio/mp4"),
   );
-  headers.set("content-length", String(total));
+  headers.set("content-length", String(stop - from));
+  headers.set("accept-ranges", "bytes");
+  if (asked) headers.set("content-range", `bytes ${from}-${stop - 1}/${total}`);
   const disposition = params.get("dl") === "1" ? "attachment" : "inline";
   headers.set(
     "content-disposition",
@@ -209,5 +234,5 @@ export async function GET(request: Request) {
   headers.set("x-content-type-options", "nosniff");
   headers.set("cross-origin-resource-policy", "same-origin");
 
-  return new Response(body, { status: 200, headers });
+  return new Response(body, { status: asked ? 206 : 200, headers });
 }
