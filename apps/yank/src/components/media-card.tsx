@@ -18,7 +18,7 @@ import {
   toFile,
   typeOf,
 } from "~/lib/download";
-import { joinTracks } from "~/lib/mux";
+import { joinTracks, joinTracksTo } from "~/lib/mux";
 import type { MediaView, VariantView } from "~/lib/present";
 import { STREAM_OVER, canStreamToDisk, pickFile } from "~/lib/sink";
 import { cn } from "~/lib/utils";
@@ -212,6 +212,14 @@ export function MediaCard({ media }: { media: MediaView }) {
                   (got, total) => progress(total ? got / total : null),
                   signal,
                 );
+              }
+              if (big && variant.audio && canStreamToDisk()) {
+                const file = await pickFile(variant.name, "video/mp4");
+                return joinTracksTo(variant.href, variant.audio.href, file, {
+                  durationMs: media.durationMs,
+                  progress,
+                  signal,
+                });
               }
               if (variant.audio) {
                 const blob = await fetchJoined(

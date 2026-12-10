@@ -19,6 +19,7 @@ export interface MediaView {
   preview: string;
   poster?: string;
   embed?: string;
+  durationMs?: number;
   selected: number;
   variants: VariantView[];
 }
@@ -109,6 +110,7 @@ function presentYouTube(post: Post, m: Media): MediaView {
     height: m.height,
     preview: m.thumbnail,
     embed: `https://www.youtube-nocookie.com/embed/${post.id}?rel=0&playsinline=1`,
+    durationMs: m.durationMs,
     selected: Math.max(0, selected),
     variants,
   };
