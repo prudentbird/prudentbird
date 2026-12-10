@@ -72,7 +72,7 @@ export function LinkForm({
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const submitted = useRef<string | null>(null);
+  const submitted = useRef<string | null>(initialUrl ?? null);
   const hintId = useId();
   const [value, setValue] = useState(initialUrl ?? "");
   const [hint, setHint] = useState<Hint | null>(null);
