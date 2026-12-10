@@ -167,6 +167,7 @@ const TYPES: Record<string, string> = {
   jpg: "image/jpeg",
   png: "image/png",
   mp4: "video/mp4",
+  webm: "video/webm",
   m4a: "audio/mp4",
 };
 
