@@ -21,18 +21,25 @@ function fail(status: number, message: string, reason?: string) {
 
 async function find(
   id: string,
-  itag: number,
+  format: string,
   fresh: boolean,
 ): Promise<YouTubeStream | undefined> {
   const video = await youtubeVideo(id, { fresh });
-  return video.streams.find((s) => s.itag === itag);
+  return video.streams.find((s) => s.format === format);
 }
 
 class UnexpectedRange extends Error {}
 
+class NotReady extends Error {}
+
+const MAX_WAIT = 30_000;
+
 async function ready(stream: YouTubeStream, signal: AbortSignal) {
-  const wait = Math.min((stream.availableAt ?? 0) - Date.now(), 15_000);
+  signal.throwIfAborted();
+  const wait = (stream.availableAt ?? 0) - Date.now();
   if (wait <= 0) return;
+  if (wait > MAX_WAIT)
+    throw new NotReady(`ready in ${Math.ceil(wait / 1000)}s`);
   await new Promise<void>((resolve, reject) => {
     const t = setTimeout(resolve, wait + 250);
     signal.addEventListener(
@@ -134,8 +141,8 @@ export async function GET(request: Request) {
 
   const params = new URL(request.url).searchParams;
   const id = params.get("v") ?? "";
-  const itag = Number(params.get("i"));
-  if (!/^[\w-]{11}$/.test(id) || !Number.isInteger(itag) || itag <= 0)
+  const format = params.get("f") ?? "";
+  if (!/^[\w-]{11}$/.test(id) || !/^[\w-]{1,24}$/.test(format))
     return fail(400, "That isn't a YouTube file.");
   const name = safeFilename(params.get("n") ?? "yank");
 
@@ -143,7 +150,7 @@ export async function GET(request: Request) {
   let first: Response | undefined;
   try {
     for (const fresh of [false, true]) {
-      stream = await find(id, itag, fresh);
+      stream = await find(id, format, fresh);
       if (!stream) {
         if (fresh) return fail(404, "That quality isn't available anymore.");
         continue;
@@ -157,14 +164,20 @@ export async function GET(request: Request) {
   } catch (e) {
     if (request.signal.aborted) return fail(499, "Cancelled.");
     const reason = e instanceof Error ? e.message : String(e);
-    console.warn(`[yank] yt ${id}/${itag}: ${reason}`);
+    console.warn(`[yank] yt ${id}/${format}: ${reason}`);
     if (e instanceof ExtractError && e.code === "upstream")
       return fail(502, "YouTube didn't answer. Try again.", reason);
     if (e instanceof ExtractError)
       return fail(404, "That video isn't available anymore.");
+    if (e instanceof NotReady)
+      return fail(
+        503,
+        "YouTube isn't ready yet. Try again in a moment.",
+        reason,
+      );
     if (e instanceof UnexpectedRange)
-      return fail(502, "YouTube sent the file in an unexpected way.");
-    return fail(502, "The source didn't respond.");
+      return fail(502, "YouTube sent the file in an unexpected way.", reason);
+    return fail(502, "The source didn't respond.", reason);
   }
 
   if (!stream || !first?.body) return fail(502, "The source sent nothing.");
