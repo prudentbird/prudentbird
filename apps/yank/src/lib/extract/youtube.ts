@@ -1,7 +1,7 @@
 import "server-only";
 import { execFile } from "node:child_process";
-import { createHash, randomUUID } from "node:crypto";
-import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { env } from "~/env";
@@ -35,7 +35,6 @@ export interface YouTubeVideo {
   author: string;
   handle?: string;
   durationMs?: number;
-  thumbnail?: string;
   streams: YouTubeStream[];
 }
 
@@ -65,7 +64,6 @@ interface YtDlpInfo {
   channel?: string;
   uploader_id?: string;
   duration?: number;
-  thumbnail?: string;
   live_status?: string;
   formats?: YtDlpFormat[];
 }
@@ -112,30 +110,20 @@ function errorFrom(stderr: string): ExtractError {
   return new ExtractError("upstream", reason || "yt-dlp failed");
 }
 
-let cookieFile: { key: string; path: string } | undefined;
-
-function cookieArgs(): string[] {
-  if (!env.YT_COOKIES) return [];
-  const key = createHash("sha256").update(env.YT_COOKIES).digest("hex");
-  if (cookieFile?.key !== key) {
-    const path = join(
-      tmpdir(),
-      `yt-cookies-${process.pid}-${key.slice(0, 16)}.txt`,
-    );
-    const temp = `${path}.${randomUUID()}`;
-    writeFileSync(temp, Buffer.from(env.YT_COOKIES, "base64"), {
-      mode: 0o600,
-      flag: "wx",
-    });
-    renameSync(temp, path);
-    cookieFile = { key, path };
-  }
-  return ["--cookies", cookieFile.path];
+function cookieFile(): string | undefined {
+  if (!env.YT_COOKIES) return undefined;
+  const path = join(tmpdir(), `yt-cookies-${randomUUID()}.txt`);
+  writeFileSync(path, Buffer.from(env.YT_COOKIES, "base64"), {
+    mode: 0o600,
+    flag: "wx",
+  });
+  return path;
 }
 
 function ytDlp(id: string): Promise<YtDlpInfo> {
+  const cookies = cookieFile();
   const args = [
-    ...cookieArgs(),
+    ...(cookies ? ["--cookies", cookies] : []),
     "--dump-json",
     "--no-playlist",
     "--no-warnings",
@@ -153,6 +141,7 @@ function ytDlp(id: string): Promise<YtDlpInfo> {
     try {
       bin = binary();
     } catch (e) {
+      if (cookies) rmSync(cookies, { force: true });
       return reject(e);
     }
     execFile(
@@ -164,6 +153,7 @@ function ytDlp(id: string): Promise<YtDlpInfo> {
         env: { ...process.env, HOME: tmpdir() },
       },
       (error, stdout, stderr) => {
+        if (cookies) rmSync(cookies, { force: true });
         if (error) {
           if (error.killed)
             return reject(new ExtractError("upstream", "yt-dlp timed out"));
@@ -229,7 +219,6 @@ async function load(id: string): Promise<YouTubeVideo> {
     author: info.channel ?? info.uploader ?? "YouTube",
     handle: info.uploader_id?.match(/^@([\w.-]+)$/)?.[1],
     durationMs: info.duration ? info.duration * 1000 : undefined,
-    thumbnail: info.thumbnail,
     streams,
   };
 }
