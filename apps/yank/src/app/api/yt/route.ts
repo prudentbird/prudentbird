@@ -7,14 +7,16 @@ export const maxDuration = 300;
 
 const CHUNK = 10 * 1024 * 1024;
 
-function fail(status: number, message: string) {
-  return new Response(message, {
-    status,
-    headers: {
-      "content-type": "text/plain; charset=utf-8",
-      "cache-control": "no-store",
-    },
-  });
+function fail(status: number, message: string, reason?: string) {
+  const headers: Record<string, string> = {
+    "content-type": "text/plain; charset=utf-8",
+    "cache-control": "no-store",
+  };
+  if (reason)
+    headers["x-yank-reason"] = reason
+      .replace(/[^\x20-\x7e]/g, "")
+      .slice(0, 200);
+  return new Response(message, { status, headers });
 }
 
 async function find(
@@ -154,8 +156,10 @@ export async function GET(request: Request) {
     }
   } catch (e) {
     if (request.signal.aborted) return fail(499, "Cancelled.");
+    const reason = e instanceof Error ? e.message : String(e);
+    console.warn(`[yank] yt ${id}/${itag}: ${reason}`);
     if (e instanceof ExtractError && e.code === "upstream")
-      return fail(502, "YouTube didn't answer. Try again.");
+      return fail(502, "YouTube didn't answer. Try again.", reason);
     if (e instanceof ExtractError)
       return fail(404, "That video isn't available anymore.");
     if (e instanceof UnexpectedRange)
