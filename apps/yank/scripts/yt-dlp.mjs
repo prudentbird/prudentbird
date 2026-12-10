@@ -41,8 +41,6 @@ const want = `${VERSION} ${build.zip} ${build.sha256}`;
 if ((await readFile(stamp, "utf8").catch(() => "")) === want) process.exit(0);
 
 async function download() {
-  if (process.env.YT_DLP_ZIP)
-    return new Uint8Array(await readFile(process.env.YT_DLP_ZIP));
   const url = `https://github.com/yt-dlp/yt-dlp/releases/download/${VERSION}/${build.zip}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`[yt-dlp] ${url} responded ${res.status}`);
