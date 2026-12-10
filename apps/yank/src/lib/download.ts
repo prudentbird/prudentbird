@@ -18,9 +18,7 @@ export async function fetchWithProgress(
     res = await fetch(href, { signal });
   } catch (e) {
     if (signal?.aborted) throw e;
-    throw new DownloadError(
-      "Network error. Check your connection and try again.",
-    );
+    throw new DownloadError(NETWORK);
   }
   if (!res.ok) {
     const text = await res.text().catch(() => "");
@@ -47,11 +45,102 @@ export async function fetchWithProgress(
     }
   } catch (e) {
     if (signal?.aborted) throw e;
-    throw new DownloadError(
-      "Network error. Check your connection and try again.",
-    );
+    throw new DownloadError(NETWORK);
   }
   return new Blob(chunks, { type });
+}
+
+const NETWORK = "Network error. Check your connection and try again.";
+
+function totalOf(res: Response): number | null {
+  const range = res.headers.get("content-range")?.match(/\/(\d+)$/);
+  if (range) return Number(range[1]);
+  return Number(res.headers.get("content-length")) || null;
+}
+
+function pause(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const t = window.setTimeout(resolve, ms);
+    signal?.addEventListener(
+      "abort",
+      () => {
+        window.clearTimeout(t);
+        reject(signal.reason);
+      },
+      { once: true },
+    );
+  });
+}
+
+export async function pipeWithProgress(
+  href: string,
+  writable: WritableStream<Uint8Array>,
+  onProgress: (received: number, total: number | null) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const writer = writable.getWriter();
+  let received = 0;
+  let total: number | null = null;
+  let misses = 0;
+  const retry = async (e: unknown) => {
+    if (signal?.aborted) throw e;
+    if (++misses > 5) throw new DownloadError(NETWORK);
+    await pause(1000 * misses, signal);
+  };
+  try {
+    onProgress(0, null);
+    while (total === null || received < total) {
+      let res: Response;
+      try {
+        res = await fetch(href, {
+          signal,
+          headers: received ? { range: `bytes=${received}-` } : undefined,
+        });
+      } catch (e) {
+        await retry(e);
+        continue;
+      }
+      if (!res.ok || !res.body) {
+        const text = await res.text().catch(() => "");
+        throw new DownloadError(
+          text.slice(0, 160) || "The download failed. Try again.",
+          res.status,
+        );
+      }
+      if (received && res.status !== 206) {
+        await res.body.cancel();
+        throw new DownloadError("The download broke off. Try again.");
+      }
+      total ??= totalOf(res);
+      const reader = res.body.getReader();
+      const before = received;
+      let ended = false;
+      for (;;) {
+        let chunk: ReadableStreamReadResult<Uint8Array>;
+        try {
+          chunk = await reader.read();
+        } catch (e) {
+          await retry(e);
+          break;
+        }
+        if (chunk.done) {
+          ended = true;
+          break;
+        }
+        await writer.write(chunk.value);
+        received += chunk.value.length;
+        misses = 0;
+        onProgress(received, total);
+      }
+      if (ended && total === null) break;
+      if (ended && received === before)
+        await retry(new DownloadError("The download broke off. Try again."));
+    }
+    await writer.close();
+  } catch (e) {
+    await writer.abort(e).catch(() => {});
+    throw e;
+  }
 }
 
 export function saveBlob(blob: Blob, name: string) {
@@ -78,12 +167,16 @@ const TYPES: Record<string, string> = {
   jpg: "image/jpeg",
   png: "image/png",
   mp4: "video/mp4",
+  webm: "video/webm",
   m4a: "audio/mp4",
 };
 
+export function typeOf(name: string): string | undefined {
+  return TYPES[name.split(".").pop()?.toLowerCase() ?? ""];
+}
+
 export function toFile(blob: Blob, name: string): File {
-  const type = TYPES[name.split(".").pop()?.toLowerCase() ?? ""] ?? blob.type;
-  return new File([blob], name, { type });
+  return new File([blob], name, { type: typeOf(name) ?? blob.type });
 }
 
 function canShareFiles(files: File[]): boolean {
