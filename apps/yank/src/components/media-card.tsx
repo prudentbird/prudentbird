@@ -205,6 +205,7 @@ export function MediaCard({ media }: { media: MediaView }) {
                   ? await openBigFile(
                       variant.name,
                       typeOf(variant.name) ?? "video/mp4",
+                      signal,
                     )
                   : null;
               if (file && variant.audio)
