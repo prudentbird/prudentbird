@@ -72,8 +72,8 @@ const COPY: Record<
   },
   live: {
     icon: RadioIcon,
-    title: "This stream is live",
-    body: () => "Live streams can't be saved yet. Try again once it ends.",
+    title: "This video is live or scheduled",
+    body: () => "Yank can save it once the stream or premiere has ended.",
     actions: ["open", "clear"],
   },
   busy: {
