@@ -146,7 +146,7 @@ export async function GET(request: Request) {
   if (first.status === 403)
     return fail(502, "YouTube refused the download. Try again shortly.");
 
-  const total = stream.size ?? totalOf(first);
+  const total = totalOf(first) ?? stream.size;
   if (!total) {
     await first.body.cancel();
     return fail(502, "YouTube didn't say how big the file is.");
