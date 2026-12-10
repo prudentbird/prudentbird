@@ -10,7 +10,7 @@ const eslintConfig = [
     },
   },
   {
-    ignores: ["node_modules/**", ".next/**"],
+    ignores: ["node_modules/**", ".next/**", ".yt-dlp/**"],
   },
 ];
 
