@@ -21,6 +21,7 @@ import type { MediaView, VariantView } from "~/lib/present";
 import { cn } from "~/lib/utils";
 
 const IN_MEMORY_LIMIT = 300 * 1024 * 1024;
+const JOIN_LIMIT = 1024 * 1024 * 1024;
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -54,7 +55,7 @@ async function fetchJoined(
     fetchWithProgress(variant.audio.href, report(1), signal),
   ]);
   progress(null);
-  return joinTracks(video, audio);
+  return joinTracks(video, audio, signal);
 }
 
 function Preview({ media }: { media: MediaView }) {
@@ -200,11 +201,16 @@ export function MediaCard({ media }: { media: MediaView }) {
             className={cn(many && "flex-1 sm:flex-none")}
             run={async (progress, signal) => {
               if (variant.audio) {
+                if ((variant.size ?? 0) > JOIN_LIMIT)
+                  throw new Error(
+                    "This quality is too big to save in the browser. Pick a lower one.",
+                  );
                 const blob = await fetchJoined(
                   { ...variant, audio: variant.audio },
                   progress,
                   signal,
                 );
+                signal.throwIfAborted();
                 return deliver([toFile(blob, variant.name)], () =>
                   saveBlob(blob, variant.name),
                 );
