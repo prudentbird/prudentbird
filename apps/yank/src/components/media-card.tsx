@@ -13,11 +13,14 @@ import {
   deliver,
   fetchWithProgress,
   formatBytes,
+  pipeWithProgress,
   saveBlob,
   toFile,
+  typeOf,
 } from "~/lib/download";
 import { joinTracks } from "~/lib/mux";
 import type { MediaView, VariantView } from "~/lib/present";
+import { STREAM_OVER, canStreamToDisk, pickFile } from "~/lib/sink";
 import { cn } from "~/lib/utils";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -197,6 +200,19 @@ export function MediaCard({ media }: { media: MediaView }) {
             label="Download"
             className={cn(many && "flex-1 sm:flex-none")}
             run={async (progress, signal) => {
+              const big = (variant.size ?? 0) > STREAM_OVER;
+              if (big && !variant.audio && canStreamToDisk()) {
+                const file = await pickFile(
+                  variant.name,
+                  typeOf(variant.name) ?? "video/mp4",
+                );
+                return pipeWithProgress(
+                  variant.href,
+                  file,
+                  (got, total) => progress(total ? got / total : null),
+                  signal,
+                );
+              }
               if (variant.audio) {
                 const blob = await fetchJoined(
                   { ...variant, audio: variant.audio },
