@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import { internalMutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { draw } from "./lib/draw";
-import { SANTA_GIFT_ID } from "./lib/gifts";
+import { getGift, SANTA_GIFT_ID } from "./lib/gifts";
 import { drawAt, phaseAt, seasonFor } from "./lib/season";
 
 const SANTA_NOTE =
@@ -91,6 +91,8 @@ export type StockingGift =
       state: "ready";
       opened: boolean;
       giftId: string;
+      /** Naira, withdrawable. */
+      value: number;
       note: string;
       from: { name: string; image?: string } | null;
       fromSanta: boolean;
@@ -121,6 +123,7 @@ export const stocking = query({
             state: "ready",
             opened: !!entry.openedAt,
             giftId: SANTA_GIFT_ID,
+            value: getGift(SANTA_GIFT_ID)!.price,
             note: SANTA_NOTE,
             from: null,
             fromSanta: true,
@@ -132,6 +135,7 @@ export const stocking = query({
               state: "ready",
               opened: !!entry.openedAt,
               giftId: giver.giftId,
+              value: giver.amount,
               note: giver.note,
               from: giver.anonymous
                 ? null

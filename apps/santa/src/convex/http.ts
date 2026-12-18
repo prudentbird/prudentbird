@@ -22,7 +22,19 @@ http.route({
       event: string;
       data: { reference: string; amount: number; currency: string };
     };
-    if (event.event === "charge.success") {
+    if (event.event.startsWith("transfer.")) {
+      const status = {
+        "transfer.success": "success",
+        "transfer.failed": "failed",
+        "transfer.reversed": "reversed",
+      }[event.event] as "success" | "failed" | "reversed" | undefined;
+      if (status) {
+        await ctx.runMutation(internal.payouts.update, {
+          reference: event.data.reference,
+          status,
+        });
+      }
+    } else if (event.event === "charge.success") {
       await ctx.runMutation(internal.orders.markPaid, {
         reference: event.data.reference,
         amountKobo: event.data.amount,

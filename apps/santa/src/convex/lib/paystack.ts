@@ -87,3 +87,59 @@ export async function isValidSignature(
   }
   return diff === 0;
 }
+
+export type Bank = { name: string; code: string };
+
+export async function listBanks(): Promise<Bank[]> {
+  const banks = await call<{ name: string; code: string; active: boolean }[]>(
+    "/bank?country=nigeria&currency=NGN&perPage=100",
+  );
+  return banks
+    .filter((bank) => bank.active)
+    .map(({ name, code }) => ({ name, code }));
+}
+
+export async function resolveAccount(accountNumber: string, bankCode: string) {
+  const data = await call<{ account_name: string; account_number: string }>(
+    `/bank/resolve?account_number=${encodeURIComponent(accountNumber)}&bank_code=${encodeURIComponent(bankCode)}`,
+  );
+  return data.account_name;
+}
+
+export async function createRecipient(input: {
+  name: string;
+  accountNumber: string;
+  bankCode: string;
+}) {
+  const data = await call<{ recipient_code: string }>("/transferrecipient", {
+    method: "POST",
+    body: JSON.stringify({
+      type: "nuban",
+      name: input.name,
+      account_number: input.accountNumber,
+      bank_code: input.bankCode,
+      currency: "NGN",
+    }),
+  });
+  return data.recipient_code;
+}
+
+/** Needs Transfers enabled and OTP for transfers turned off in Paystack. */
+export function initiateTransfer(input: {
+  amountKobo: number;
+  recipient: string;
+  reference: string;
+  reason: string;
+}) {
+  return call<{ transfer_code: string; status: string }>("/transfer", {
+    method: "POST",
+    body: JSON.stringify({
+      source: "balance",
+      amount: input.amountKobo,
+      recipient: input.recipient,
+      reference: input.reference,
+      reason: input.reason,
+      currency: "NGN",
+    }),
+  });
+}

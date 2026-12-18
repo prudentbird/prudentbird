@@ -16,7 +16,9 @@ import type * as lib_draw from "../lib/draw.js";
 import type * as lib_gifts from "../lib/gifts.js";
 import type * as lib_paystack from "../lib/paystack.js";
 import type * as lib_season from "../lib/season.js";
+import type * as lib_wallet from "../lib/wallet.js";
 import type * as orders from "../orders.js";
+import type * as payouts from "../payouts.js";
 
 import type {
   ApiFromModules,
@@ -33,7 +35,9 @@ declare const fullApi: ApiFromModules<{
   "lib/gifts": typeof lib_gifts;
   "lib/paystack": typeof lib_paystack;
   "lib/season": typeof lib_season;
+  "lib/wallet": typeof lib_wallet;
   orders: typeof orders;
+  payouts: typeof payouts;
 }>;
 
 /**
