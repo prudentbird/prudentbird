@@ -35,10 +35,12 @@ export function Thanks({ reference }: { reference: string }) {
 
   if (order === null || order?.status === "failed") {
     return (
-      <div className="flex flex-col items-center gap-4 text-center">
-        <p className="text-lg">We couldn&apos;t find that payment.</p>
-        <Button asChild variant="outline">
-          <Link href="/#shop">Back to the shop</Link>
+      <div className="flex flex-col items-center gap-5 text-center">
+        <p className="text-lg text-ink-2">
+          That payment didn’t go through, so nothing was charged.
+        </p>
+        <Button asChild>
+          <Link href="/#gifts">Back to the gifts</Link>
         </Button>
       </div>
     );
@@ -46,30 +48,34 @@ export function Thanks({ reference }: { reference: string }) {
 
   if (!paid || !gift) {
     return (
-      <p className="text-center text-lg text-muted-foreground">
-        Checking with Paystack…
+      <p className="text-center text-lg text-ink-2">
+        Confirming your payment with Paystack…
       </p>
     );
   }
 
   return (
-    <div className="flex flex-col items-center gap-6 text-center">
-      <div className="w-40">
-        <Present wrap={gift.wrap} />
+    <div className="flex flex-col items-center gap-10 text-center">
+      <div className="relative aspect-square w-full max-w-[320px] rounded-[36px] bg-tile">
+        <div className="absolute inset-[16%] animate-in duration-500 fade-in-0 zoom-in-95">
+          <Present wrap={gift.wrap} />
+        </div>
       </div>
-      <h1 className="font-display text-4xl font-semibold tracking-tight text-balance">
-        Your {gift.name.toLowerCase()} is under the tree
-      </h1>
-      <p className="max-w-md text-pretty text-muted-foreground">
-        It goes to a stranger at midnight on Christmas, and a gift from someone
-        else lands in your stocking.
-      </p>
+      <div className="flex flex-col items-center gap-4">
+        <h1 className="font-display text-[clamp(2.4rem,6vw,3.75rem)] leading-[1] font-semibold tracking-[-0.035em] text-balance">
+          Your {gift.name.toLowerCase()} is wrapped
+        </h1>
+        <p className="max-w-md text-lg text-pretty text-ink-2">
+          At midnight on Christmas it goes to a stranger, and a stranger’s gift
+          lands in your stocking.
+        </p>
+      </div>
       <div className="flex flex-wrap justify-center gap-3">
-        <Button asChild>
+        <Button size="lg" asChild>
           <Link href="/stocking">See my stocking</Link>
         </Button>
-        <Button asChild variant="outline">
-          <Link href="/#shop">Send another</Link>
+        <Button size="lg" variant="secondary" asChild>
+          <Link href="/#gifts">Send another</Link>
         </Button>
       </div>
     </div>
