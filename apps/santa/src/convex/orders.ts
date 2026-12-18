@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { action, internalMutation, mutation, query } from "./_generated/server";
 import { authComponent, requireUser } from "./auth";
-import { getGift, NOTE_MAX } from "./lib/gifts";
+import { getGift, NOTE_MAX, serviceFee } from "./lib/gifts";
 import { initializeTransaction, verifyTransaction } from "./lib/paystack";
 import { phaseAt, seasonFor } from "./lib/season";
 
@@ -15,7 +15,7 @@ export const checkout = action({
   },
   handler: async (ctx, args): Promise<string> => {
     const reference = `santa_${crypto.randomUUID().replace(/-/g, "")}`;
-    const order: { email: string; amount: number; season: number } =
+    const order: { email: string; total: number; season: number } =
       await ctx.runMutation(internal.orders.createPending, {
         ...args,
         reference,
@@ -24,7 +24,7 @@ export const checkout = action({
     try {
       const { authorization_url } = await initializeTransaction({
         email: order.email,
-        amountKobo: order.amount * 100,
+        amountKobo: order.total * 100,
         reference,
         callbackUrl: `${process.env.SITE_URL}/thanks`,
         metadata: { giftId: args.giftId, season: String(order.season) },
@@ -66,6 +66,7 @@ export const createPending = internalMutation({
       userId: user._id,
       giftId: gift.id,
       amount: gift.price,
+      fee: serviceFee(gift.price),
       note,
       anonymous: args.anonymous,
       senderName: user.name,
@@ -75,7 +76,11 @@ export const createPending = internalMutation({
       createdAt: now,
     });
 
-    return { email: user.email, amount: gift.price, season };
+    return {
+      email: user.email,
+      total: gift.price + serviceFee(gift.price),
+      season,
+    };
   },
 });
 
@@ -106,12 +111,13 @@ export const markPaid = internalMutation({
       .unique();
     if (!order || order.status === "paid") return;
 
-    if (currency !== "NGN" || amountKobo !== order.amount * 100) {
+    const expected = (order.amount + (order.fee ?? 0)) * 100;
+    if (currency !== "NGN" || amountKobo !== expected) {
       console.error("Paystack amount mismatch", {
         reference,
         amountKobo,
         currency,
-        expected: order.amount * 100,
+        expected,
       });
       return;
     }

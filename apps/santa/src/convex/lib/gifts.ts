@@ -14,6 +14,16 @@ export const MIN_PRICE = 2_000;
 export const MAX_PRICE = 20_000;
 export const NOTE_MAX = 280;
 
+/**
+ * Charged on top of each gift. It pays Paystack's card and transfer fees and
+ * covers the gifts Santa gives himself; the recipient gets the full gift price.
+ */
+export const SERVICE_FEE_RATE = 0.1;
+
+export function serviceFee(price: number): number {
+  return Math.round(price * SERVICE_FEE_RATE);
+}
+
 export const GIFTS: readonly Gift[] = [
   {
     id: "lollipop",
@@ -127,8 +137,11 @@ export function getGift(id: string): Gift | undefined {
   return byId.get(id);
 }
 
-/** The gift Santa himself leaves when the draw can't pair someone. */
-export const SANTA_GIFT_ID = "tree";
+/**
+ * The gift Santa himself leaves when the draw can't pair someone. It's paid
+ * from service fees, so it's the cheapest one.
+ */
+export const SANTA_GIFT_ID = "lollipop";
 
 export function formatNaira(amount: number): string {
   return `₦${amount.toLocaleString("en-NG")}`;

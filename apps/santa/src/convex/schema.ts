@@ -10,8 +10,10 @@ export default defineSchema({
     season: v.number(),
     userId: v.string(),
     giftId: v.string(),
-    /** Naira. */
+    /** Gift price in naira: what the recipient can withdraw. */
     amount: v.number(),
+    /** Service fee in naira, charged on top of `amount`. */
+    fee: v.optional(v.number()),
     note: v.string(),
     anonymous: v.boolean(),
     senderName: v.string(),
@@ -33,6 +35,28 @@ export default defineSchema({
     .index("by_reference", ["reference"])
     .index("by_user_season", ["userId", "season"])
     .index("by_season_status", ["season", "status"]),
+
+  /** Cash sent from someone's received gifts to their bank account. */
+  withdrawals: defineTable({
+    userId: v.string(),
+    /** Naira. */
+    amount: v.number(),
+    reference: v.string(),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("success"),
+      v.literal("failed"),
+      v.literal("reversed"),
+    ),
+    bankCode: v.string(),
+    bankName: v.string(),
+    accountNumber: v.string(),
+    accountName: v.string(),
+    transferCode: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_reference", ["reference"]),
 
   draws: defineTable({
     season: v.number(),
