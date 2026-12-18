@@ -7,7 +7,7 @@ import { SERVICE_FEE_RATE } from "~/convex/lib/gifts";
 const STEPS = [
   {
     title: "Choose a gift",
-    body: `Anything from ₦2,000 to ₦20,000, plus a ${SERVICE_FEE_RATE * 100}% service fee. Write the stranger a note, or send it secretly.`,
+    body: `Anything from ₦2,000 to ₦20,000, plus a ${SERVICE_FEE_RATE * 100}% service fee. Write the stranger a note. Every gift is anonymous.`,
   },
   {
     title: "The swap",

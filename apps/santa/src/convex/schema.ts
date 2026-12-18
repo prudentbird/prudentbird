@@ -15,8 +15,10 @@ export default defineSchema({
     /** Service fee in naira, charged on top of `amount`. */
     fee: v.optional(v.number()),
     note: v.string(),
-    anonymous: v.boolean(),
-    senderName: v.string(),
+    // Every gift is anonymous now. These held the sender's identity on early
+    // orders; nothing writes or reads them any more.
+    anonymous: v.optional(v.boolean()),
+    senderName: v.optional(v.string()),
     senderImage: v.optional(v.string()),
     reference: v.string(),
     status: v.union(

@@ -44,8 +44,9 @@ Run `pnpm lint` and `pnpm typecheck` before considering a change done.
 - The sudoku solution string must never be returned from a Convex query.
 - Santa gifts carry cash value and are matched at random (the owner chose this
   knowing it is chance-based and may need lottery licensing). Payout amounts are
-  always computed server-side from the draw; never trust a client amount. Never
-  expose who received a gift to its sender.
+  always computed server-side from the draw; never trust a client amount. Every
+  gift is anonymous both ways: never store or return the sender's identity to
+  the recipient, or the recipient's to the sender.
 
 ## Layout (per app)
 

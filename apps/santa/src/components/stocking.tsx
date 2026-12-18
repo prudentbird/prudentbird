@@ -85,14 +85,7 @@ export function Stocking() {
                   </div>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium">
-                    {gift.name}
-                    {order.anonymous ? (
-                      <span className="font-normal text-ink-2">
-                        , sent secretly
-                      </span>
-                    ) : null}
-                  </p>
+                  <p className="font-medium">{gift.name}</p>
                   {order.note ? (
                     <p className="truncate font-hand text-lg text-[var(--ink-hand)]">
                       {order.note}
@@ -137,9 +130,7 @@ function StockingItem({
   const item = getGift(gift.giftId);
   if (!item) return null;
   const isOpen = gift.opened || opening;
-  const from = gift.fromSanta
-    ? "Santa himself"
-    : (gift.from?.name ?? "A secret Santa");
+  const from = gift.fromSanta ? "Santa himself" : "A secret Santa";
 
   return (
     <div className="flex flex-col gap-3">

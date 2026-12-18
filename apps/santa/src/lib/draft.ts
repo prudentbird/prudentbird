@@ -2,7 +2,7 @@
  * The gift someone was sending, kept across the Google sign-in round trip.
  * Browser storage can throw or be empty; the form just starts blank then.
  */
-export type Draft = { giftId: string; note: string; anonymous: boolean };
+export type Draft = { giftId: string; note: string };
 
 const KEY = "santa:draft";
 

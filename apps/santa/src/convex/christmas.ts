@@ -94,7 +94,6 @@ export type StockingGift =
       /** Naira, withdrawable. */
       value: number;
       note: string;
-      from: { name: string; image?: string } | null;
       fromSanta: boolean;
     };
 
@@ -125,7 +124,6 @@ export const stocking = query({
             giftId: SANTA_GIFT_ID,
             value: getGift(SANTA_GIFT_ID)!.price,
             note: SANTA_NOTE,
-            from: null,
             fromSanta: true,
           };
         } else if (entry.receivedFrom) {
@@ -137,9 +135,6 @@ export const stocking = query({
               giftId: giver.giftId,
               value: giver.amount,
               note: giver.note,
-              from: giver.anonymous
-                ? null
-                : { name: giver.senderName, image: giver.senderImage },
               fromSanta: false,
             };
           }
@@ -153,7 +148,6 @@ export const stocking = query({
         _id: order._id,
         giftId: order.giftId,
         note: order.note,
-        anonymous: order.anonymous,
         paidAt: order.paidAt ?? order.createdAt,
       })),
       entries,

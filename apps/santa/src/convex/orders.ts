@@ -11,7 +11,6 @@ export const checkout = action({
   args: {
     giftId: v.string(),
     note: v.string(),
-    anonymous: v.boolean(),
   },
   handler: async (ctx, args): Promise<string> => {
     const reference = `santa_${crypto.randomUUID().replace(/-/g, "")}`;
@@ -42,7 +41,6 @@ export const createPending = internalMutation({
   args: {
     giftId: v.string(),
     note: v.string(),
-    anonymous: v.boolean(),
     reference: v.string(),
   },
   handler: async (ctx, args) => {
@@ -68,9 +66,6 @@ export const createPending = internalMutation({
       amount: gift.price,
       fee: serviceFee(gift.price),
       note,
-      anonymous: args.anonymous,
-      senderName: user.name,
-      senderImage: user.image ?? undefined,
       reference: args.reference,
       status: "pending",
       createdAt: now,

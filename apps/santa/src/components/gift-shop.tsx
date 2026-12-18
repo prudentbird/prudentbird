@@ -12,7 +12,6 @@ import {
   serviceFee,
   type Gift,
 } from "~/convex/lib/gifts";
-import { authClient } from "~/lib/auth-client";
 import { saveDraft, takeDraft } from "~/lib/draft";
 import { GiftArt } from "~/components/gift-art";
 import { GoogleButton } from "~/components/google-button";
@@ -69,11 +68,9 @@ export function GiftShop({ initialGiftId }: { initialGiftId?: string }) {
 
 function SendGift({ gift }: { gift: Gift }) {
   const { isAuthenticated, isLoading } = useConvexAuth();
-  const { data: session } = authClient.useSession();
   const status = useQuery(api.christmas.status);
   const checkout = useAction(api.orders.checkout);
   const [note, setNote] = useState("");
-  const [anonymous, setAnonymous] = useState(false);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -83,19 +80,17 @@ function SendGift({ gift }: { gift: Gift }) {
     if (draft?.giftId !== gift.id) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring from storage
     setNote(draft.note);
-    setAnonymous(draft.anonymous);
   }, [gift.id]);
 
   const fee = serviceFee(gift.price);
   const total = gift.price + fee;
   const shopOpen = status ? status.phase === "open" : true;
-  const firstName = session?.user.name.split(/\s+/)[0];
 
   const pay = async () => {
     setPaying(true);
     setError(null);
     try {
-      const url = await checkout({ giftId: gift.id, note, anonymous });
+      const url = await checkout({ giftId: gift.id, note });
       window.location.assign(url);
     } catch (err) {
       setError(
@@ -136,7 +131,7 @@ function SendGift({ gift }: { gift: Gift }) {
         />
         <div className="flex items-baseline justify-between">
           <p className="font-hand text-[1.35rem] text-[var(--ink-hand)]">
-            {anonymous ? "A secret Santa" : (firstName ?? "You")}
+            A secret Santa
           </p>
           <span className="text-xs text-ink-3 tabular-nums">
             {note.length}/{NOTE_MAX}
@@ -144,19 +139,9 @@ function SendGift({ gift }: { gift: Gift }) {
         </div>
       </div>
 
-      <label className="flex cursor-pointer items-center justify-between gap-4">
-        <span className="text-[15px]">Hide my name</span>
-        <span className="relative inline-flex">
-          <input
-            type="checkbox"
-            checked={anonymous}
-            onChange={(e) => setAnonymous(e.target.checked)}
-            className="peer sr-only"
-          />
-          <span className="h-6 w-10 rounded-full bg-line transition-colors duration-200 peer-checked:bg-ink peer-focus-visible:ring-[3px] peer-focus-visible:ring-red/30" />
-          <span className="absolute top-0.5 left-0.5 size-5 rounded-full bg-surface shadow-sm transition-transform duration-200 ease-(--ease-out) peer-checked:translate-x-4" />
-        </span>
-      </label>
+      <p className="-mt-3 text-sm text-ink-2">
+        Every gift is anonymous. The stranger only sees your note.
+      </p>
 
       <dl className="flex flex-col gap-2 border-t border-line pt-5 text-[15px]">
         <div className="flex justify-between text-ink-2">
@@ -185,11 +170,7 @@ function SendGift({ gift }: { gift: Gift }) {
             {paying ? "Opening Paystack…" : `Pay ${formatNaira(total)}`}
           </Button>
         ) : (
-          <div
-            onClickCapture={() =>
-              saveDraft({ giftId: gift.id, note, anonymous })
-            }
-          >
+          <div onClickCapture={() => saveDraft({ giftId: gift.id, note })}>
             <GoogleButton
               callbackURL={`/?gift=${gift.id}`}
               label="Sign in with Google to pay"
