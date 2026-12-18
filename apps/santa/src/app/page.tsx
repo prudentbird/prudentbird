@@ -1,14 +1,23 @@
 import { GiftShop } from "~/components/gift-shop";
-import { SeasonBanner } from "~/components/season-banner";
+import { HeroPresent } from "~/components/hero-present";
+import { SeasonLine } from "~/components/season-line";
+import { Button } from "~/components/ui/button";
+import { SERVICE_FEE_RATE } from "~/convex/lib/gifts";
 
 const STEPS = [
-  ["Pick a gift", "Anything from a ₦2,000 lollipop to a ₦20,000 tree."],
-  ["Write a note", "Say something kind to a stranger, or stay anonymous."],
-  [
-    "Open your stocking",
-    "At midnight on Christmas, a gift from someone else lands in it.",
-  ],
-] as const;
+  {
+    title: "Choose a gift",
+    body: `Anything from ₦2,000 to ₦20,000, plus a ${SERVICE_FEE_RATE * 100}% service fee. Write the stranger a note, or send it secretly.`,
+  },
+  {
+    title: "The swap",
+    body: "At midnight on 25 December, every gift goes to someone else at random. Nobody gets their own.",
+  },
+  {
+    title: "Open and cash out",
+    body: "Unwrap what landed in your stocking, read the note, and withdraw its value to your bank. It may be worth more or less than what you sent.",
+  },
+];
 
 export default async function Home({
   searchParams,
@@ -16,39 +25,55 @@ export default async function Home({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { gift } = await searchParams;
+
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-4 py-10 sm:py-16">
-      <section className="flex flex-col items-center gap-8 text-center sm:items-start sm:text-left">
-        <h1 className="max-w-2xl font-display text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-          Send a gift to a stranger.{" "}
-          <span className="text-primary">Get one back.</span>
-        </h1>
-        <p className="max-w-xl text-lg text-pretty text-muted-foreground">
-          Every gift you send puts one in your stocking. On Christmas morning,
-          Santa pairs everyone up and you find out what a stranger sent you.
-        </p>
-        <SeasonBanner />
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-24 px-4 pt-6 pb-20 sm:px-6 sm:pt-12 lg:gap-32">
+      <section className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div className="flex flex-col items-start gap-7">
+          <h1 className="font-display text-[clamp(2.6rem,6.4vw,4.75rem)] leading-[0.98] font-semibold tracking-[-0.035em] text-balance">
+            Send a gift to a stranger. Get one back on Christmas.
+          </h1>
+          <p className="max-w-[31rem] text-lg leading-relaxed text-pretty text-ink-2">
+            Pick a gift and write a note. At midnight on Christmas, everyone’s
+            gifts are swapped at random, and whatever lands in your stocking is
+            yours to withdraw.
+          </p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button size="lg" asChild>
+              <a href="#gifts">Choose a gift</a>
+            </Button>
+            <SeasonLine />
+          </div>
+        </div>
+        <div className="mx-auto w-full max-w-[520px]">
+          <HeroPresent />
+        </div>
       </section>
 
-      <ol className="grid gap-6 sm:grid-cols-3">
-        {STEPS.map(([title, body], i) => (
-          <li key={title} className="flex gap-3">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-pine font-display text-sm font-semibold text-background">
-              {i + 1}
-            </span>
-            <div>
-              <p className="font-medium">{title}</p>
-              <p className="text-sm text-muted-foreground">{body}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <section id="shop" className="flex scroll-mt-8 flex-col gap-6">
-        <h2 className="font-display text-3xl font-semibold tracking-tight">
-          The gift shop
+      <section id="gifts" className="flex scroll-mt-6 flex-col gap-8">
+        <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] leading-none font-semibold tracking-[-0.03em]">
+          Choose a gift
         </h2>
         <GiftShop initialGiftId={typeof gift === "string" ? gift : undefined} />
+      </section>
+
+      <section className="grid gap-10 border-t border-line pt-12 lg:grid-cols-[1fr_2fr]">
+        <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] leading-none font-semibold tracking-[-0.03em]">
+          How it works
+        </h2>
+        <ol className="grid gap-8 sm:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <li key={step.title} className="flex flex-col gap-2">
+              <span className="font-display text-sm font-semibold text-red tabular-nums">
+                {i + 1}
+              </span>
+              <p className="font-medium">{step.title}</p>
+              <p className="text-[15px] leading-relaxed text-ink-2">
+                {step.body}
+              </p>
+            </li>
+          ))}
+        </ol>
       </section>
     </div>
   );
