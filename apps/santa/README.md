@@ -1,9 +1,11 @@
 # Santa
 
-`santa.prudentbird.com` — a Christmas gift exchange. Pick a virtual gift
-(₦2,000–₦20,000), write a note, pay with Paystack. Every paid gift is also an
-entry: at 00:00 WAT on 25 December a draw gives each entry a gift from a
-different person. Gifts are keepsakes with no cash value.
+`santa.prudentbird.com` — a Christmas gift swap. Pick a gift (₦2,000–₦20,000),
+write a note, pay the price plus a 10% service fee with Paystack. Every paid
+gift is also an entry: at 00:00 WAT on 25 December a draw gives each entry a
+gift from a different person, and its value can be withdrawn to a Nigerian bank
+account. Values are random, so this is chance-based: sort out lottery
+licensing before taking real money.
 
 ## How it works
 
@@ -12,6 +14,9 @@ different person. Gifts are keepsakes with no cash value.
 - `src/convex/orders.ts` — `checkout` creates a pending order and a Paystack
   transaction; `markPaid` runs from the webhook (`/paystack/webhook` in
   `http.ts`) and from `verify` on the `/thanks` return page.
+- `src/convex/payouts.ts` — `wallet` (balance = received gifts minus
+  withdrawals), `withdraw` (reserves the whole balance, then sends it with
+  Paystack Transfers; `transfer.*` webhooks settle it).
 - `src/convex/christmas.ts` — `run` (the draw, from `crons.ts`), `status`,
   `stocking`. `lib/draw.ts` pairs gifts so nobody receives their own; if one
   person holds more than half the entries, Santa covers the rest himself.
@@ -26,6 +31,10 @@ GOOGLE_CLIENT_ID … GOOGLE_CLIENT_SECRET … PAYSTACK_SECRET_KEY …`
 4. Paystack dashboard → Settings → API Keys & Webhooks: webhook URL
    `https://<deployment>.convex.site/paystack/webhook`. The callback URL is set
    per transaction (`<SITE_URL>/thanks`).
+5. Payouts: enable Transfers on the Paystack account, turn off OTP for
+   transfers (Settings → Preferences), and keep the balance funded. The fee
+   (`SERVICE_FEE_RATE` in `lib/gifts.ts`) pays card and transfer fees and the
+   ₦2,000 gifts Santa covers himself.
 
 To test the draw early, run `christmas:run` with `{ "force": true }` from the
 Convex dashboard. It only ever runs once per season.
