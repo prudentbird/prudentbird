@@ -25,9 +25,11 @@ export const checkout = action({
         email: order.email,
         amount: order.total,
         reference,
-        // Bachs appends ?checkout_id=… to this.
-        successUrl: `${process.env.SITE_URL}/thanks`,
-        cancelUrl: `${process.env.SITE_URL}/?gift=${args.giftId}`,
+        // Bachs appends ?checkout_id=… to this. It only accepts public URLs,
+        // so both go through /checkout/return in http.ts, which redirects to
+        // SITE_URL (localhost in dev).
+        successUrl: `${process.env.CONVEX_SITE_URL}/checkout/return`,
+        cancelUrl: `${process.env.CONVEX_SITE_URL}/checkout/return?cancel=1&gift=${encodeURIComponent(args.giftId)}`,
         metadata: { giftId: args.giftId, season: String(order.season) },
       });
       await ctx.runMutation(internal.orders.attachCheckout, {

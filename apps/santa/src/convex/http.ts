@@ -28,6 +28,27 @@ type BachsEvent =
     }
   | { type: string; data: unknown };
 
+// Bachs only returns buyers to public URLs, so checkout comes back here
+// (the deployment's .convex.site address) and we bounce them to the site.
+// Only our own paths are reachable, so this can't be used as an open redirect.
+http.route({
+  path: "/checkout/return",
+  method: "GET",
+  handler: httpAction(async (_ctx, req) => {
+    const params = new URL(req.url).searchParams;
+    const target = new URL(process.env.SITE_URL!);
+    const checkoutId = params.get("checkout_id");
+    if (params.get("cancel") === "1") {
+      const gift = params.get("gift");
+      if (gift && /^[a-z-]+$/.test(gift)) target.searchParams.set("gift", gift);
+    } else {
+      target.pathname = "/thanks";
+      if (checkoutId) target.searchParams.set("checkout_id", checkoutId);
+    }
+    return Response.redirect(target.toString(), 302);
+  }),
+});
+
 http.route({
   path: "/bachs/webhook",
   method: "POST",
