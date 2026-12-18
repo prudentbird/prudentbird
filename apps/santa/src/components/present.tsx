@@ -8,6 +8,34 @@ const ink = {
   strokeLinecap: "round",
 } as const;
 
+// Opening is staged: the lid lifts first, the gift springs up out of the
+// still-solid box, then the box drops away beneath it. Closing runs the reverse, quicker, so it never lags a
+// tap. Each layer is its own composited layer, so the SVGs are rasterised
+// once and only moved, never redrawn mid-animation.
+const OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
+const SPRING = "cubic-bezier(0.34, 1.4, 0.64, 1)";
+
+function motion(open: boolean, opening: string, closing: string) {
+  return {
+    transition: open ? opening : closing,
+    willChange: "transform, opacity",
+  };
+}
+
+const LID = {
+  open: `transform 520ms ${OUT}, opacity 180ms linear 300ms`,
+  close: `transform 380ms ${OUT} 90ms, opacity 140ms linear 90ms`,
+};
+const BOX = {
+  open: `transform 420ms ${OUT} 280ms, opacity 200ms ease 340ms`,
+  close: `transform 340ms ${OUT} 40ms, opacity 180ms ease 40ms`,
+};
+const GIFT = {
+  // Steps in front of the box once it has cleared the rim.
+  open: `transform 640ms ${SPRING} 110ms, opacity 120ms ease 110ms, z-index 0s linear 320ms`,
+  close: `transform 240ms ${OUT}, opacity 150ms ease, z-index 0s`,
+};
+
 /**
  * A wrapped present in the same sticker style as the gifts. With `open` the
  * lid tips off and the gift rises out. Transitions, not keyframes, so a quick
@@ -33,12 +61,15 @@ export function Present({
     <div className={cn("relative aspect-square w-full", className)}>
       {giftId ? (
         <div
-          className={cn(
-            "absolute inset-[16%] transition-[transform,opacity] duration-500 ease-(--ease-out) motion-reduce:transition-opacity",
-            open
-              ? "translate-y-[-6%] scale-100 opacity-100 delay-100"
-              : "translate-y-[22%] scale-75 opacity-0",
-          )}
+          className="absolute inset-[16%] motion-reduce:[transition:opacity_150ms_ease]!"
+          style={{
+            ...motion(open, GIFT.open, GIFT.close),
+            transform: open
+              ? "translateY(-6%) scale(1)"
+              : "translateY(20%) scale(0.72)",
+            opacity: open ? 1 : 0,
+            zIndex: open ? 2 : 0,
+          }}
         >
           <GiftArt id={giftId} />
         </div>
@@ -48,10 +79,13 @@ export function Present({
       <svg
         viewBox="0 0 64 64"
         aria-hidden
-        className={cn(
-          "absolute inset-0 overflow-visible transition-[transform,opacity] duration-400 ease-(--ease-out)",
-          open && "translate-y-[12%] scale-95 opacity-0",
-        )}
+        className="absolute inset-0 overflow-visible motion-reduce:[transition:opacity_150ms_ease]!"
+        style={{
+          ...motion(open, BOX.open, BOX.close),
+          transform: open ? "translateY(22%) scale(0.92)" : "none",
+          opacity: open ? 0 : 1,
+          zIndex: 1,
+        }}
       >
         <rect
           x="13"
@@ -100,11 +134,14 @@ export function Present({
       <svg
         viewBox="0 0 64 64"
         aria-hidden
-        className={cn(
-          "absolute inset-0 origin-[85%_40%] overflow-visible transition-[transform,opacity] duration-450 ease-(--ease-out)",
-          open &&
-            "translate-x-[14%] translate-y-[-34%] rotate-[28deg] opacity-0",
-        )}
+        className="absolute inset-0 overflow-visible motion-reduce:[transition:opacity_150ms_ease]!"
+        style={{
+          ...motion(open, LID.open, LID.close),
+          transformOrigin: "80% 42%",
+          transform: open ? "translate(12%, -30%) rotate(22deg)" : "none",
+          opacity: open ? 0 : 1,
+          zIndex: 3,
+        }}
       >
         <path d="M32 24c-5-10-15-12-15-6s9 6 15 6z" fill={ribbon} {...ink} />
         <path d="M32 24c5-10 15-12 15-6s-9 6-15 6z" fill={ribbon} {...ink} />
