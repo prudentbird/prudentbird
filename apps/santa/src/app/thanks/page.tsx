@@ -8,17 +8,13 @@ export default async function ThanksPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const { reference, trxref } = await searchParams;
-  const ref =
-    typeof reference === "string"
-      ? reference
-      : typeof trxref === "string"
-        ? trxref
-        : "";
+  // Bachs sends the buyer back with ?checkout_id=….
+  const { checkout_id } = await searchParams;
+  const checkoutId = typeof checkout_id === "string" ? checkout_id : "";
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col px-4 py-16">
-      <Thanks reference={ref} />
+      <Thanks checkoutId={checkoutId} />
     </div>
   );
 }

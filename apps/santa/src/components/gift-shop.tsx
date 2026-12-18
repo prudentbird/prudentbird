@@ -167,7 +167,7 @@ function SendGift({ gift }: { gift: Gift }) {
           <div className="h-13" />
         ) : isAuthenticated ? (
           <Button size="lg" onClick={pay} disabled={paying}>
-            {paying ? "Opening Paystack…" : `Pay ${formatNaira(total)}`}
+            {paying ? "Opening checkout…" : `Pay ${formatNaira(total)}`}
           </Button>
         ) : (
           <div onClickCapture={() => saveDraft({ giftId: gift.id, note })}>

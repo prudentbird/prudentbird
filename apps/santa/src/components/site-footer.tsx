@@ -11,7 +11,7 @@ export function SiteFooter() {
         >
           Prudent Bird
         </a>
-        . Payments by Paystack.
+        . Payments by Bachs.
       </p>
     </footer>
   );

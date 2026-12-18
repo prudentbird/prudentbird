@@ -17,7 +17,6 @@ const STATUS_LABEL = {
   pending: "On its way",
   success: "Sent",
   failed: "Didn’t go through, back in your balance",
-  reversed: "Returned to your balance",
 } as const;
 
 /** Balance from received gifts, a way to withdraw it, and past withdrawals. */

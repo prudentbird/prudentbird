@@ -9,19 +9,19 @@ import { Present } from "~/components/present";
 import { Button } from "~/components/ui/button";
 import { celebrate } from "~/lib/confetti";
 
-export function Thanks({ reference }: { reference: string }) {
+export function Thanks({ checkoutId }: { checkoutId: string }) {
   const { isAuthenticated } = useConvexAuth();
   const verify = useAction(api.orders.verify);
   const order = useQuery(
-    api.orders.byReference,
-    isAuthenticated ? { reference } : "skip",
+    api.orders.byCheckout,
+    isAuthenticated && checkoutId ? { checkoutId } : "skip",
   );
   const celebrated = useRef(false);
 
-  // The webhook usually wins, but ask Paystack directly in case it hasn't.
+  // The webhook usually wins, but ask Bachs directly in case it hasn't.
   useEffect(() => {
-    if (reference) void verify({ reference });
-  }, [reference, verify]);
+    if (checkoutId) void verify({ checkoutId });
+  }, [checkoutId, verify]);
 
   const paid = order?.status === "paid";
   useEffect(() => {
@@ -48,9 +48,7 @@ export function Thanks({ reference }: { reference: string }) {
 
   if (!paid || !gift) {
     return (
-      <p className="text-center text-lg text-ink-2">
-        Confirming your payment with Paystack…
-      </p>
+      <p className="text-center text-lg text-ink-2">Confirming your payment…</p>
     );
   }
 

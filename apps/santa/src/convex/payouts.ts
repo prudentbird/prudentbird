@@ -3,15 +3,16 @@ import { internal } from "./_generated/api";
 import { action, internalMutation, query } from "./_generated/server";
 import { authComponent, requireUser } from "./auth";
 import {
-  createRecipient,
-  initiateTransfer,
+  BachsError,
+  createDestination,
+  createPayout,
   listBanks,
   resolveAccount,
   type Bank,
-} from "./lib/paystack";
+} from "./lib/bachs";
 import { balanceFor } from "./lib/wallet";
 
-/** Paystack won't send less than this. */
+/** Bachs won't send less than this. */
 export const MIN_WITHDRAWAL = 100;
 
 const accountNumber = v.string();
@@ -75,15 +76,15 @@ export const lookupAccount = action({
   handler: async (ctx, args): Promise<string> => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new ConvexError("Sign in first.");
-    try {
-      return await resolveAccount(
-        cleanAccountNumber(args.accountNumber),
-        args.bankCode,
-      );
-    } catch (error) {
-      if (error instanceof ConvexError) throw error;
+    const number = cleanAccountNumber(args.accountNumber);
+    const name = await resolveAccount(number, args.bankCode).catch((error) => {
+      console.error(error);
+      throw new ConvexError("Couldn't check that account. Try again.");
+    });
+    if (!name) {
       throw new ConvexError("That account number doesn't match the bank.");
     }
+    return name;
   },
 });
 
@@ -92,10 +93,10 @@ export const withdraw = action({
   args: { bankCode: v.string(), bankName: v.string(), accountNumber },
   handler: async (ctx, args): Promise<void> => {
     const number = cleanAccountNumber(args.accountNumber);
-    let accountName: string;
-    try {
-      accountName = await resolveAccount(number, args.bankCode);
-    } catch {
+    const accountName = await resolveAccount(number, args.bankCode).catch(
+      () => null,
+    );
+    if (!accountName) {
       throw new ConvexError("That account number doesn't match the bank.");
     }
 
@@ -113,30 +114,46 @@ export const withdraw = action({
     );
 
     try {
-      const recipient = await createRecipient({
-        name: accountName,
+      const destination = await createDestination({
         accountNumber: number,
         bankCode: args.bankCode,
+        label: `Santa ${accountName}`.slice(0, 60),
       });
-      const transfer = await initiateTransfer({
-        amountKobo: amount * 100,
-        recipient,
+      if (!destination.is_usable) {
+        throw new BachsError("Destination not usable yet", 400);
+      }
+      const payout = await createPayout({
+        destination: destination.id,
+        amount,
         reference,
-        reason: "Your Santa gift",
+        narration: "Santa gift",
       });
       await ctx.runMutation(internal.payouts.update, {
         reference,
-        transferCode: transfer.transfer_code,
-        status: transfer.status === "success" ? "success" : undefined,
+        payoutId: payout.id,
+        status:
+          payout.status === "completed"
+            ? "success"
+            : payout.status === "failed"
+              ? "failed"
+              : undefined,
       });
     } catch (error) {
       console.error(error);
-      await ctx.runMutation(internal.payouts.update, {
-        reference,
-        status: "failed",
-      });
+      // Only a clear refusal frees the balance. On a timeout or server error
+      // the payout may still have gone through, so leave it pending for the
+      // payout webhook to settle.
+      if (error instanceof BachsError && error.status < 500) {
+        await ctx.runMutation(internal.payouts.update, {
+          reference,
+          status: "failed",
+        });
+        throw new ConvexError(
+          "Couldn't send it to that account. Your balance is untouched.",
+        );
+      }
       throw new ConvexError(
-        "Paystack couldn't send it just now. Your balance is untouched; try again later.",
+        "That's taking longer than usual. We'll update this once the bank confirms.",
       );
     }
   },
@@ -173,21 +190,19 @@ export const reserve = internalMutation({
 export const update = internalMutation({
   args: {
     reference: v.string(),
-    transferCode: v.optional(v.string()),
-    status: v.optional(
-      v.union(v.literal("success"), v.literal("failed"), v.literal("reversed")),
-    ),
+    payoutId: v.optional(v.string()),
+    status: v.optional(v.union(v.literal("success"), v.literal("failed"))),
   },
-  handler: async (ctx, { reference, transferCode, status }) => {
+  handler: async (ctx, { reference, payoutId, status }) => {
     const withdrawal = await ctx.db
       .query("withdrawals")
       .withIndex("by_reference", (q) => q.eq("reference", reference))
       .unique();
     if (!withdrawal) return;
-    // A final state from Paystack wins over anything we set ourselves.
-    if (withdrawal.status === "success" && status !== "reversed") return;
+    // Once the bank confirms a payout, nothing later can undo that.
+    if (withdrawal.status === "success") return;
     await ctx.db.patch(withdrawal._id, {
-      ...(transferCode ? { transferCode } : {}),
+      ...(payoutId ? { payoutId } : {}),
       ...(status ? { status } : {}),
     });
   },

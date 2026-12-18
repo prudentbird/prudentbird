@@ -15,7 +15,7 @@ export const MAX_PRICE = 20_000;
 export const NOTE_MAX = 280;
 
 /**
- * Charged on top of each gift. It pays Paystack's card and transfer fees and
+ * Charged on top of each gift. It pays Bachs's collection and payout fees and
  * covers the gifts Santa gives himself; the recipient gets the full gift price.
  */
 export const SERVICE_FEE_RATE = 0.1;

@@ -2,44 +2,74 @@ import { httpRouter } from "convex/server";
 import { internal } from "./_generated/api";
 import { httpAction } from "./_generated/server";
 import { authComponent, createAuth } from "./auth";
-import { isValidSignature } from "./lib/paystack";
+import { isValidSignature } from "./lib/bachs";
 
 const http = httpRouter();
 
 authComponent.registerRoutes(http, createAuth);
 
+type BachsEvent =
+  | {
+      type: "collection.succeeded";
+      data: { reference: string | null; amount: string; currency: string };
+    }
+  | {
+      type: "checkout.completed";
+      data: {
+        reference: string | null;
+        payment_status: string;
+        amount: string;
+        currency: string;
+      };
+    }
+  | {
+      type: "payout.paid" | "payout.failed";
+      data: { reference: string | null };
+    }
+  | { type: string; data: unknown };
+
 http.route({
-  path: "/paystack/webhook",
+  path: "/bachs/webhook",
   method: "POST",
   handler: httpAction(async (ctx, request) => {
     const body = await request.text();
-    const signature = request.headers.get("x-paystack-signature");
-    if (!(await isValidSignature(body, signature))) {
+    if (!(await isValidSignature(body, request.headers))) {
       return new Response("Invalid signature", { status: 401 });
     }
 
-    const event = JSON.parse(body) as {
-      event: string;
-      data: { reference: string; amount: number; currency: string };
-    };
-    if (event.event.startsWith("transfer.")) {
-      const status = {
-        "transfer.success": "success",
-        "transfer.failed": "failed",
-        "transfer.reversed": "reversed",
-      }[event.event] as "success" | "failed" | "reversed" | undefined;
-      if (status) {
-        await ctx.runMutation(internal.payouts.update, {
-          reference: event.data.reference,
-          status,
+    // Deliveries can repeat or arrive out of order; every handler below is
+    // safe to run more than once.
+    const event = JSON.parse(body) as BachsEvent;
+    switch (event.type) {
+      case "collection.succeeded":
+      case "checkout.completed": {
+        const data = (
+          event as Extract<BachsEvent, { type: "checkout.completed" }>
+        ).data;
+        if (
+          event.type === "checkout.completed" &&
+          data.payment_status !== "paid"
+        )
+          break;
+        if (!data.reference?.startsWith("santa_")) break;
+        await ctx.runMutation(internal.orders.markPaid, {
+          reference: data.reference,
+          amount: data.amount,
+          currency: data.currency,
         });
+        break;
       }
-    } else if (event.event === "charge.success") {
-      await ctx.runMutation(internal.orders.markPaid, {
-        reference: event.data.reference,
-        amountKobo: event.data.amount,
-        currency: event.data.currency,
-      });
+      case "payout.paid":
+      case "payout.failed": {
+        const { reference } = (event as { data: { reference: string | null } })
+          .data;
+        if (!reference) break;
+        await ctx.runMutation(internal.payouts.update, {
+          reference,
+          status: event.type === "payout.paid" ? "success" : "failed",
+        });
+        break;
+      }
     }
     return new Response(null, { status: 200 });
   }),

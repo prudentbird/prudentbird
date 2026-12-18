@@ -15,7 +15,10 @@ export default defineSchema({
     /** Service fee in naira, charged on top of `amount`. */
     fee: v.optional(v.number()),
     note: v.string(),
+    /** Ours, sent to Bachs as the checkout reference. */
     reference: v.string(),
+    /** Bachs's id for the checkout, which comes back on the return URL. */
+    checkoutId: v.optional(v.string()),
     status: v.union(
       v.literal("pending"),
       v.literal("paid"),
@@ -30,6 +33,7 @@ export default defineSchema({
     openedAt: v.optional(v.number()),
   })
     .index("by_reference", ["reference"])
+    .index("by_checkout", ["checkoutId"])
     .index("by_user_season", ["userId", "season"])
     .index("by_season_status", ["season", "status"]),
 
@@ -43,13 +47,13 @@ export default defineSchema({
       v.literal("pending"),
       v.literal("success"),
       v.literal("failed"),
-      v.literal("reversed"),
     ),
     bankCode: v.string(),
     bankName: v.string(),
     accountNumber: v.string(),
     accountName: v.string(),
-    transferCode: v.optional(v.string()),
+    /** Bachs's payout id. */
+    payoutId: v.optional(v.string()),
     createdAt: v.number(),
   })
     .index("by_user", ["userId"])

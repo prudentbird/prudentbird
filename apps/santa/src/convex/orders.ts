@@ -3,10 +3,10 @@ import { internal } from "./_generated/api";
 import { action, internalMutation, mutation, query } from "./_generated/server";
 import { authComponent, requireUser } from "./auth";
 import { getGift, NOTE_MAX, serviceFee } from "./lib/gifts";
-import { initializeTransaction, verifyTransaction } from "./lib/paystack";
+import { createCheckout, getCheckout, toKobo } from "./lib/bachs";
 import { phaseAt, seasonFor } from "./lib/season";
 
-/** Starts a Paystack checkout for one gift and returns the page to send the buyer to. */
+/** Starts a Bachs checkout for one gift and returns the page to send the buyer to. */
 export const checkout = action({
   args: {
     giftId: v.string(),
@@ -21,19 +21,38 @@ export const checkout = action({
       });
 
     try {
-      const { authorization_url } = await initializeTransaction({
+      const session = await createCheckout({
         email: order.email,
-        amountKobo: order.total * 100,
+        amount: order.total,
         reference,
-        callbackUrl: `${process.env.SITE_URL}/thanks`,
+        // Bachs appends ?checkout_id=… to this.
+        successUrl: `${process.env.SITE_URL}/thanks`,
+        cancelUrl: `${process.env.SITE_URL}/?gift=${args.giftId}`,
         metadata: { giftId: args.giftId, season: String(order.season) },
       });
-      return authorization_url;
+      await ctx.runMutation(internal.orders.attachCheckout, {
+        reference,
+        checkoutId: session.checkout_id,
+      });
+      return session.checkout_url;
     } catch (error) {
       console.error(error);
       await ctx.runMutation(internal.orders.markFailed, { reference });
-      throw new ConvexError("Couldn't reach Paystack. Try again in a moment.");
+      throw new ConvexError(
+        "Couldn't start the payment. Try again in a moment.",
+      );
     }
+  },
+});
+
+export const attachCheckout = internalMutation({
+  args: { reference: v.string(), checkoutId: v.string() },
+  handler: async (ctx, { reference, checkoutId }) => {
+    const order = await ctx.db
+      .query("orders")
+      .withIndex("by_reference", (q) => q.eq("reference", reference))
+      .unique();
+    if (order) await ctx.db.patch(order._id, { checkoutId });
   },
 });
 
@@ -96,21 +115,23 @@ export const markFailed = internalMutation({
 export const markPaid = internalMutation({
   args: {
     reference: v.string(),
-    amountKobo: v.number(),
+    /** What Bachs says was paid, as its decimal naira string. */
+    amount: v.string(),
     currency: v.string(),
   },
-  handler: async (ctx, { reference, amountKobo, currency }) => {
+  handler: async (ctx, { reference, amount, currency }) => {
     const order = await ctx.db
       .query("orders")
       .withIndex("by_reference", (q) => q.eq("reference", reference))
       .unique();
     if (!order || order.status === "paid") return;
 
+    // Overpaying still counts; anything short of the total doesn't.
     const expected = (order.amount + (order.fee ?? 0)) * 100;
-    if (currency !== "NGN" || amountKobo !== expected) {
-      console.error("Paystack amount mismatch", {
+    if (currency !== "NGN" || toKobo(amount) < expected) {
+      console.error("Bachs amount mismatch", {
         reference,
-        amountKobo,
+        amount,
         currency,
         expected,
       });
@@ -131,30 +152,30 @@ export const markPaid = internalMutation({
   },
 });
 
-/** Checks a reference with Paystack directly, for the return page. */
+/** Asks Bachs about a checkout directly, for the return page. */
 export const verify = action({
-  args: { reference: v.string() },
-  handler: async (ctx, { reference }): Promise<void> => {
-    if (!reference.startsWith("santa_")) return;
-    const tx = await verifyTransaction(reference).catch(() => null);
-    if (tx?.status !== "success") return;
+  args: { checkoutId: v.string() },
+  handler: async (ctx, { checkoutId }): Promise<void> => {
+    const session = await getCheckout(checkoutId).catch(() => null);
+    if (!session?.reference?.startsWith("santa_")) return;
+    if (session.payment_status !== "succeeded") return;
     await ctx.runMutation(internal.orders.markPaid, {
-      reference,
-      amountKobo: tx.amount,
-      currency: tx.currency,
+      reference: session.reference,
+      amount: session.charge?.amount_paid ?? session.amount,
+      currency: session.charge?.currency ?? session.currency,
     });
   },
 });
 
-/** The signed-in buyer's order behind a Paystack reference. */
-export const byReference = query({
-  args: { reference: v.string() },
-  handler: async (ctx, { reference }) => {
+/** The signed-in buyer's order behind a Bachs checkout. */
+export const byCheckout = query({
+  args: { checkoutId: v.string() },
+  handler: async (ctx, { checkoutId }) => {
     const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) return null;
     const order = await ctx.db
       .query("orders")
-      .withIndex("by_reference", (q) => q.eq("reference", reference))
+      .withIndex("by_checkout", (q) => q.eq("checkoutId", checkoutId))
       .unique();
     if (!order || order.userId !== user._id) return null;
     return { status: order.status, giftId: order.giftId, note: order.note };
