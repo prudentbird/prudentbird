@@ -84,18 +84,10 @@ export const GIFTS: readonly Gift[] = [
   {
     id: "jumper",
     name: "Christmas Jumper",
-    price: 9_000,
+    price: 10_000,
     emoji: "🧶",
     blurb: "Gloriously ugly, worn with pride.",
     wrap: "#a2324a",
-  },
-  {
-    id: "teddy",
-    name: "Teddy Bear",
-    price: 10_000,
-    emoji: "🧸",
-    blurb: "A hug that never lets go.",
-    wrap: "#c98a4b",
   },
   {
     id: "fairy-lights",
