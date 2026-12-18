@@ -9,6 +9,9 @@ A pnpm + Turborepo monorepo for Prudent Bird's (Daniel Wari) web apps:
 - `apps/web` — `prudentbird.com`, the personal portfolio (single-page Next.js site).
 - `apps/sudoku` — `sudoku.prudentbird.com`, a realtime multiplayer sudoku game
   (Next.js + Convex + Better Auth with Google sign-in). See `apps/sudoku/README.md`.
+- `apps/santa` — `santa.prudentbird.com`, a Christmas gift exchange: pay for a
+  virtual gift via Paystack, receive a random stranger's gift at the Christmas Day
+  draw (Next.js + Convex + Better Auth). See `apps/santa/README.md`.
 
 ## Stack
 
@@ -38,6 +41,9 @@ Run `pnpm lint` and `pnpm typecheck` before considering a change done.
 - `apps/sudoku/src/convex/` holds Convex functions; `_generated/` is written by
   `convex dev`/`convex codegen` and must not be hand-edited once a deployment exists.
 - The sudoku solution string must never be returned from a Convex query.
+- Santa gifts are virtual keepsakes with no cash value; never add payouts or
+  value-random cashable prizes (lottery rules). Never expose who received a gift
+  to its sender.
 
 ## Layout (per app)
 
