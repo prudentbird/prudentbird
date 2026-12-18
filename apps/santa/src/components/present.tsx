@@ -1,82 +1,140 @@
 import { cn } from "~/lib/utils";
+import { GiftArt } from "~/components/gift-art";
+
+const ink = {
+  stroke: "var(--ink)",
+  strokeWidth: 2.5,
+  strokeLinejoin: "round",
+  strokeLinecap: "round",
+} as const;
 
 /**
- * A wrapped gift box. Closed it shows paper, ribbon and bow; `open` lifts the
- * lid and shows what's inside.
+ * A wrapped present in the same sticker style as the gifts. With `open` the
+ * lid tips off and the gift rises out. Transitions, not keyframes, so a quick
+ * second tap reverses smoothly from wherever it is.
  */
 export function Present({
   wrap,
-  emoji,
+  ribbon = "var(--art-gold)",
+  giftId,
   open = false,
-  opening = false,
   mystery = false,
   className,
 }: {
   wrap: string;
-  emoji?: string;
+  ribbon?: string;
+  giftId?: string;
   open?: boolean;
-  /** Play the lid-off animation on the way to `open`. */
-  opening?: boolean;
-  /** A box whose contents aren't known yet. */
+  /** Contents unknown: a question mark on the box. */
   mystery?: boolean;
   className?: string;
 }) {
-  const showInside = open || opening;
   return (
-    <div
-      className={cn(
-        "present @container relative aspect-square w-full",
-        className,
-      )}
-    >
-      {showInside ? (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span
-            className={cn(
-              "text-[48cqw] leading-none drop-shadow-sm select-none",
-              opening && "animate-rise",
-            )}
-          >
-            {emoji}
-          </span>
+    <div className={cn("relative aspect-square w-full", className)}>
+      {giftId ? (
+        <div
+          className={cn(
+            "absolute inset-[16%] transition-[transform,opacity] duration-500 ease-(--ease-out) motion-reduce:transition-opacity",
+            open
+              ? "translate-y-[-6%] scale-100 opacity-100 delay-100"
+              : "translate-y-[22%] scale-75 opacity-0",
+          )}
+        >
+          <GiftArt id={giftId} />
         </div>
       ) : null}
 
-      {!open ? (
-        <div className={cn("absolute inset-0", opening && "animate-lid-off")}>
-          {/* box */}
-          <div
-            className="absolute inset-x-[12%] top-[34%] bottom-[8%] rounded-md"
-            style={{ backgroundColor: wrap }}
-          >
-            <div className="absolute inset-y-0 left-1/2 w-[14%] -translate-x-1/2 bg-gold" />
-            {mystery ? (
-              <span className="absolute inset-0 flex items-center justify-center font-display text-[28cqw] font-semibold text-white/85 select-none">
-                ?
-              </span>
-            ) : null}
-          </div>
-          {/* lid */}
-          <div
-            className="absolute inset-x-[8%] top-[24%] h-[14%] rounded-md brightness-110"
-            style={{ backgroundColor: wrap }}
-          >
-            <div className="absolute inset-y-0 left-1/2 w-[14%] -translate-x-1/2 bg-gold" />
-          </div>
-          {/* bow */}
-          <svg
-            viewBox="0 0 40 20"
-            className="absolute top-[9%] left-1/2 w-[38%] -translate-x-1/2 text-gold"
-            aria-hidden
-          >
-            <path
-              d="M20 18C14 6 4 2 3 8s9 9 17 10zm0 0C26 6 36 2 37 8s-9 9-17 10z"
-              fill="currentColor"
+      {/* box */}
+      <svg
+        viewBox="0 0 64 64"
+        aria-hidden
+        className={cn(
+          "absolute inset-0 overflow-visible transition-[transform,opacity] duration-400 ease-(--ease-out)",
+          open && "translate-y-[12%] scale-95 opacity-0",
+        )}
+      >
+        <rect
+          x="13"
+          y="30"
+          width="38"
+          height="28"
+          rx="3"
+          fill={wrap}
+          {...ink}
+        />
+        <path d="M13 36h38" stroke="#0002" strokeWidth="3" />
+        <rect
+          x="28.5"
+          y="30"
+          width="7"
+          height="28"
+          fill={ribbon}
+          {...ink}
+          strokeWidth="2"
+        />
+        {mystery ? (
+          <>
+            <circle
+              cx="32"
+              cy="45"
+              r="7.5"
+              fill="var(--art-ivory)"
+              {...ink}
+              strokeWidth="2"
             />
-            <circle cx="20" cy="17" r="3" fill="currentColor" />
-          </svg>
-        </div>
-      ) : null}
+            <text
+              x="32"
+              y="49.2"
+              textAnchor="middle"
+              fontFamily="var(--font-gochi)"
+              fontSize="12"
+              fill="var(--ink)"
+            >
+              ?
+            </text>
+          </>
+        ) : null}
+      </svg>
+
+      {/* lid and bow */}
+      <svg
+        viewBox="0 0 64 64"
+        aria-hidden
+        className={cn(
+          "absolute inset-0 origin-[85%_40%] overflow-visible transition-[transform,opacity] duration-450 ease-(--ease-out)",
+          open &&
+            "translate-x-[14%] translate-y-[-34%] rotate-[28deg] opacity-0",
+        )}
+      >
+        <path d="M32 24c-5-10-15-12-15-6s9 6 15 6z" fill={ribbon} {...ink} />
+        <path d="M32 24c5-10 15-12 15-6s-9 6-15 6z" fill={ribbon} {...ink} />
+        <rect
+          x="10"
+          y="23"
+          width="44"
+          height="9"
+          rx="2.5"
+          fill={wrap}
+          {...ink}
+        />
+        <rect
+          x="28"
+          y="23"
+          width="8"
+          height="9"
+          fill={ribbon}
+          {...ink}
+          strokeWidth="2"
+        />
+        <circle
+          cx="32"
+          cy="23.5"
+          r="3"
+          fill={ribbon}
+          {...ink}
+          strokeWidth="2"
+        />
+      </svg>
     </div>
   );
 }
