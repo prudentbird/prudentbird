@@ -4,6 +4,7 @@ import { action, internalMutation, mutation, query } from "./_generated/server";
 import { authComponent, requireUser } from "./auth";
 import { getGift, NOTE_MAX, serviceFee } from "./lib/gifts";
 import { createCheckout, getCheckout, toKobo } from "./lib/bachs";
+import { siteOrigin } from "./lib/origins";
 import { phaseAt, seasonFor } from "./lib/season";
 
 /** Starts a Bachs checkout for one gift and returns the page to send the buyer to. */
@@ -11,8 +12,10 @@ export const checkout = action({
   args: {
     giftId: v.string(),
     note: v.string(),
+    /** Where the buyer is, so they come back to the same address. */
+    origin: v.optional(v.string()),
   },
-  handler: async (ctx, args): Promise<string> => {
+  handler: async (ctx, { origin, ...args }): Promise<string> => {
     const reference = `santa_${crypto.randomUUID().replace(/-/g, "")}`;
     const order: { email: string; total: number; season: number } =
       await ctx.runMutation(internal.orders.createPending, {
@@ -20,6 +23,8 @@ export const checkout = action({
         reference,
       });
 
+    const returnUrl = `${process.env.CONVEX_SITE_URL}/checkout/return`;
+    const to = encodeURIComponent(siteOrigin(origin));
     try {
       const session = await createCheckout({
         email: order.email,
@@ -28,8 +33,8 @@ export const checkout = action({
         // Bachs appends ?checkout_id=… to this. It only accepts public URLs,
         // so both go through /checkout/return in http.ts, which redirects to
         // SITE_URL (localhost in dev).
-        successUrl: `${process.env.CONVEX_SITE_URL}/checkout/return`,
-        cancelUrl: `${process.env.CONVEX_SITE_URL}/checkout/return?cancel=1&gift=${encodeURIComponent(args.giftId)}`,
+        successUrl: `${returnUrl}?to=${to}`,
+        cancelUrl: `${returnUrl}?to=${to}&cancel=1&gift=${encodeURIComponent(args.giftId)}`,
         metadata: { giftId: args.giftId, season: String(order.season) },
       });
       await ctx.runMutation(internal.orders.attachCheckout, {

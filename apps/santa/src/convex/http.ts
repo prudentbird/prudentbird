@@ -3,6 +3,7 @@ import { internal } from "./_generated/api";
 import { httpAction } from "./_generated/server";
 import { authComponent, createAuth } from "./auth";
 import { isValidSignature } from "./lib/bachs";
+import { siteOrigin } from "./lib/origins";
 
 const http = httpRouter();
 
@@ -30,13 +31,15 @@ type BachsEvent =
 
 // Bachs only returns buyers to public URLs, so checkout comes back here
 // (the deployment's .convex.site address) and we bounce them to the site.
-// Only our own paths are reachable, so this can't be used as an open redirect.
+// `to` is checked against SITE_URL / TRUSTED_ORIGINS, so this can't be used
+// as an open redirect.
 http.route({
   path: "/checkout/return",
   method: "GET",
   handler: httpAction(async (_ctx, req) => {
     const params = new URL(req.url).searchParams;
-    const target = new URL(process.env.SITE_URL!);
+    // Back to the address they paid from, if it's one of ours.
+    const target = new URL(siteOrigin(params.get("to")));
     const checkoutId = params.get("checkout_id");
     if (params.get("cancel") === "1") {
       const gift = params.get("gift");

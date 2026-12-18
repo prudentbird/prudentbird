@@ -90,7 +90,11 @@ function SendGift({ gift }: { gift: Gift }) {
     setPaying(true);
     setError(null);
     try {
-      const url = await checkout({ giftId: gift.id, note });
+      const url = await checkout({
+        giftId: gift.id,
+        note,
+        origin: window.location.origin,
+      });
       window.location.assign(url);
     } catch (err) {
       setError(

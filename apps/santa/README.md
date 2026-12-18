@@ -32,6 +32,9 @@ licensing before taking real money.
    (runs `convex dev`, which creates the deployment and `_generated/`).
 2. Convex env: `npx convex env set SITE_URL … BETTER_AUTH_SECRET …
 GOOGLE_CLIENT_ID … GOOGLE_CLIENT_SECRET … BACHS_SECRET_KEY … BACHS_WEBHOOK_SECRET …`
+   Optional: `TRUSTED_ORIGINS` (comma-separated origins or `*.host` patterns,
+   e.g. a dev tunnel). Sign-in and the checkout return then work from those
+   addresses too; add each one's `/api/auth/callback/google` to Google OAuth.
 3. Google OAuth redirect: `<SITE_URL>/api/auth/callback/google`.
 4. Bachs dashboard → Developer Portal: create an API key with
    `payments:write`, `payments:read`, `payouts:write` and `payouts:read`, and add a
