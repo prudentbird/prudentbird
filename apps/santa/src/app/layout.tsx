@@ -2,57 +2,66 @@ import "./globals.css";
 import { env } from "~/env";
 import { Analytics } from "@vercel/analytics/next";
 import Providers from "./providers";
-import type { Metadata } from "next";
-import { Fraunces, Outfit } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Funnel_Display, Funnel_Sans, Gochi_Hand } from "next/font/google";
 import { SiteHeader } from "~/components/site-header";
 import { SiteFooter } from "~/components/site-footer";
-import { Snow } from "~/components/snow";
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const display = Funnel_Display({
+  variable: "--font-funnel-display",
   subsets: ["latin"],
   display: "swap",
 });
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const sans = Funnel_Sans({
+  variable: "--font-funnel-sans",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const hand = Gochi_Hand({
+  variable: "--font-gochi",
+  subsets: ["latin"],
+  weight: "400",
   display: "swap",
 });
 
 const siteName = "Santa";
 const description =
-  "Send a Christmas gift to a stranger and get one back. Every gift you send puts one in your stocking for Christmas morning.";
+  "Send a gift to a stranger and get one back on Christmas. Gifts are swapped at random at midnight, and whatever lands in your stocking is yours to cash out.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
   title: {
-    default: `${siteName} · Christmas gift exchange`,
-    template: `%s · ${siteName}`,
+    default: `${siteName}: a Christmas gift swap with strangers`,
+    template: `%s | ${siteName}`,
   },
   description,
   openGraph: {
     type: "website",
     siteName,
-    title: `${siteName} · Christmas gift exchange`,
+    title: `${siteName}: a Christmas gift swap with strangers`,
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteName} · Christmas gift exchange`,
+    title: `${siteName}: a Christmas gift swap with strangers`,
     description,
   },
 };
+
+export const viewport: Viewport = { themeColor: "#f4f5f2" };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${outfit.variable} ${fraunces.variable} antialiased`}>
+    <html lang="en">
+      <body
+        className={`${display.variable} ${sans.variable} ${hand.variable} font-sans antialiased`}
+      >
         <Providers>
-          <Snow />
-          <div className="relative flex min-h-dvh flex-col">
+          <div className="flex min-h-dvh flex-col">
             <SiteHeader />
             <main className="flex-1">{children}</main>
             <SiteFooter />

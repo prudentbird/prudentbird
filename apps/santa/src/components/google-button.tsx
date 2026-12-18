@@ -30,10 +30,12 @@ function GoogleIcon() {
 export function GoogleButton({
   callbackURL = "/",
   label = "Continue with Google",
+  variant = "secondary",
   className,
 }: {
   callbackURL?: string;
   label?: string;
+  variant?: "default" | "secondary";
   className?: string;
 }) {
   const [loading, setLoading] = useState(false);
@@ -53,7 +55,7 @@ export function GoogleButton({
   return (
     <div className="flex flex-col gap-2">
       <Button
-        variant="outline"
+        variant={variant}
         onClick={signIn}
         disabled={loading}
         className={className}
@@ -61,7 +63,7 @@ export function GoogleButton({
         <GoogleIcon />
         {loading ? "Redirecting…" : label}
       </Button>
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? <p className="text-sm text-red">{error}</p> : null}
     </div>
   );
 }

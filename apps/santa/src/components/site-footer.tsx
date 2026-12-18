@@ -1,21 +1,18 @@
-import { ThemeToggle } from "~/components/theme-toggle";
-
 export function SiteFooter() {
   return (
-    <footer className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground/80">
+    <footer className="mx-auto w-full max-w-6xl px-4 py-10 text-sm text-ink-3 sm:px-6">
       <p>
-        Wrapped with love by{" "}
+        Made by{" "}
         <a
           href="https://prudentbird.com"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline underline-offset-2 transition-colors hover:text-foreground"
+          className="underline underline-offset-4 transition-colors hover:text-ink"
         >
           Prudent Bird
         </a>
-        .
+        . Payments by Paystack.
       </p>
-      <ThemeToggle />
     </footer>
   );
 }

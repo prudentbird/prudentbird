@@ -1,84 +1,61 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
 @theme inline {
-  --font-sans: var(--font-outfit), sans-serif;
-  --font-display: var(--font-fraunces), serif;
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+  --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    var(--font-funnel-display), var(--font-funnel-sans), sans-serif;
+  --font-hand: var(--font-gochi), cursive;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-tile: var(--tile);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-red: var(--red);
+  --color-red-deep: var(--red-deep);
   --color-pine: var(--pine);
   --color-gold: var(--gold);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-paper: var(--paper);
+  /* shadcn names, so copied primitives keep working */
+  --color-background: var(--canvas);
+  --color-foreground: var(--ink);
+  --color-muted-foreground: var(--ink-2);
+  --color-destructive: var(--red);
+  --color-border: var(--line);
+  --color-ring: var(--red);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
+/*
+ * Quiet, gallery-like: a cool near-white room where the only colour comes
+ * from the gifts themselves and one Christmas red for the action.
+ */
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.975 0.012 85);
-  --foreground: oklch(0.24 0.03 40);
-  --card: oklch(0.995 0.005 85);
-  --card-foreground: oklch(0.24 0.03 40);
-  --popover: oklch(0.995 0.005 85);
-  --popover-foreground: oklch(0.24 0.03 40);
-  --primary: oklch(0.55 0.19 25);
-  --primary-foreground: oklch(0.99 0.005 85);
-  --secondary: oklch(0.94 0.02 85);
-  --secondary-foreground: oklch(0.28 0.03 40);
-  --muted: oklch(0.94 0.02 85);
-  --muted-foreground: oklch(0.47 0.03 50);
-  --accent: oklch(0.92 0.025 85);
-  --accent-foreground: oklch(0.28 0.03 40);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.86 0.025 80);
-  --input: oklch(0.82 0.03 80);
-  --ring: oklch(0.55 0.19 25);
-  --pine: oklch(0.42 0.09 160);
-  --gold: oklch(0.8 0.13 85);
-  --snow: oklch(0.85 0.02 240 / 0.7);
-}
+  color-scheme: light;
+  --canvas: #f4f5f2;
+  --surface: #ffffff;
+  --tile: #e9ece6;
+  --line: #dde1da;
+  --ink: #17211c;
+  --ink-2: #56625b;
+  --ink-3: #8a948e;
+  --red: #d61f33;
+  --red-deep: #ad1627;
+  --pine: #1e6a47;
+  --gold: #c99a2e;
+  --paper: #fffdf8;
+  --ink-hand: #23324a;
 
-.dark {
-  --background: oklch(0.19 0.035 165);
-  --foreground: oklch(0.95 0.015 85);
-  --card: oklch(0.235 0.04 165);
-  --card-foreground: oklch(0.95 0.015 85);
-  --popover: oklch(0.235 0.04 165);
-  --popover-foreground: oklch(0.95 0.015 85);
-  --primary: oklch(0.64 0.19 25);
-  --primary-foreground: oklch(0.99 0.005 85);
-  --secondary: oklch(0.27 0.04 165);
-  --secondary-foreground: oklch(0.95 0.015 85);
-  --muted: oklch(0.27 0.04 165);
-  --muted-foreground: oklch(0.75 0.03 120);
-  --accent: oklch(0.3 0.045 165);
-  --accent-foreground: oklch(0.95 0.015 85);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.64 0.19 25);
-  --pine: oklch(0.72 0.12 160);
-  --gold: oklch(0.84 0.13 85);
-  --snow: oklch(1 0 0 / 0.8);
+  --art-red: #d42a3c;
+  --art-gold: #eab84a;
+  --art-ivory: #fbf6ea;
+  --art-green: #2f7d57;
+  --art-brown: #8b5a36;
+  --art-tan: #e0b384;
+  --art-sky: #a9d0e6;
 }
 
 @layer base {
@@ -86,42 +63,42 @@
     -webkit-tap-highlight-color: transparent;
   }
   * {
-    @apply border-border outline-ring/50;
+    @apply border-line outline-red/50;
   }
   body {
-    @apply bg-background text-foreground;
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--red) 18%, transparent);
   }
 }
 
-/* Snow drifting down the page. Each flake sets --x, --size, --dur, --delay. */
-@keyframes snowfall {
-  from {
-    transform: translate3d(0, -10vh, 0);
-  }
-  to {
-    transform: translate3d(var(--drift, 20px), 110vh, 0);
-  }
+.press {
+  transition: transform 160ms var(--ease-out);
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
-.snowflake {
-  position: absolute;
-  top: 0;
-  left: var(--x);
-  width: var(--size);
-  height: var(--size);
-  border-radius: 9999px;
-  background: var(--snow);
-  animation: snowfall var(--dur) linear var(--delay) infinite;
+/* Ruled notepaper for the handwritten note. */
+.ruled {
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 1px),
+    color-mix(in oklab, var(--ink-hand) 16%, transparent) 0
+  );
+  background-size: 100% 2.1rem;
+  line-height: 2.1rem;
 }
 
-/* A gift box wobbling before it's opened. */
-@keyframes wobble {
+@keyframes shake {
   0%,
   100% {
-    transform: rotate(0deg);
+    transform: rotate(0);
   }
   20% {
-    transform: rotate(-4deg);
+    transform: rotate(-3deg);
   }
   40% {
     transform: rotate(3deg);
@@ -134,48 +111,12 @@
   }
 }
 
-.hover-wobble:hover .present {
-  animation: wobble 500ms ease-in-out;
-}
-
-@keyframes lid-off {
-  0% {
-    transform: translateY(0) rotate(0);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-120%) rotate(-18deg);
-    opacity: 0;
-  }
-}
-
-.animate-lid-off {
-  animation: lid-off 450ms cubic-bezier(0.3, 0, 0.4, 1) forwards;
-}
-
-@keyframes rise {
-  0% {
-    transform: translateY(30%) scale(0.6);
-    opacity: 0;
-  }
-  70% {
-    transform: translateY(-6%) scale(1.08);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-rise {
-  animation: rise 520ms cubic-bezier(0.2, 0.8, 0.3, 1.2) 200ms both;
+.animate-shake {
+  animation: shake 450ms var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .snowflake,
-  .hover-wobble:hover .present,
-  .animate-lid-off,
-  .animate-rise {
+  .animate-shake {
     animation: none;
   }
 }

@@ -16,17 +16,17 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
+    <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
       <Link
         href="/"
-        className="font-display text-xl font-semibold tracking-tight"
+        className="font-display text-[22px] font-semibold tracking-tight"
       >
         Santa
       </Link>
-      <nav className="flex items-center gap-5 text-sm">
+      <nav className="flex items-center gap-1 text-[15px]">
         <Link
           href="/stocking"
-          className="text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+          className="rounded-full px-3 py-1.5 text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink"
         >
           My stocking
         </Link>
@@ -34,11 +34,11 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={signOut}
-            className="flex cursor-pointer items-center gap-2 text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+            className="flex cursor-pointer items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink"
             title={`Signed in as ${user.email}`}
           >
             <Avatar name={user.name} image={user.image} size={24} />
-            Sign out
+            <span className="hidden sm:inline">Sign out</span>
           </button>
         ) : null}
       </nav>
