@@ -9,9 +9,8 @@ A pnpm + Turborepo monorepo for Prudent Bird's (Daniel Wari) web apps:
 - `apps/web` — `prudentbird.com`, the personal portfolio (single-page Next.js site).
 - `apps/sudoku` — `sudoku.prudentbird.com`, a realtime multiplayer sudoku game
   (Next.js + Convex + Better Auth with Google sign-in). See `apps/sudoku/README.md`.
-- `apps/santa` — `santa.prudentbird.com`, a Christmas gift swap: pay for a gift
-  (plus a service fee) via Bachs (docs.bachs.io), receive a random stranger's gift at the
-  Christmas Day draw and withdraw its value to a bank via Bachs payouts
+- `apps/santa` — `santa.prudentbird.com`, a free Christmas gift swap: send an
+  illustrated gift and a note, receive a random stranger's at the Christmas Day draw
   (Next.js + Convex + Better Auth). See `apps/santa/README.md`.
 
 ## Stack
@@ -42,10 +41,9 @@ Run `pnpm lint` and `pnpm typecheck` before considering a change done.
 - `apps/sudoku/src/convex/` holds Convex functions; `_generated/` is written by
   `convex dev`/`convex codegen` and must not be hand-edited once a deployment exists.
 - The sudoku solution string must never be returned from a Convex query.
-- Santa gifts carry cash value and are matched at random (the owner chose this
-  knowing it is chance-based and may need lottery licensing). Payout amounts are
-  always computed server-side from the draw; never trust a client amount. Every
-  gift is anonymous both ways: never store or return the sender's identity to
+- Santa gifts are free and have no cash value. The paid version lives on
+  `feat/santa`; don't bring payments back without the payment provider's written
+  approval. Every gift is anonymous both ways: never return the sender's identity to
   the recipient, or the recipient's to the sender.
 
 ## Layout (per app)
