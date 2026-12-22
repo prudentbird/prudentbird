@@ -11,8 +11,10 @@
 import type * as auth from "../auth.js";
 import type * as christmas from "../christmas.js";
 import type * as crons from "../crons.js";
+import type * as feedback from "../feedback.js";
 import type * as http from "../http.js";
 import type * as lib_draw from "../lib/draw.js";
+import type * as lib_feedback from "../lib/feedback.js";
 import type * as lib_gifts from "../lib/gifts.js";
 import type * as lib_note from "../lib/note.js";
 import type * as lib_origins from "../lib/origins.js";
@@ -29,8 +31,10 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   christmas: typeof christmas;
   crons: typeof crons;
+  feedback: typeof feedback;
   http: typeof http;
   "lib/draw": typeof lib_draw;
+  "lib/feedback": typeof lib_feedback;
   "lib/gifts": typeof lib_gifts;
   "lib/note": typeof lib_note;
   "lib/origins": typeof lib_origins;

@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Privacy" };
 const SECTIONS = [
   {
     title: "What Santa keeps",
-    body: "Your name, email address and picture from Google when you sign in, details of that sign-in such as your IP address and browser, and the gifts and notes you send and receive.",
+    body: "Your name, email address and picture from Google when you sign in, details of that sign-in such as your IP address and browser, the gifts and notes you send and receive, and any feedback you write.",
   },
   {
     title: "What a stranger sees",

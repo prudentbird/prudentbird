@@ -23,6 +23,13 @@ export default defineSchema({
     .index("by_user_season", ["userId", "season"])
     .index("by_season", ["season"]),
 
+  /** Messages from the feedback form, read in the dashboard. */
+  feedback: defineTable({
+    userId: v.string(),
+    email: v.string(),
+    message: v.string(),
+  }).index("by_user", ["userId"]),
+
   draws: defineTable({
     season: v.number(),
     ranAt: v.number(),

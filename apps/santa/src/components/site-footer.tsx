@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Feedback } from "~/components/feedback";
 
 export function SiteFooter() {
   return (
@@ -20,6 +21,8 @@ export function SiteFooter() {
         >
           Privacy
         </Link>
+        {" · "}
+        <Feedback />
       </p>
     </footer>
   );

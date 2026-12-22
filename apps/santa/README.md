@@ -19,6 +19,9 @@ Reporting hides the note from the person who received it and sets `reportedAt`
 on their row in the `presents` table. Nothing alerts you: filter for it in the
 Convex dashboard, then follow `receivedFrom` to the note.
 
+Feedback from the footer form lands in the `feedback` table with the sender's
+email. Nothing alerts you to new messages either.
+
 ## Setup
 
 1. `cp .env.example .env.local`, then `pnpm dev:santa` from the repo root
