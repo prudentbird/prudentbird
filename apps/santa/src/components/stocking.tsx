@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
+import { PencilIcon } from "lucide-react";
 import { api } from "~/convex/_generated/api";
 import type { FunctionReturnType } from "convex/server";
 import type { Id } from "~/convex/_generated/dataModel";
@@ -176,7 +177,7 @@ function SentNote({
 
   if (!editable || draft === null) {
     return (
-      <div className="flex flex-col gap-3">
+      <div className="relative">
         <NoteCard
           note={present.note}
           greeting="Dear stranger,"
@@ -186,9 +187,10 @@ function SentNote({
           <button
             type="button"
             onClick={() => setDraft(present.note)}
-            className="cursor-pointer self-start px-1 text-sm text-ink-2 underline underline-offset-4 hover:text-ink"
+            aria-label="Edit note"
+            className="absolute top-2 right-2 flex size-9 cursor-pointer items-center justify-center rounded-full text-ink-2 transition-colors outline-none hover:bg-ink/5 hover:text-ink focus-visible:ring-[3px] focus-visible:ring-red/30"
           >
-            Edit note
+            <PencilIcon className="size-4" />
           </button>
         ) : null}
       </div>
