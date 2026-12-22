@@ -70,6 +70,7 @@ function HotCocoa() {
         d="M24 6q-3 4 0 8t0 8M32 4q-3 4 0 8t0 8M40 6q-3 4 0 8t0 8"
         fill="none"
         {...ink}
+        className="stroke-foreground"
         strokeWidth="2"
         opacity="0.6"
       />
