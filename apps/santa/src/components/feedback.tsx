@@ -22,7 +22,9 @@ const link = "underline underline-offset-4 transition-colors hover:text-ink";
 export function Feedback() {
   return (
     <Sheet>
-      <SheetTrigger className={`cursor-pointer ${link}`}>Feedback</SheetTrigger>
+      <SheetTrigger className="cursor-pointer py-1 transition-colors hover:text-ink">
+        Feedback
+      </SheetTrigger>
       <SheetContent>
         <FeedbackForm />
       </SheetContent>
