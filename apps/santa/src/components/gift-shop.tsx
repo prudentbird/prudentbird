@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useConvexAuth, useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { api } from "~/convex/_generated/api";
 import { getGift, GIFTS, type Gift } from "~/convex/lib/gifts";
+import { useSeason } from "~/hooks/use-season";
 import { celebrate } from "~/lib/confetti";
 import { playGift, playSent, preloadSound, stopSound } from "~/lib/sound";
 import { clearDraft, readDraft, saveDraft } from "~/lib/draft";
@@ -71,7 +72,7 @@ export function GiftShop({ initialGiftId }: { initialGiftId?: string }) {
 
 function SendGift({ gift, onClose }: { gift: Gift; onClose: () => void }) {
   const { isAuthenticated, isLoading } = useConvexAuth();
-  const status = useQuery(api.christmas.status);
+  const { phase } = useSeason();
   const send = useMutation(api.presents.send);
   const [note, setNote] = useState(() => readDraft(gift.id)?.note ?? "");
   const [sending, setSending] = useState(false);
@@ -80,7 +81,7 @@ function SendGift({ gift, onClose }: { gift: Gift; onClose: () => void }) {
 
   useEffect(clearDraft, []);
 
-  const isOpen = status ? status.phase === "open" : true;
+  const isOpen = !phase || phase === "open";
 
   const submit = async () => {
     setSending(true);

@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useQuery } from "convex/react";
-import { api } from "~/convex/_generated/api";
-import { useNow } from "~/hooks/use-now";
 import { useMounted } from "~/hooks/use-mounted";
+import { useSeason } from "~/hooks/use-season";
 
 function until(ms: number) {
   const minutes = Math.max(0, Math.floor(ms / 60_000));
@@ -18,12 +16,11 @@ function until(ms: number) {
 }
 
 export function SeasonLine() {
-  const status = useQuery(api.christmas.status);
-  const now = useNow(30_000);
+  const { phase, untilDraw } = useSeason();
   const mounted = useMounted();
 
-  if (!status || !mounted) return <span className="h-6" />;
-  if (status.phase === "drawn") {
+  if (!phase || !mounted) return <span className="h-6" />;
+  if (phase === "drawn") {
     return (
       <Link
         href="/stocking"
@@ -33,7 +30,7 @@ export function SeasonLine() {
       </Link>
     );
   }
-  if (status.phase === "closed") {
+  if (phase === "closed") {
     return (
       <span className="text-[15px] text-ink-2">Opens again on 1 November</span>
     );
@@ -42,7 +39,7 @@ export function SeasonLine() {
     <span className="text-[15px] text-ink-2">
       Swap in{" "}
       <span className="font-medium text-ink tabular-nums">
-        {until(status.drawAt - now)}
+        {until(untilDraw)}
       </span>
     </span>
   );

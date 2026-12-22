@@ -23,6 +23,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "~/components/ui/sheet";
+import { useSeason } from "~/hooks/use-season";
 import { celebrate } from "~/lib/confetti";
 import { playGift, preloadSound, stopSound, toggleGift } from "~/lib/sound";
 
@@ -32,7 +33,11 @@ type SentPresent = NonNullable<
 
 export function Stocking() {
   const { isAuthenticated, isLoading } = useConvexAuth();
-  const data = useQuery(api.christmas.stocking, isAuthenticated ? {} : "skip");
+  const { season } = useSeason();
+  const data = useQuery(
+    api.christmas.stocking,
+    isAuthenticated ? { season } : "skip",
+  );
 
   useEffect(() => stopSound, []);
 

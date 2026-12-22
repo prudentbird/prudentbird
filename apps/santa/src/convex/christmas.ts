@@ -3,7 +3,7 @@ import { internalMutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { draw } from "./lib/draw";
 import { SANTA_GIFT_ID } from "./lib/gifts";
-import { drawAt, phaseAt, seasonFor } from "./lib/season";
+import { drawAt, seasonFor } from "./lib/season";
 
 const SANTA_NOTE =
   "Ho ho ho! I couldn't find you a match this year, so this one's from me. Merry Christmas!";
@@ -55,19 +55,13 @@ export const run = internalMutation({
 });
 
 export const status = query({
-  args: {},
-  handler: async (ctx) => {
-    const now = Date.now();
-    const season = seasonFor(now);
+  args: { season: v.number() },
+  handler: async (ctx, { season }) => {
     const drawn = await ctx.db
       .query("draws")
       .withIndex("by_season", (q) => q.eq("season", season))
       .unique();
-    return {
-      season,
-      drawAt: drawAt(season),
-      phase: phaseAt(season, now, !!drawn),
-    };
+    return { drawn: !!drawn };
   },
 });
 
@@ -83,11 +77,10 @@ export type StockingGift =
     };
 
 export const stocking = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { season: v.number() },
+  handler: async (ctx, { season }) => {
     const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) return null;
-    const season = seasonFor(Date.now());
 
     const presents = await ctx.db
       .query("presents")
