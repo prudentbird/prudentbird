@@ -23,6 +23,7 @@ import {
   SheetTrigger,
 } from "~/components/ui/sheet";
 import { celebrate } from "~/lib/confetti";
+import { sounds } from "~/lib/sound";
 
 type SentPresent = NonNullable<
   FunctionReturnType<typeof api.christmas.stocking>
@@ -271,6 +272,7 @@ function StockingItem({
         onClick={() => {
           setOpening(true);
           celebrate();
+          sounds.unwrap(item.id);
           void open({ entryId });
         }}
         className="press group relative aspect-square cursor-pointer rounded-[28px] bg-tile outline-none focus-visible:ring-[3px] focus-visible:ring-red/30 disabled:cursor-default"

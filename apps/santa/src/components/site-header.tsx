@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { authClient } from "~/lib/auth-client";
 import { Avatar } from "~/components/avatar";
+import { SoundToggle } from "~/components/sound-toggle";
 
 export function SiteHeader() {
   const { data: session } = authClient.useSession();
@@ -24,6 +25,7 @@ export function SiteHeader() {
         Santa
       </Link>
       <nav className="flex items-center gap-1 text-[15px]">
+        <SoundToggle />
         <Link
           href="/stocking"
           className="rounded-full px-3 py-1.5 text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink"

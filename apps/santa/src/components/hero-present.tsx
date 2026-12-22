@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { GIFTS } from "~/convex/lib/gifts";
 import { Present } from "~/components/present";
+import { sounds } from "~/lib/sound";
 
 /**
  * The hero's wrapped box. Tap it to peek: it opens on a random gift, which is
@@ -13,11 +14,16 @@ export function HeroPresent() {
   const [last, setLast] = useState("tree");
 
   const toggle = () => {
-    if (peek) return setPeek(null);
+    if (peek) {
+      setPeek(null);
+      sounds.wrap();
+      return;
+    }
     const others = GIFTS.filter((g) => g.id !== last);
     const gift = others[Math.floor(Math.random() * others.length)]!;
     setLast(gift.id);
     setPeek(gift.id);
+    sounds.unwrap(gift.id);
   };
 
   const gift = GIFTS.find((g) => g.id === peek);

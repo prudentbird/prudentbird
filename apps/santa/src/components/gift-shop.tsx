@@ -7,6 +7,7 @@ import { ConvexError } from "convex/values";
 import { api } from "~/convex/_generated/api";
 import { getGift, GIFTS, type Gift } from "~/convex/lib/gifts";
 import { celebrate } from "~/lib/confetti";
+import { sounds } from "~/lib/sound";
 import { saveDraft, takeDraft } from "~/lib/draft";
 import { GiftArt } from "~/components/gift-art";
 import { GoogleButton } from "~/components/google-button";
@@ -90,6 +91,7 @@ function SendGift({ gift, onClose }: { gift: Gift; onClose: () => void }) {
       await send({ giftId: gift.id, note });
       setSent(true);
       celebrate();
+      sounds.send();
     } catch (err) {
       setError(
         err instanceof ConvexError
