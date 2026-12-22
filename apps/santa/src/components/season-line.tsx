@@ -30,6 +30,9 @@ export function SeasonLine() {
       </Link>
     );
   }
+  if (phase === "drawing") {
+    return <span className="text-[15px] text-ink-2">Swapping gifts now</span>;
+  }
   if (phase === "closed") {
     return (
       <span className="text-[15px] text-ink-2">Opens again on 1 November</span>

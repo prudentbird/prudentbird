@@ -33,7 +33,7 @@ type SentPresent = NonNullable<
 
 export function Stocking() {
   const { isAuthenticated, isLoading } = useConvexAuth();
-  const { season } = useSeason();
+  const { season, phase } = useSeason();
   const data = useQuery(
     api.christmas.stocking,
     isAuthenticated ? { season } : "skip",
@@ -74,11 +74,13 @@ export function Stocking() {
     <div className="flex flex-col gap-16">
       <section className="flex flex-col gap-6">
         <p className="text-lg text-ink-2">
-          {waiting
-            ? data.entries.length === 1
-              ? "One gift is coming your way at midnight on Christmas."
-              : `${data.entries.length} gifts are coming your way at midnight on Christmas.`
-            : "Merry Christmas. Tap a present to open it."}
+          {waiting && phase === "drawing"
+            ? "Swapping gifts now. Yours will show up here in a moment."
+            : waiting
+              ? data.entries.length === 1
+                ? "One gift is coming your way at midnight on Christmas."
+                : `${data.entries.length} gifts are coming your way at midnight on Christmas.`
+              : "Merry Christmas. Tap a present to open it."}
         </p>
         <ul className="grid grid-cols-1 gap-x-5 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3">
           {data.entries.map((entry) => (
