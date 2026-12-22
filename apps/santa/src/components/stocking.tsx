@@ -264,6 +264,7 @@ function StockingItem({
   const open = useMutation(api.presents.open);
   const report = useMutation(api.presents.report);
   const [opening, setOpening] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const wrapped =
     gift.state === "ready" && !gift.opened ? gift.giftId : undefined;
@@ -300,7 +301,12 @@ function StockingItem({
           setOpening(true);
           celebrate();
           playGift(item.id);
-          void open({ entryId });
+          setError(null);
+          open({ entryId }).catch(() => {
+            setOpening(false);
+            stopSound();
+            setError("Couldn’t open it. Try again.");
+          });
         }}
         className="press group relative aspect-square cursor-pointer rounded-[28px] bg-tile outline-none focus-visible:ring-[3px] focus-visible:ring-red/30"
         aria-label={
@@ -335,6 +341,11 @@ function StockingItem({
             </button>
           ) : null}
         </div>
+      ) : null}
+      {error ? (
+        <p role="alert" className="px-1 text-sm text-red">
+          {error}
+        </p>
       ) : null}
     </div>
   );
