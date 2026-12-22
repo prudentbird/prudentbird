@@ -236,7 +236,12 @@ function SentNote({
 
   return (
     <div className="flex flex-col gap-3">
-      <NoteField value={draft} onChange={setDraft} autoFocus />
+      <NoteField
+        value={draft}
+        onChange={setDraft}
+        readOnly={saving}
+        autoFocus
+      />
       <div className="flex gap-2">
         <Button onClick={save} disabled={saving}>
           {saving ? "Saving…" : "Save"}

@@ -4,10 +4,12 @@ export function NoteField({
   value,
   onChange,
   autoFocus,
+  readOnly,
 }: {
   value: string;
   onChange: (value: string) => void;
   autoFocus?: boolean;
+  readOnly?: boolean;
 }) {
   return (
     <div className="rounded-2xl border border-line bg-paper px-5 pt-4 pb-3 shadow-[0_1px_0_#0000000a]">
@@ -17,6 +19,7 @@ export function NoteField({
       <textarea
         value={value}
         autoFocus={autoFocus}
+        readOnly={readOnly}
         onChange={(e) => onChange(clampNote(e.target.value))}
         rows={3}
         aria-label="Your note"

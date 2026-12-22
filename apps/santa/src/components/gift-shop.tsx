@@ -145,7 +145,7 @@ function SendGift({ gift, onClose }: { gift: Gift; onClose: () => void }) {
         <SheetDescription className="text-ink-2">{gift.blurb}</SheetDescription>
       </div>
 
-      <NoteField value={note} onChange={setNote} />
+      <NoteField value={note} onChange={setNote} readOnly={sending} />
 
       <p className="-mt-3 text-sm text-ink-2">
         Every gift is anonymous. The stranger only sees your note.
