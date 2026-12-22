@@ -36,9 +36,7 @@ export function HeroPresent() {
         key={gift?.id ?? "closed"}
         className="absolute inset-x-0 bottom-6 animate-in text-center text-sm text-ink-2 duration-300 fade-in-0"
       >
-        {gift
-          ? `This time: ${gift.name}. Tap to wrap it back.`
-          : "Tap to peek inside"}
+        {gift?.peek ?? "Tap to peek inside"}
       </span>
     </button>
   );
