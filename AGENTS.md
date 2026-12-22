@@ -11,7 +11,8 @@ A pnpm + Turborepo monorepo for Prudent Bird's (Daniel Wari) web apps:
   (Next.js + Convex + Better Auth with Google sign-in). See `apps/sudoku/README.md`.
 - `apps/santa` — `santa.prudentbird.com`, a free Christmas gift swap: send an
   illustrated gift and a note, receive a random stranger's gift at the Christmas Day
-  draw (Next.js + Convex + Better Auth). See `apps/santa/README.md`.
+  draw, or one from Santa if there's no match (Next.js + Convex + Better Auth). See
+  `apps/santa/README.md`.
 
 ## Stack
 
