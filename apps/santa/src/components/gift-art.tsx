@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import { useId, type SVGProps } from "react";
 import { cn } from "~/lib/utils";
 
 const R = "var(--art-red)";
@@ -17,17 +17,18 @@ const ink = {
 } as const;
 
 function Lollipop() {
+  const clip = useId();
   return (
     <>
       <defs>
-        <clipPath id="lollipop-candy">
+        <clipPath id={clip}>
           <circle cx="32" cy="24" r="17" />
         </clipPath>
       </defs>
       <rect x="30" y="36" width="4" height="24" rx="2" fill={W} {...ink} />
       <circle cx="32" cy="24" r="17" fill={R} />
       <path
-        clipPath="url(#lollipop-candy)"
+        clipPath={`url(#${clip})`}
         d="M32 24a3 3 0 1 1 3 3 6.5 6.5 0 1 1-6.5-6.5 10 10 0 1 1 10 10 13.5 13.5 0 1 1-13.5-13.5"
         fill="none"
         stroke={W}
