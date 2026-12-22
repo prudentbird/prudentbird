@@ -549,43 +549,42 @@ function YankArtifact({ active }: { active: boolean }) {
   );
 }
 
-const SWAPS = [
-  { gift: "reindeer", wrap: "#6b4a33" },
-  { gift: "cocoa", wrap: "#d42a3c" },
-  { gift: "tree", wrap: "#1f6b45" },
-  { gift: "globe", wrap: "#5b8fd6" },
+const PRESENTS = [
+  { wrap: "var(--santa-red)", gifts: ["reindeer", "tree"] },
+  { wrap: "var(--santa-green)", gifts: ["cocoa", "globe"] },
 ] as const;
 function SantaArtifact({ active }: { active: boolean }) {
   const [step, setStep] = useState(0);
   useLoop(
     active,
-    750,
+    700,
     () => {
       setStep(step + 1);
-      return [650, 850, 2400][step % 3];
+      return [900, 2300, 750][step % 3];
     },
-    1400,
+    700,
   );
-  const turn = Math.floor((step + 1) / 3);
-  const open = step % 3 === 0;
+  const turn = Math.floor((step + 2) / 3);
+  const open = step % 3 === 2;
   return (
-    <div className="relative -my-8 h-[calc(100%+4rem)] overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_15%,#000_85%,transparent)]">
-      {[turn - 1, turn].map((n) => {
-        if (n < 0) return null;
-        const { gift, wrap } = SWAPS[n % SWAPS.length]!;
+    <div className="relative h-full [--santa-blue:#a9d0e6] [--santa-brown:#8b5a36] [--santa-gold:#eab84a] [--santa-green:#2f7d57] [--santa-ink:#17211c] [--santa-red:#d42a3c] dark:[--santa-blue:#8cc8ee] dark:[--santa-brown:#b77a4c] dark:[--santa-gold:#ffcb57] dark:[--santa-green:#35a06c] dark:[--santa-ink:var(--background)] dark:[--santa-red:#ef4056]">
+      {PRESENTS.map(({ wrap, gifts }, i) => {
+        const right = (i + turn) % 2 === 1;
+        const lift = right ? -1 : 1;
         return (
           <m.div
-            key={n}
-            initial={n > 0 ? { x: "-100%", rotate: -8 } : false}
-            animate={
-              n === turn ? { x: 0, rotate: 0 } : { x: "100%", rotate: 8 }
-            }
-            transition={{ type: "spring", stiffness: 140, damping: 20 }}
-            className="absolute inset-x-0 inset-y-8 grid place-items-center"
+            key={wrap}
+            initial={false}
+            animate={{
+              left: right ? "44%" : "0%",
+              y: turn > 0 ? ["0%", `${lift * 16}%`, "0%"] : "0%",
+              rotate: turn > 0 ? [0, lift * -7, 0] : 0,
+            }}
+            transition={{ duration: 0.75, ease: "easeInOut" }}
+            className="absolute inset-y-0 my-auto aspect-square w-[56%]"
+            style={{ zIndex: right ? 0 : 1 }}
           >
-            <div className="aspect-square h-[72%]">
-              <SantaPresent gift={gift} wrap={wrap} open={n === turn && open} />
-            </div>
+            <SantaPresent wrap={wrap} gift={gifts[turn % 2]!} open={open} />
           </m.div>
         );
       })}

@@ -1,11 +1,11 @@
-const R = "#d42a3c";
-const G = "#eab84a";
+const R = "var(--santa-red)";
+const G = "var(--santa-gold)";
 const W = "#fbf6ea";
-const P = "#2f7d57";
-const B = "#8b5a36";
+const P = "var(--santa-green)";
+const B = "var(--santa-brown)";
 const T = "#e0b384";
-const S = "#a9d0e6";
-const INK = "#17211c";
+const S = "var(--santa-blue)";
+const INK = "var(--santa-ink)";
 
 const ink = {
   stroke: INK,
