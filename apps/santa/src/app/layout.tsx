@@ -1,6 +1,7 @@
 import "./globals.css";
 import { env } from "~/env";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import Providers from "./providers";
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans, Gochi_Hand } from "next/font/google";
@@ -68,6 +69,7 @@ export default function RootLayout({
           </div>
         </Providers>
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
