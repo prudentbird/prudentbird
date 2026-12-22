@@ -44,10 +44,13 @@ export function GoogleButton({
   const signIn = async () => {
     setLoading(true);
     setError(null);
-    try {
-      await authClient.signIn.social({ provider: "google", callbackURL });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Sign-in failed");
+    // The client returns most failures as `error` and throws when offline.
+    const failed = await authClient.signIn
+      .social({ provider: "google", callbackURL })
+      .then(({ error }) => !!error)
+      .catch(() => true);
+    if (failed) {
+      setError("Couldn’t sign you in. Try again.");
       setLoading(false);
     }
   };
