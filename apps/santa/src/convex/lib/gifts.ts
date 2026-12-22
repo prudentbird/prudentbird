@@ -44,7 +44,7 @@ export const GIFTS: readonly Gift[] = [
   {
     id: "mittens",
     name: "Woolly Mittens",
-    blurb: "For harmattan mornings.",
+    blurb: "For frosty mornings.",
     peek: "Woolly mittens! Tap to tuck them in.",
     wrap: "#2f7d5b",
   },
@@ -58,7 +58,7 @@ export const GIFTS: readonly Gift[] = [
   {
     id: "snow-globe",
     name: "Snow Globe",
-    blurb: "A little Lagos snow, finally.",
+    blurb: "Shake for instant snow.",
     peek: "A snow globe! Tap gently, it’s glass.",
     wrap: "#5b8fd6",
   },
