@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOutIcon } from "lucide-react";
 import { authClient } from "~/lib/auth-client";
-import { Avatar } from "~/components/avatar";
 import { useGoogleSignIn } from "~/components/google-button";
 import { SoundToggle } from "~/components/sound-toggle";
 import { Button } from "~/components/ui/button";
@@ -38,11 +37,6 @@ export function SiteHeader() {
             >
               My stocking
             </Link>
-            <Avatar
-              name={session.user.name}
-              image={session.user.image}
-              size={28}
-            />
             <button
               type="button"
               onClick={signOut}

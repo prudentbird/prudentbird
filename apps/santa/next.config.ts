@@ -13,15 +13,6 @@ const nextConfig: NextConfig = {
     turbopackFileSystemCacheForBuild: true,
     optimizePackageImports: ["lucide-react"],
   },
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "*.googleusercontent.com",
-        pathname: "/**",
-      },
-    ],
-  },
 };
 
 export default nextConfig;
