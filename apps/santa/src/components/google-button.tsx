@@ -27,6 +27,26 @@ function GoogleIcon() {
   );
 }
 
+export function useGoogleSignIn(callbackURL: string) {
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const signIn = async () => {
+    setLoading(true);
+    setFailed(false);
+    const failed = await authClient.signIn
+      .social({ provider: "google", callbackURL })
+      .then(({ error }) => !!error)
+      .catch(() => true);
+    if (failed) {
+      setFailed(true);
+      setLoading(false);
+    }
+  };
+
+  return { signIn, loading, failed };
+}
+
 export function GoogleButton({
   callbackURL = "/",
   label = "Continue with Google",
@@ -38,21 +58,7 @@ export function GoogleButton({
   variant?: "default" | "secondary";
   className?: string;
 }) {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const signIn = async () => {
-    setLoading(true);
-    setError(null);
-    const failed = await authClient.signIn
-      .social({ provider: "google", callbackURL })
-      .then(({ error }) => !!error)
-      .catch(() => true);
-    if (failed) {
-      setError("Couldn’t sign you in. Try again.");
-      setLoading(false);
-    }
-  };
+  const { signIn, loading, failed } = useGoogleSignIn(callbackURL);
 
   return (
     <div className="flex flex-col gap-2">
@@ -65,7 +71,11 @@ export function GoogleButton({
         <GoogleIcon />
         {loading ? "Redirecting…" : label}
       </Button>
-      {error ? <p className="text-sm text-red">{error}</p> : null}
+      {failed ? (
+        <p role="alert" className="text-sm text-red">
+          Couldn’t sign you in. Try again.
+        </p>
+      ) : null}
     </div>
   );
 }

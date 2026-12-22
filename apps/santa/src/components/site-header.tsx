@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOutIcon } from "lucide-react";
 import { authClient } from "~/lib/auth-client";
 import { Avatar } from "~/components/avatar";
+import { useGoogleSignIn } from "~/components/google-button";
 import { SoundToggle } from "~/components/sound-toggle";
+import { Button } from "~/components/ui/button";
 
 export function SiteHeader() {
+  const { data: session, isPending } = authClient.useSession();
+  const pathname = usePathname();
   const router = useRouter();
-  const { data: session } = authClient.useSession();
-  const user = session?.user;
 
   const signOut = async () => {
     await authClient.signOut();
@@ -24,26 +27,48 @@ export function SiteHeader() {
       >
         Santa
       </Link>
-      <nav className="flex items-center gap-1 text-[15px]">
+      <nav className="flex items-center gap-1.5 text-[15px]">
         <SoundToggle />
-        <Link
-          href="/stocking"
-          className="rounded-full px-3 py-1.5 text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink"
-        >
-          My stocking
-        </Link>
-        {user ? (
-          <button
-            type="button"
-            onClick={signOut}
-            className="flex cursor-pointer items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink"
-            title={`Signed in as ${user.email}`}
-          >
-            <Avatar name={user.name} image={user.image} size={24} />
-            <span className="hidden sm:inline">Sign out</span>
-          </button>
-        ) : null}
+        {session ? (
+          <>
+            <Link
+              href="/stocking"
+              className="rounded-full px-3 py-1.5 text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink aria-[current=page]:text-ink"
+              aria-current={pathname === "/stocking" ? "page" : undefined}
+            >
+              My stocking
+            </Link>
+            <Avatar
+              name={session.user.name}
+              image={session.user.image}
+              size={28}
+            />
+            <button
+              type="button"
+              onClick={signOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="flex size-9 cursor-pointer items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink"
+            >
+              <LogOutIcon className="size-[18px]" />
+            </button>
+          </>
+        ) : isPending ? (
+          <div className="h-9 w-20" />
+        ) : (
+          <SignIn callbackURL={pathname} />
+        )}
       </nav>
     </header>
+  );
+}
+
+function SignIn({ callbackURL }: { callbackURL: string }) {
+  const { signIn, loading, failed } = useGoogleSignIn(callbackURL);
+
+  return (
+    <Button size="sm" onClick={signIn} disabled={loading}>
+      {loading ? "Signing in…" : failed ? "Try again" : "Sign in"}
+    </Button>
   );
 }
