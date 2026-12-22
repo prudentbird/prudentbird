@@ -1,20 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAction, useConvexAuth, useQuery } from "convex/react";
+import Link from "next/link";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { api } from "~/convex/_generated/api";
-import {
-  formatNaira,
-  getGift,
-  GIFTS,
-  NOTE_MAX,
-  serviceFee,
-  type Gift,
-} from "~/convex/lib/gifts";
+import { getGift, GIFTS, type Gift } from "~/convex/lib/gifts";
+import { NOTE_MAX } from "~/convex/lib/note";
+import { celebrate } from "~/lib/confetti";
 import { saveDraft, takeDraft } from "~/lib/draft";
 import { GiftArt } from "~/components/gift-art";
 import { GoogleButton } from "~/components/google-button";
+import { Present } from "~/components/present";
 import { Button } from "~/components/ui/button";
 import {
   Sheet,
@@ -43,12 +40,7 @@ export function GiftShop({ initialGiftId }: { initialGiftId?: string }) {
                   <GiftArt id={gift.id} />
                 </div>
               </div>
-              <div className="flex items-baseline justify-between gap-2 px-1">
-                <span className="font-medium">{gift.name}</span>
-                <span className="text-ink-2 tabular-nums">
-                  {formatNaira(gift.price)}
-                </span>
-              </div>
+              <span className="px-1 font-medium">{gift.name}</span>
             </button>
           </li>
         ))}
@@ -59,19 +51,26 @@ export function GiftShop({ initialGiftId }: { initialGiftId?: string }) {
         onOpenChange={(open) => !open && setSelected(null)}
       >
         <SheetContent>
-          {selected ? <SendGift key={selected.id} gift={selected} /> : null}
+          {selected ? (
+            <SendGift
+              key={selected.id}
+              gift={selected}
+              onClose={() => setSelected(null)}
+            />
+          ) : null}
         </SheetContent>
       </Sheet>
     </>
   );
 }
 
-function SendGift({ gift }: { gift: Gift }) {
+function SendGift({ gift, onClose }: { gift: Gift; onClose: () => void }) {
   const { isAuthenticated, isLoading } = useConvexAuth();
   const status = useQuery(api.christmas.status);
-  const checkout = useAction(api.orders.checkout);
+  const send = useMutation(api.presents.send);
   const [note, setNote] = useState("");
-  const [paying, setPaying] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Back from Google sign-in: restore what they'd written.
@@ -82,29 +81,53 @@ function SendGift({ gift }: { gift: Gift }) {
     setNote(draft.note);
   }, [gift.id]);
 
-  const fee = serviceFee(gift.price);
-  const total = gift.price + fee;
-  const shopOpen = status ? status.phase === "open" : true;
+  const isOpen = status ? status.phase === "open" : true;
 
-  const pay = async () => {
-    setPaying(true);
+  const submit = async () => {
+    setSending(true);
     setError(null);
     try {
-      const url = await checkout({
-        giftId: gift.id,
-        note,
-        origin: window.location.origin,
-      });
-      window.location.assign(url);
+      await send({ giftId: gift.id, note });
+      setSent(true);
+      celebrate();
     } catch (err) {
       setError(
         err instanceof ConvexError
           ? String(err.data)
-          : "Couldn't start the payment. Try again.",
+          : "Couldn’t send it. Try again.",
       );
-      setPaying(false);
+      setSending(false);
     }
   };
+
+  if (sent) {
+    return (
+      <div className="flex flex-col gap-6 p-5 pb-6 sm:p-6">
+        <div className="relative aspect-square w-full shrink-0 rounded-[22px] bg-tile">
+          <div className="absolute inset-[16%] animate-in duration-500 fade-in-0 zoom-in-95">
+            <Present wrap={gift.wrap} />
+          </div>
+        </div>
+        <div role="status" className="flex flex-col gap-1.5">
+          <SheetTitle className="font-display text-[28px] leading-tight font-semibold tracking-[-0.02em]">
+            Your {gift.name.toLowerCase()} is wrapped
+          </SheetTitle>
+          <SheetDescription className="text-ink-2">
+            At midnight on Christmas it goes to a stranger, and a gift lands in
+            your stocking. Come back then to open it.
+          </SheetDescription>
+        </div>
+        <div className="flex flex-col gap-2">
+          <Button size="lg" asChild>
+            <Link href="/stocking">See my stocking</Link>
+          </Button>
+          <Button size="lg" variant="secondary" onClick={onClose}>
+            Send another
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6 p-5 pb-6 sm:p-6">
@@ -147,42 +170,31 @@ function SendGift({ gift }: { gift: Gift }) {
         Every gift is anonymous. The stranger only sees your note.
       </p>
 
-      <dl className="flex flex-col gap-2 border-t border-line pt-5 text-[15px]">
-        <div className="flex justify-between text-ink-2">
-          <dt>Gift</dt>
-          <dd className="tabular-nums">{formatNaira(gift.price)}</dd>
-        </div>
-        <div className="flex justify-between text-ink-2">
-          <dt>Service fee</dt>
-          <dd className="tabular-nums">{formatNaira(fee)}</dd>
-        </div>
-        <div className="flex justify-between font-medium">
-          <dt>Total</dt>
-          <dd className="tabular-nums">{formatNaira(total)}</dd>
-        </div>
-      </dl>
-
       <div className="sticky bottom-0 -mx-5 -mb-6 flex flex-col gap-2 border-t border-line bg-surface/95 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:px-6">
-        {!shopOpen ? (
+        {!isOpen ? (
           <p className="text-center text-ink-2">
-            The shop is closed until 1 November.
+            The swap is closed until 1 November.
           </p>
         ) : isLoading ? (
           <div className="h-13" />
         ) : isAuthenticated ? (
-          <Button size="lg" onClick={pay} disabled={paying}>
-            {paying ? "Opening checkout…" : `Pay ${formatNaira(total)}`}
+          <Button size="lg" onClick={submit} disabled={sending}>
+            {sending ? "Wrapping…" : "Send to a stranger"}
           </Button>
         ) : (
           <div onClickCapture={() => saveDraft({ giftId: gift.id, note })}>
             <GoogleButton
               callbackURL={`/?gift=${gift.id}`}
-              label="Sign in with Google to pay"
+              label="Sign in with Google to send"
               className="h-13 w-full text-base"
             />
           </div>
         )}
-        {error ? <p className="text-center text-sm text-red">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="text-center text-sm text-red">
+            {error}
+          </p>
+        ) : null}
       </div>
     </div>
   );

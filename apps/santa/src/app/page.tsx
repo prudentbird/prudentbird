@@ -2,20 +2,20 @@ import { GiftShop } from "~/components/gift-shop";
 import { HeroPresent } from "~/components/hero-present";
 import { SeasonLine } from "~/components/season-line";
 import { Button } from "~/components/ui/button";
-import { SERVICE_FEE_RATE } from "~/convex/lib/gifts";
+import { MAX_PER_PERSON } from "~/convex/lib/gifts";
 
 const STEPS = [
   {
     title: "Choose a gift",
-    body: `Anything from ₦2,000 to ₦20,000, plus a ${SERVICE_FEE_RATE * 100}% service fee. Write the stranger a note. Every gift is anonymous.`,
+    body: `It’s free, and you can send up to ${MAX_PER_PERSON}. Write the stranger a note. Every gift is anonymous.`,
   },
   {
     title: "The swap",
     body: "At midnight on 25 December, every gift goes to someone else at random. Nobody gets their own.",
   },
   {
-    title: "Open and cash out",
-    body: "Unwrap what landed in your stocking, read the note, and withdraw its value to your bank. It may be worth more or less than what you sent.",
+    title: "Open your stocking",
+    body: "Come back on Christmas morning, unwrap what landed in your stocking and read the note someone wrote for you.",
   },
 ];
 
@@ -35,8 +35,7 @@ export default async function Home({
           </h1>
           <p className="max-w-[31rem] text-lg leading-relaxed text-pretty text-ink-2">
             Pick a gift and write a note. At midnight on Christmas, everyone’s
-            gifts are swapped at random, and whatever lands in your stocking is
-            yours to withdraw.
+            gifts are swapped at random and one lands in your stocking.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button size="lg" asChild>

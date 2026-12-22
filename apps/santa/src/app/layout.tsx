@@ -28,7 +28,7 @@ const hand = Gochi_Hand({
 
 const siteName = "Santa";
 const description =
-  "Send a gift to a stranger and get one back on Christmas. Gifts are swapped at random at midnight, and whatever lands in your stocking is yours to cash out.";
+  "Send a gift to a stranger and get one back on Christmas. Pick a gift, write a note, and at midnight everything under the tree is swapped at random.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),

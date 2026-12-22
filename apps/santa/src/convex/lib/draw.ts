@@ -1,15 +1,15 @@
 /**
- * Pairs every paid gift with a different person's entry.
+ * Pairs every gift with a different person's entry.
  *
- * Each paid order is both a gift going out and a ticket to receive one. The
- * result maps a giver order to the entry order that receives its gift, so that
+ * Each present is both a gift going out and a ticket to receive one. The
+ * result maps a giver to the entry that receives its gift, so that
  * nobody receives their own gift and every entry receives at most one.
  */
 
 export type Entry = { id: string; userId: string };
 
 export type DrawResult = {
-  /** giver order id → receiving entry order id */
+  /** giver id → receiving entry id */
   pairs: Map<string, string>;
   /** Entries no other person could give to; Santa covers these himself. */
   fromSanta: string[];

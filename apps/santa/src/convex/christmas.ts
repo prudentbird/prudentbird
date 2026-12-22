@@ -2,14 +2,14 @@ import { v } from "convex/values";
 import { internalMutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { draw } from "./lib/draw";
-import { getGift, SANTA_GIFT_ID } from "./lib/gifts";
+import { SANTA_GIFT_ID } from "./lib/gifts";
 import { drawAt, phaseAt, seasonFor } from "./lib/season";
 
 const SANTA_NOTE =
   "Ho ho ho! I couldn't find you a match this year, so this one's from me. Merry Christmas!";
 
 /**
- * Matches every paid gift this season with someone else's entry. Runs from
+ * Matches every gift this season with someone else's entry. Runs from
  * the cron at Christmas midnight; `force` runs it early, from the dashboard.
  */
 export const run = internalMutation({
@@ -29,17 +29,15 @@ export const run = internalMutation({
       .unique();
     if (existing) return existing;
 
-    const paid = await ctx.db
-      .query("orders")
-      .withIndex("by_season_status", (q) =>
-        q.eq("season", season).eq("status", "paid"),
-      )
+    const presents = await ctx.db
+      .query("presents")
+      .withIndex("by_season", (q) => q.eq("season", season))
       .collect();
 
     const { pairs, fromSanta } = draw(
-      paid.map((order) => ({ id: order._id, userId: order.userId })),
+      presents.map((p) => ({ id: p._id, userId: p.userId })),
     );
-    const byId = new Map(paid.map((order) => [order._id as string, order]));
+    const byId = new Map(presents.map((p) => [p._id as string, p]));
 
     for (const [giverId, entryId] of pairs) {
       const giver = byId.get(giverId)!;
@@ -52,7 +50,7 @@ export const run = internalMutation({
     const result = {
       season,
       ranAt: now,
-      entries: paid.length,
+      entries: presents.length,
       fromSanta: fromSanta.length,
     };
     await ctx.db.insert("draws", result);
@@ -60,7 +58,7 @@ export const run = internalMutation({
   },
 });
 
-/** Public season state: when the draw is and how full the tree is. */
+/** Public season state: when the draw is and whether it has happened. */
 export const status = query({
   args: {},
   handler: async (ctx) => {
@@ -70,17 +68,10 @@ export const status = query({
       .query("draws")
       .withIndex("by_season", (q) => q.eq("season", season))
       .unique();
-    const paid = await ctx.db
-      .query("orders")
-      .withIndex("by_season_status", (q) =>
-        q.eq("season", season).eq("status", "paid"),
-      )
-      .collect();
     return {
       season,
       drawAt: drawAt(season),
       phase: drawn ? ("drawn" as const) : phaseAt(season, now),
-      underTree: paid.length,
     };
   },
 });
@@ -91,9 +82,9 @@ export type StockingGift =
       state: "ready";
       opened: boolean;
       giftId: string;
-      /** Naira, withdrawable. */
-      value: number;
+      /** Empty once reported. */
       note: string;
+      reported: boolean;
       fromSanta: boolean;
     };
 
@@ -105,36 +96,35 @@ export const stocking = query({
     if (!user) return null;
     const season = seasonFor(Date.now());
 
-    const orders = await ctx.db
-      .query("orders")
+    const presents = await ctx.db
+      .query("presents")
       .withIndex("by_user_season", (q) =>
         q.eq("userId", user._id).eq("season", season),
       )
       .order("desc")
       .collect();
-    const paid = orders.filter((order) => order.status === "paid");
 
     const entries = await Promise.all(
-      paid.map(async (entry) => {
+      presents.map(async (entry) => {
         let gift: StockingGift = { state: "waiting" };
         if (entry.fromSanta) {
           gift = {
             state: "ready",
             opened: !!entry.openedAt,
             giftId: SANTA_GIFT_ID,
-            value: getGift(SANTA_GIFT_ID)!.price,
             note: SANTA_NOTE,
+            reported: false,
             fromSanta: true,
           };
         } else if (entry.receivedFrom) {
-          const giver = await ctx.db.get(entry.receivedFrom);
-          if (giver) {
+          const received = await ctx.db.get(entry.receivedFrom);
+          if (received) {
             gift = {
               state: "ready",
               opened: !!entry.openedAt,
-              giftId: giver.giftId,
-              value: giver.amount,
-              note: giver.note,
+              giftId: received.giftId,
+              note: entry.reportedAt ? "" : received.note,
+              reported: !!entry.reportedAt,
               fromSanta: false,
             };
           }
@@ -144,11 +134,10 @@ export const stocking = query({
     );
 
     return {
-      sent: paid.map((order) => ({
-        _id: order._id,
-        giftId: order.giftId,
-        note: order.note,
-        paidAt: order.paidAt ?? order.createdAt,
+      sent: presents.map((p) => ({
+        _id: p._id,
+        giftId: p.giftId,
+        note: p.note,
       })),
       entries,
     };

@@ -1,0 +1,34 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { NOTE_MAX, noteProblem } from "../src/convex/lib/note.ts";
+
+test("ordinary notes pass", () => {
+  for (const note of [
+    "",
+    "Merry Christmas! Hope this makes you smile.",
+    "Happy 2026, and an even better 2027.",
+    "See you on 25/12/2026!",
+    "E ku odun o. God bless you... and your family.",
+    "x".repeat(NOTE_MAX),
+  ]) {
+    assert.equal(noteProblem(note), null, note);
+  }
+});
+
+test("contact details are refused", () => {
+  for (const note of [
+    "Call me on 0803 123 4567",
+    "+234-803-123-4567",
+    "write to santa@example.com",
+    "https://example.com/win",
+    "go to example.ng now",
+    "find me @santa_claus",
+  ]) {
+    assert.match(noteProblem(note) ?? "", /anonymous/, note);
+  }
+});
+
+test("abuse and overlong notes are refused", () => {
+  assert.match(noteProblem("fuck off") ?? "", /kind/);
+  assert.match(noteProblem("x".repeat(NOTE_MAX + 1)) ?? "", /under/);
+});

@@ -6,12 +6,11 @@ import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "~/convex/_generated/api";
 import type { Id } from "~/convex/_generated/dataModel";
 import type { StockingGift } from "~/convex/christmas";
-import { formatNaira, getGift } from "~/convex/lib/gifts";
+import { getGift } from "~/convex/lib/gifts";
 import { Present } from "~/components/present";
 import { GiftArt } from "~/components/gift-art";
 import { GoogleButton } from "~/components/google-button";
 import { NoteCard } from "~/components/note-card";
-import { Wallet } from "~/components/wallet";
 import { Button } from "~/components/ui/button";
 import { celebrate } from "~/lib/confetti";
 
@@ -50,8 +49,6 @@ export function Stocking() {
 
   return (
     <div className="flex flex-col gap-16">
-      <Wallet />
-
       <section className="flex flex-col gap-6">
         <p className="text-lg text-ink-2">
           {waiting
@@ -74,11 +71,11 @@ export function Stocking() {
           You sent
         </h2>
         <ul className="flex flex-col divide-y divide-line">
-          {data.sent.map((order) => {
-            const gift = getGift(order.giftId);
+          {data.sent.map((present) => {
+            const gift = getGift(present.giftId);
             if (!gift) return null;
             return (
-              <li key={order._id} className="flex items-center gap-4 py-4">
+              <li key={present._id} className="flex items-center gap-4 py-4">
                 <div className="relative size-14 shrink-0 rounded-2xl bg-tile">
                   <div className="absolute inset-[14%]">
                     <GiftArt id={gift.id} />
@@ -86,15 +83,12 @@ export function Stocking() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{gift.name}</p>
-                  {order.note ? (
+                  {present.note ? (
                     <p className="truncate font-hand text-lg text-[var(--ink-hand)]">
-                      {order.note}
+                      {present.note}
                     </p>
                   ) : null}
                 </div>
-                <span className="text-ink-2 tabular-nums">
-                  {formatNaira(gift.price)}
-                </span>
               </li>
             );
           })}
@@ -108,10 +102,11 @@ function StockingItem({
   entryId,
   gift,
 }: {
-  entryId: Id<"orders">;
+  entryId: Id<"presents">;
   gift: StockingGift;
 }) {
-  const open = useMutation(api.orders.open);
+  const open = useMutation(api.presents.open);
+  const report = useMutation(api.presents.report);
   const [opening, setOpening] = useState(false);
 
   if (gift.state === "waiting") {
@@ -140,7 +135,7 @@ function StockingItem({
         onClick={() => {
           setOpening(true);
           celebrate();
-          void open({ orderId: entryId });
+          void open({ entryId });
         }}
         className="press group relative aspect-square cursor-pointer rounded-[28px] bg-tile outline-none focus-visible:ring-[3px] focus-visible:ring-red/30 disabled:cursor-default"
         aria-label={isOpen ? item.name : "Open this present"}
@@ -156,13 +151,23 @@ function StockingItem({
       </button>
       {isOpen ? (
         <div className="flex animate-in flex-col gap-3 px-1 duration-500 fade-in-0 slide-in-from-bottom-2">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="font-medium">{item.name}</p>
-            <p className="font-medium text-pine tabular-nums">
-              {formatNaira(gift.value)}
+          <p className="font-medium">{item.name}</p>
+          {gift.reported ? (
+            <p className="text-sm text-ink-2">
+              Thanks for telling us. The note is hidden.
             </p>
-          </div>
-          <NoteCard note={gift.note} from={from} />
+          ) : (
+            <NoteCard note={gift.note} from={from} />
+          )}
+          {gift.note && !gift.fromSanta ? (
+            <button
+              type="button"
+              onClick={() => void report({ entryId })}
+              className="cursor-pointer self-start text-sm text-ink-2 underline underline-offset-4 hover:text-ink"
+            >
+              Report this note
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>
