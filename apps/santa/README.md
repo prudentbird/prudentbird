@@ -15,6 +15,10 @@ value; the paid version is kept on the `feat/santa` branch.
   `stocking`. `lib/draw.ts` pairs gifts so nobody receives their own; if one
   person holds more than half the entries, Santa covers the rest himself.
 
+- `src/lib/sound.ts` — each gift has one scene in `public/sounds`, looped
+  wherever that gift is out and faded when it's put away. A new gift needs a
+  `<gift id>.mp3` there and its loop points in `src/lib/sound-loops.ts`.
+
 Reporting hides the note from the person who received it and sets `reportedAt`
 on their row in the `presents` table. Nothing alerts you: filter for it in the
 Convex dashboard, then follow `receivedFrom` to the note.

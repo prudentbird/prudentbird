@@ -7,7 +7,7 @@ import { ConvexError } from "convex/values";
 import { api } from "~/convex/_generated/api";
 import { getGift, GIFTS, type Gift } from "~/convex/lib/gifts";
 import { celebrate } from "~/lib/confetti";
-import { sounds } from "~/lib/sound";
+import { playGift, playSent, preloadSound, stopSound } from "~/lib/sound";
 import { saveDraft, takeDraft } from "~/lib/draft";
 import { GiftArt } from "~/components/gift-art";
 import { GoogleButton } from "~/components/google-button";
@@ -26,6 +26,13 @@ export function GiftShop({ initialGiftId }: { initialGiftId?: string }) {
     () => getGift(initialGiftId ?? "") ?? null,
   );
 
+  useEffect(() => stopSound, []);
+
+  const close = () => {
+    setSelected(null);
+    stopSound();
+  };
+
   return (
     <>
       <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5">
@@ -33,7 +40,11 @@ export function GiftShop({ initialGiftId }: { initialGiftId?: string }) {
           <li key={gift.id}>
             <button
               type="button"
-              onClick={() => setSelected(gift)}
+              onPointerEnter={() => preloadSound(gift.id)}
+              onClick={() => {
+                setSelected(gift);
+                playGift(gift.id);
+              }}
               className="press group flex w-full cursor-pointer flex-col gap-3 text-left outline-none"
             >
               <div className="relative aspect-square w-full rounded-[28px] bg-tile transition-colors duration-200 group-hover:bg-[#e2e6de] group-focus-visible:ring-[3px] group-focus-visible:ring-red/30">
@@ -47,17 +58,10 @@ export function GiftShop({ initialGiftId }: { initialGiftId?: string }) {
         ))}
       </ul>
 
-      <Sheet
-        open={!!selected}
-        onOpenChange={(open) => !open && setSelected(null)}
-      >
+      <Sheet open={!!selected} onOpenChange={(open) => !open && close()}>
         <SheetContent>
           {selected ? (
-            <SendGift
-              key={selected.id}
-              gift={selected}
-              onClose={() => setSelected(null)}
-            />
+            <SendGift key={selected.id} gift={selected} onClose={close} />
           ) : null}
         </SheetContent>
       </Sheet>
@@ -91,7 +95,7 @@ function SendGift({ gift, onClose }: { gift: Gift; onClose: () => void }) {
       await send({ giftId: gift.id, note });
       setSent(true);
       celebrate();
-      sounds.send();
+      playSent();
     } catch (err) {
       setError(
         err instanceof ConvexError

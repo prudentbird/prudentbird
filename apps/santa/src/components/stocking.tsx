@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { PencilIcon } from "lucide-react";
@@ -24,7 +24,7 @@ import {
   SheetTrigger,
 } from "~/components/ui/sheet";
 import { celebrate } from "~/lib/confetti";
-import { sounds } from "~/lib/sound";
+import { playGift, preloadSound, stopSound, toggleGift } from "~/lib/sound";
 
 type SentPresent = NonNullable<
   FunctionReturnType<typeof api.christmas.stocking>
@@ -33,6 +33,8 @@ type SentPresent = NonNullable<
 export function Stocking() {
   const { isAuthenticated, isLoading } = useConvexAuth();
   const data = useQuery(api.christmas.stocking, isAuthenticated ? {} : "skip");
+
+  useEffect(() => stopSound, []);
 
   if (isLoading) return null;
   if (!isAuthenticated) {
@@ -121,8 +123,11 @@ function SentItem({
       : "There wasn’t a stranger left for this one";
 
   return (
-    <Sheet>
-      <SheetTrigger className="press group flex w-full cursor-pointer flex-col gap-3 text-left outline-none">
+    <Sheet onOpenChange={(open) => (open ? playGift(gift.id) : stopSound())}>
+      <SheetTrigger
+        onPointerEnter={() => preloadSound(gift.id)}
+        className="press group flex w-full cursor-pointer flex-col gap-3 text-left outline-none"
+      >
         <span className="relative block aspect-square w-full rounded-[28px] bg-tile transition-colors duration-200 group-hover:bg-[#e2e6de] group-focus-visible:ring-[3px] group-focus-visible:ring-red/30">
           <span className="absolute inset-[20%] block transition-transform duration-300 ease-(--ease-out) group-hover:-translate-y-1 group-hover:-rotate-3 motion-reduce:transform-none">
             <GiftArt id={gift.id} />
@@ -249,6 +254,12 @@ function StockingItem({
   const report = useMutation(api.presents.report);
   const [opening, setOpening] = useState(false);
 
+  const wrapped =
+    gift.state === "ready" && !gift.opened ? gift.giftId : undefined;
+  useEffect(() => {
+    if (wrapped) preloadSound(wrapped);
+  }, [wrapped]);
+
   if (gift.state === "waiting") {
     return (
       <div className="flex flex-col gap-3">
@@ -270,17 +281,22 @@ function StockingItem({
     <div className="flex flex-col gap-3">
       <button
         type="button"
-        disabled={isOpen}
         onClick={() => {
+          if (isOpen) {
+            toggleGift(item.id);
+            return;
+          }
           setOpening(true);
           celebrate();
-          sounds.unwrap(item.id);
+          playGift(item.id);
           void open({ entryId });
         }}
-        className="press group relative aspect-square cursor-pointer rounded-[28px] bg-tile outline-none focus-visible:ring-[3px] focus-visible:ring-red/30 disabled:cursor-default"
-        aria-label={isOpen ? item.name : "Open this present"}
+        className="press group relative aspect-square cursor-pointer rounded-[28px] bg-tile outline-none focus-visible:ring-[3px] focus-visible:ring-red/30"
+        aria-label={
+          isOpen ? `Play or stop the ${item.name} sound` : "Open this present"
+        }
       >
-        <div className="absolute inset-[16%] transition-transform duration-300 ease-(--ease-out) group-enabled:group-hover:-rotate-3">
+        <div className="absolute inset-[16%] transition-transform duration-300 ease-(--ease-out) group-hover:-rotate-3">
           <Present wrap={item.wrap} giftId={item.id} open={isOpen} />
         </div>
       </button>
