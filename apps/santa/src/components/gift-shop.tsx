@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useConvexAuth, useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
@@ -87,6 +87,14 @@ function SendGift({ gift, onClose }: { gift: Gift; onClose: () => void }) {
 
   useEffect(clearDraft, []);
 
+  const onScreen = useRef(false);
+  useEffect(() => {
+    onScreen.current = true;
+    return () => {
+      onScreen.current = false;
+    };
+  }, []);
+
   const isOpen = !phase || phase === "open";
 
   const submit = async () => {
@@ -95,6 +103,7 @@ function SendGift({ gift, onClose }: { gift: Gift; onClose: () => void }) {
     setError(null);
     try {
       await send({ giftId: gift.id, note });
+      if (!onScreen.current) return;
       setSent(true);
       celebrate();
       playSent();
