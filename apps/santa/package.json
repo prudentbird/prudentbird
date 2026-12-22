@@ -7,10 +7,10 @@
     "dev": "next dev --port 3003",
     "dev:convex": "convex dev",
     "test": "node --test tests/*.test.ts",
-    "start": "next start",
+    "start": "next start --port 3003",
     "build": "next build",
     "deploy:convex": "convex deploy",
-    "preview": "next build && next start",
+    "preview": "next build && next start --port 3003",
     "lint": "eslint . && echo Lint Checks successfully completed!",
     "lint:fix": "eslint --fix . && echo Lint Checks successfully completed!",
     "typecheck": "next typegen && tsgo --pretty --noEmit && echo Type Checks successfuly completed!"
