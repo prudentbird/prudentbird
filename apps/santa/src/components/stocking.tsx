@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "~/convex/_generated/api";
+import type { FunctionReturnType } from "convex/server";
 import type { Id } from "~/convex/_generated/dataModel";
 import type { StockingGift } from "~/convex/christmas";
 import { getGift } from "~/convex/lib/gifts";
@@ -12,7 +13,18 @@ import { GiftArt } from "~/components/gift-art";
 import { GoogleButton } from "~/components/google-button";
 import { NoteCard } from "~/components/note-card";
 import { Button } from "~/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "~/components/ui/sheet";
 import { celebrate } from "~/lib/confetti";
+
+type SentPresent = NonNullable<
+  FunctionReturnType<typeof api.christmas.stocking>
+>["sent"][number];
 
 export function Stocking() {
   const { isAuthenticated, isLoading } = useConvexAuth();
@@ -70,37 +82,83 @@ export function Stocking() {
         <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">
           You sent
         </h2>
-        <ul className="flex flex-col divide-y divide-line">
-          {data.sent.map((present) => {
-            const gift = getGift(present.giftId);
-            if (!gift) return null;
-            return (
-              <li
-                key={present._id}
-                className={`flex gap-4 py-5 ${present.note ? "items-start" : "items-center"}`}
-              >
-                <div className="relative size-14 shrink-0 rounded-2xl bg-tile">
-                  <div className="absolute inset-[14%]">
-                    <GiftArt id={gift.id} />
-                  </div>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium">{gift.name}</p>
-                  {present.note ? (
-                    <NoteCard
-                      note={present.note}
-                      greeting="Dear stranger,"
-                      from="A secret Santa"
-                      className="mt-3 max-w-md"
-                    />
-                  ) : null}
-                </div>
-              </li>
-            );
-          })}
+        <ul className="grid grid-cols-1 gap-x-5 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3">
+          {data.sent.map((present) => (
+            <li key={present._id}>
+              <SentItem present={present} drawn={!waiting} />
+            </li>
+          ))}
         </ul>
       </section>
     </div>
+  );
+}
+
+const sentTime = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "long",
+  timeStyle: "short",
+});
+
+/** A gift that was sent. Tapping it opens the note that went with it. */
+function SentItem({
+  present,
+  drawn,
+}: {
+  present: SentPresent;
+  drawn: boolean;
+}) {
+  const gift = getGift(present.giftId);
+  if (!gift) return null;
+
+  const opened = present.openedAt
+    ? sentTime.format(present.openedAt)
+    : present.delivered
+      ? "Not yet"
+      : "There wasn’t a stranger left for this one";
+
+  return (
+    <Sheet>
+      <SheetTrigger className="press group flex w-full cursor-pointer flex-col gap-3 text-left outline-none">
+        <span className="relative block aspect-square w-full rounded-[28px] bg-tile transition-colors duration-200 group-hover:bg-[#e2e6de] group-focus-visible:ring-[3px] group-focus-visible:ring-red/30">
+          <span className="absolute inset-[20%] block transition-transform duration-300 ease-(--ease-out) group-hover:-translate-y-1 group-hover:-rotate-3 motion-reduce:transform-none">
+            <GiftArt id={gift.id} />
+          </span>
+        </span>
+        <span className="px-1 font-medium">{gift.name}</span>
+      </SheetTrigger>
+      <SheetContent>
+        <div className="flex flex-col gap-6 p-5 pb-6 sm:p-6">
+          <div className="relative aspect-[16/10] w-full shrink-0 rounded-[22px] bg-tile sm:aspect-[4/3]">
+            <div className="absolute inset-y-[14%] left-1/2 aspect-square -translate-x-1/2">
+              <GiftArt id={gift.id} />
+            </div>
+          </div>
+          <SheetTitle className="font-display text-[28px] leading-tight font-semibold tracking-[-0.02em]">
+            {gift.name}
+          </SheetTitle>
+          <SheetDescription className="sr-only">
+            The note you sent with this gift
+          </SheetDescription>
+          <NoteCard
+            note={present.note}
+            greeting="Dear stranger,"
+            from="A secret Santa"
+          />
+          <dl className="flex flex-col gap-2 border-t border-line pt-5 text-[15px]">
+            <div className="flex justify-between gap-6">
+              <dt className="text-ink-2">Sent</dt>
+              <dd className="text-right">{sentTime.format(present.sentAt)}</dd>
+            </div>
+            {drawn ? (
+              <div className="flex justify-between gap-6">
+                <dt className="text-ink-2">First opened</dt>
+                <dd className="text-right">{opened}</dd>
+              </div>
+            ) : null}
+          </dl>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -123,7 +181,6 @@ function StockingItem({
             <Present wrap="var(--art-green)" mystery />
           </div>
         </div>
-        <p className="px-1 text-ink-2">Opens on Christmas morning</p>
       </div>
     );
   }
@@ -149,11 +206,6 @@ function StockingItem({
         <div className="absolute inset-[16%] transition-transform duration-300 ease-(--ease-out) group-enabled:group-hover:-rotate-3">
           <Present wrap={item.wrap} giftId={item.id} open={isOpen} />
         </div>
-        {!isOpen ? (
-          <span className="absolute inset-x-0 bottom-5 text-center text-sm text-ink-2">
-            Tap to open
-          </span>
-        ) : null}
       </button>
       {isOpen ? (
         <div className="flex animate-in flex-col gap-3 px-1 duration-500 fade-in-0 slide-in-from-bottom-2">

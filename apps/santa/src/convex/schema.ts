@@ -21,7 +21,8 @@ export default defineSchema({
     reportedAt: v.optional(v.number()),
   })
     .index("by_user_season", ["userId", "season"])
-    .index("by_season", ["season"]),
+    .index("by_season", ["season"])
+    .index("by_received_from", ["receivedFrom"]),
 
   /** Messages from the feedback form, read in the dashboard. */
   feedback: defineTable({

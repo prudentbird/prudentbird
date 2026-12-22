@@ -133,13 +133,24 @@ export const stocking = query({
       }),
     );
 
-    return {
-      sent: presents.map((p) => ({
-        _id: p._id,
-        giftId: p.giftId,
-        note: p.note,
-      })),
-      entries,
-    };
+    // Only when a gift was opened, never by whom.
+    const sent = await Promise.all(
+      presents.map(async (p) => {
+        const recipient = await ctx.db
+          .query("presents")
+          .withIndex("by_received_from", (q) => q.eq("receivedFrom", p._id))
+          .unique();
+        return {
+          _id: p._id,
+          giftId: p.giftId,
+          note: p.note,
+          sentAt: p.sentAt,
+          delivered: !!recipient,
+          openedAt: recipient?.openedAt ?? null,
+        };
+      }),
+    );
+
+    return { sent, entries };
   },
 });
