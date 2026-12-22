@@ -69,11 +69,13 @@
   }
 }
 
-.press {
-  transition: transform 160ms var(--ease-out);
-}
-.press:active:not(:disabled) {
-  transform: scale(0.97);
+@layer components {
+  .press {
+    transition: transform 160ms var(--ease-out);
+  }
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
 }
 
 .ruled {
