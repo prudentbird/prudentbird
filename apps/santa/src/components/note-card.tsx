@@ -3,10 +3,13 @@ import { cn } from "~/lib/utils";
 /** A handwritten note on a slip of paper. */
 export function NoteCard({
   note,
+  greeting,
   from,
   className,
 }: {
   note: string;
+  /** Opening line, left out when the note is blank. */
+  greeting?: string;
   from: string;
   className?: string;
 }) {
@@ -17,6 +20,7 @@ export function NoteCard({
         className,
       )}
     >
+      {note && greeting ? <p className="mb-2">{greeting}</p> : null}
       {note ? <p className="text-pretty">{note}</p> : null}
       <p className={note ? "mt-2" : undefined}>{from}</p>
     </div>

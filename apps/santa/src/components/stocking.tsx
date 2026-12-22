@@ -157,7 +157,11 @@ function StockingItem({
               Thanks for telling us. The note is hidden.
             </p>
           ) : (
-            <NoteCard note={gift.note} from={from} />
+            <NoteCard
+              note={gift.note}
+              greeting={gift.fromSanta ? undefined : "Dear stranger,"}
+              from={from}
+            />
           )}
           {gift.note && !gift.fromSanta ? (
             <button
