@@ -58,6 +58,13 @@ Environment variables, shared without the Slack paste.
 - Site: [https://beakcrypt.com](https://beakcrypt.com)
 - Source: [https://github.com/prudentbird/beakcrypt](https://github.com/prudentbird/beakcrypt)
 
+### Santa
+
+Send a gift to a stranger, get one back on Christmas.
+
+- Site: [https://santa.prudentbird.com](https://santa.prudentbird.com)
+- Source: [https://github.com/prudentbird/prudentbird](https://github.com/prudentbird/prudentbird)
+
 ### Yank
 
 Save videos and photos from X and TikTok.

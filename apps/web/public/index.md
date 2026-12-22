@@ -15,6 +15,7 @@ that users find genuinely useful in their day-to-day lives.
 
 - **Voxx** — A zero-friction CMS for you and your agents. [https://voxx.prudentbird.com](https://voxx.prudentbird.com) · Source: [https://github.com/prudentbird/voxx](https://github.com/prudentbird/voxx)
 - **Beakcrypt** — Environment variables, shared without the Slack paste. [https://beakcrypt.com](https://beakcrypt.com) · Source: [https://github.com/prudentbird/beakcrypt](https://github.com/prudentbird/beakcrypt)
+- **Santa** — Send a gift to a stranger, get one back on Christmas. [https://santa.prudentbird.com](https://santa.prudentbird.com) · Source: [https://github.com/prudentbird/prudentbird](https://github.com/prudentbird/prudentbird)
 - **Yank** — Save videos and photos from X and TikTok. [https://yank.prudentbird.com](https://yank.prudentbird.com) · Source: [https://github.com/prudentbird/prudentbird](https://github.com/prudentbird/prudentbird)
 - **Sudoku** — Sudoku with friends, in real time. [https://sudoku.prudentbird.com](https://sudoku.prudentbird.com) · Source: [https://github.com/prudentbird/prudentbird](https://github.com/prudentbird/prudentbird)
 - **FuseIon** — The AI chat app for nerds. [https://fuseion.app](https://fuseion.app) · Source: [https://github.com/prudentbird/fuseion](https://github.com/prudentbird/fuseion)
