@@ -10,10 +10,6 @@ export const SheetTrigger = DialogPrimitive.Trigger;
 export const SheetTitle = DialogPrimitive.Title;
 export const SheetDescription = DialogPrimitive.Description;
 
-/**
- * A panel that slides up from the bottom on phones and in from the right on
- * wider screens.
- */
 export function SheetContent({
   className,
   children,

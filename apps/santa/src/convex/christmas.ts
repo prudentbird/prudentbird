@@ -8,10 +8,6 @@ import { drawAt, phaseAt, seasonFor } from "./lib/season";
 const SANTA_NOTE =
   "Ho ho ho! I couldn't find you a match this year, so this one's from me. Merry Christmas!";
 
-/**
- * Matches every gift this season with someone else's entry. Runs from
- * the cron at Christmas midnight; `force` runs it early, from the dashboard.
- */
 export const run = internalMutation({
   args: { season: v.optional(v.number()), force: v.optional(v.boolean()) },
   handler: async (ctx, args) => {
@@ -58,7 +54,6 @@ export const run = internalMutation({
   },
 });
 
-/** Public season state: when the draw is and whether it has happened. */
 export const status = query({
   args: {},
   handler: async (ctx) => {
@@ -82,13 +77,11 @@ export type StockingGift =
       state: "ready";
       opened: boolean;
       giftId: string;
-      /** Empty once reported. */
       note: string;
       reported: boolean;
       fromSanta: boolean;
     };
 
-/** What the signed-in person sent this season and what's in their stocking. */
 export const stocking = query({
   args: {},
   handler: async (ctx) => {
@@ -133,7 +126,6 @@ export const stocking = query({
       }),
     );
 
-    // Only when a gift was opened, never by whom.
     const sent = await Promise.all(
       presents.map(async (p) => {
         const recipient = await ctx.db

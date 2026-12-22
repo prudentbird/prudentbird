@@ -1,11 +1,6 @@
 import type { SVGProps } from "react";
 import { cn } from "~/lib/utils";
 
-/*
- * Flat sticker illustrations for each gift, drawn on a 64×64 grid with one
- * ink outline weight and a small shared palette.
- */
-
 const R = "var(--art-red)";
 const G = "var(--art-gold)";
 const W = "var(--art-ivory)";

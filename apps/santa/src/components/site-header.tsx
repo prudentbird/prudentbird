@@ -11,7 +11,6 @@ export function SiteHeader() {
 
   const signOut = async () => {
     await authClient.signOut();
-    // Hard navigation so every Convex subscription is torn down with the session.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = "/";
   };

@@ -1,6 +1,5 @@
 import { NOTE_MAX } from "~/convex/lib/note";
 
-/** The letter as it's being written: greeting and sign-off are fixed. */
 export function NoteField({
   value,
   onChange,

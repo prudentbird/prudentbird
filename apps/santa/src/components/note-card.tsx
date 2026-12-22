@@ -1,6 +1,5 @@
 import { cn } from "~/lib/utils";
 
-/** A handwritten note on a slip of paper. */
 export function NoteCard({
   note,
   greeting,
@@ -8,7 +7,6 @@ export function NoteCard({
   className,
 }: {
   note: string;
-  /** Opening line, left out when the note is blank. */
   greeting?: string;
   from: string;
   className?: string;

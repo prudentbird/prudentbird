@@ -6,9 +6,7 @@ import { getGift, MAX_PER_PERSON } from "./lib/gifts";
 import { noteProblem } from "./lib/note";
 import { phaseAt, seasonFor } from "./lib/season";
 
-/** Whether gifts can still be sent or changed, up to the draw. */
 async function isOpen(ctx: MutationCtx, season: number, now: number) {
-  // The draw can be run early, so check for it as well as the date.
   const drawn = await ctx.db
     .query("draws")
     .withIndex("by_season", (q) => q.eq("season", season))
@@ -23,7 +21,6 @@ function checkNote(raw: string): string {
   return note;
 }
 
-/** Puts a gift under the tree for this season's draw. */
 export const send = mutation({
   args: { giftId: v.string(), note: v.string() },
   handler: async (ctx, args) => {
@@ -61,7 +58,6 @@ export const send = mutation({
   },
 });
 
-/** Rewrites the note on a gift that hasn't gone out yet. */
 export const editNote = mutation({
   args: { presentId: v.id("presents"), note: v.string() },
   handler: async (ctx, args) => {
@@ -77,7 +73,6 @@ export const editNote = mutation({
   },
 });
 
-/** The signed-in person's own entry, once the draw has filled it. */
 async function requireReceived(ctx: MutationCtx, entryId: Id<"presents">) {
   const user = await requireUser(ctx);
   const entry = await ctx.db.get(entryId);
@@ -90,7 +85,6 @@ async function requireReceived(ctx: MutationCtx, entryId: Id<"presents">) {
   return entry;
 }
 
-/** Unwraps a gift in the signed-in person's stocking. */
 export const open = mutation({
   args: { entryId: v.id("presents") },
   handler: async (ctx, { entryId }) => {
@@ -99,7 +93,6 @@ export const open = mutation({
   },
 });
 
-/** Hides a received note and flags it for the owner to look at. */
 export const report = mutation({
   args: { entryId: v.id("presents") },
   handler: async (ctx, { entryId }) => {

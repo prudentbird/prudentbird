@@ -18,7 +18,6 @@ import {
 
 const link = "underline underline-offset-4 transition-colors hover:text-ink";
 
-/** Footer link that opens a short feedback form. */
 export function Feedback() {
   return (
     <Sheet>

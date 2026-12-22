@@ -78,7 +78,6 @@ function SendGift({ gift, onClose }: { gift: Gift; onClose: () => void }) {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Back from Google sign-in: restore what they'd written.
   useEffect(() => {
     const draft = takeDraft();
     if (draft?.giftId !== gift.id) return;

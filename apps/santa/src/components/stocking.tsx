@@ -105,7 +105,6 @@ const sentTime = new Intl.DateTimeFormat("en-GB", {
   timeStyle: "short",
 });
 
-/** A gift that was sent. Tapping it opens the note that went with it. */
 function SentItem({
   present,
   drawn,
@@ -167,7 +166,6 @@ function SentItem({
   );
 }
 
-/** The note on a sent gift, which can be rewritten until the draw. */
 function SentNote({
   present,
   editable,

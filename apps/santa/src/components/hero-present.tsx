@@ -10,14 +10,9 @@ function pickOther(than: string) {
   return others[Math.floor(Math.random() * others.length)]!.id;
 }
 
-/**
- * The hero's wrapped box. Tap it to peek: it opens on a random gift, which is
- * the whole idea of the swap in one gesture.
- */
 export function HeroPresent() {
   const [open, setOpen] = useState(false);
   const [giftId, setGiftId] = useState("tree");
-  // Picked one ahead, so its sound is ready by the time the box opens.
   const [nextId, setNextId] = useState<string | null>(null);
 
   useEffect(() => {

@@ -18,7 +18,6 @@
   --color-pine: var(--pine);
   --color-gold: var(--gold);
   --color-paper: var(--paper);
-  /* shadcn names, so copied primitives keep working */
   --color-background: var(--canvas);
   --color-foreground: var(--ink);
   --color-muted-foreground: var(--ink-2);
@@ -29,10 +28,6 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/*
- * Quiet, gallery-like: a cool near-white room where the only colour comes
- * from the gifts themselves and one Christmas red for the action.
- */
 :root {
   color-scheme: light;
   --canvas: #f4f5f2;
@@ -81,7 +76,6 @@
   transform: scale(0.97);
 }
 
-/* Ruled notepaper for the handwritten note. */
 .ruled {
   background-image: linear-gradient(
     to bottom,

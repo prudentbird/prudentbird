@@ -1,17 +1,7 @@
-/**
- * Pairs every gift with a different person's entry.
- *
- * Each present is both a gift going out and a ticket to receive one. The
- * result maps a giver to the entry that receives its gift, so that
- * nobody receives their own gift and every entry receives at most one.
- */
-
 export type Entry = { id: string; userId: string };
 
 export type DrawResult = {
-  /** giver id → receiving entry id */
   pairs: Map<string, string>;
-  /** Entries no other person could give to; Santa covers these himself. */
   fromSanta: string[];
 };
 
@@ -26,7 +16,6 @@ function shuffle<T>(items: T[], random: Random): T[] {
   return out;
 }
 
-/** One big loop, each gift going to the next entry around the circle. */
 function tryCircle(entries: Entry[], random: Random): Entry[] | null {
   const order = shuffle(entries, random);
   for (let i = 0; i < order.length; i++) {
@@ -43,7 +32,6 @@ export function draw(
   const pairs = new Map<string, string>();
   if (entries.length === 0) return { pairs, fromSanta: [] };
 
-  // Best case: a random circle works within a few tries.
   for (let attempt = 0; attempt < 200; attempt++) {
     const circle = tryCircle(entries, random);
     if (!circle) continue;
@@ -53,9 +41,6 @@ export function draw(
     return { pairs, fromSanta: [] };
   }
 
-  // Fallback: line people up grouped by person and shift by the largest
-  // group, which never lands on the same person while that group is at most
-  // half of all entries.
   const groups = new Map<string, Entry[]>();
   for (const entry of shuffle(entries, random)) {
     const group = groups.get(entry.userId) ?? [];
@@ -75,8 +60,6 @@ export function draw(
     return { pairs, fromSanta: [] };
   }
 
-  // One person holds most entries. Everyone else swaps with them, and their
-  // remaining entries get a gift from Santa.
   others.forEach((other, i) => {
     pairs.set(other.id, largest[i]!.id);
     pairs.set(largest[i]!.id, other.id);

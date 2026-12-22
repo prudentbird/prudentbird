@@ -1,8 +1,3 @@
-/**
- * Where each gift's recording repeats, in seconds. Anything before `start`
- * plays once, like the click that switches the fairy lights on. The files carry
- * on a little past the loop, so the seam can't be heard.
- */
 export const LOOPS: Record<string, { start: number; length: number }> = {
   lollipop: { start: 0.25, length: 9.5 },
   "candy-cane": { start: 0.25, length: 8.0 },

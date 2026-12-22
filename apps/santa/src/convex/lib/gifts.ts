@@ -1,15 +1,11 @@
 export type Gift = {
   id: string;
   name: string;
-  /** One line shown on the card and inside the unwrapped gift. */
   blurb: string;
-  /** Shown under the hero present when it opens on this gift. */
   peek: string;
-  /** Wrapping paper colour, as a CSS colour. */
   wrap: string;
 };
 
-/** Each gift sent is also one to receive, so this caps both. */
 export const MAX_PER_PERSON = 3;
 
 export const GIFTS: readonly Gift[] = [
@@ -105,5 +101,4 @@ export function getGift(id: string): Gift | undefined {
   return byId.get(id);
 }
 
-/** The gift Santa himself leaves when the draw can't pair someone. */
 export const SANTA_GIFT_ID = "lollipop";

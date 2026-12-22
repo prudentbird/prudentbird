@@ -17,7 +17,6 @@ function until(ms: number) {
   return unit(mins, "minute");
 }
 
-/** Where the season is: counting down to the swap, swapped, or closed. */
 export function SeasonLine() {
   const status = useQuery(api.christmas.status);
   const now = useNow(30_000);

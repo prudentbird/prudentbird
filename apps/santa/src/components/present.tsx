@@ -8,10 +8,6 @@ const ink = {
   strokeLinecap: "round",
 } as const;
 
-// Opening is staged: the lid lifts first, the gift springs up out of the
-// still-solid box, then the box drops away beneath it. Closing runs the reverse, quicker, so it never lags a
-// tap. Each layer is its own composited layer, so the SVGs are rasterised
-// once and only moved, never redrawn mid-animation.
 const OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
 const SPRING = "cubic-bezier(0.34, 1.4, 0.64, 1)";
 
@@ -31,16 +27,10 @@ const BOX = {
   close: `transform 340ms ${OUT} 40ms, opacity 180ms ease 40ms`,
 };
 const GIFT = {
-  // Steps in front of the box once it has cleared the rim.
   open: `transform 640ms ${SPRING} 110ms, opacity 120ms ease 110ms, z-index 0s linear 320ms`,
   close: `transform 240ms ${OUT}, opacity 150ms ease, z-index 0s`,
 };
 
-/**
- * A wrapped present in the same sticker style as the gifts. With `open` the
- * lid tips off and the gift rises out. Transitions, not keyframes, so a quick
- * second tap reverses smoothly from wherever it is.
- */
 export function Present({
   wrap,
   ribbon = "var(--art-gold)",
@@ -53,7 +43,6 @@ export function Present({
   ribbon?: string;
   giftId?: string;
   open?: boolean;
-  /** Contents unknown: a question mark on the box. */
   mystery?: boolean;
   className?: string;
 }) {
@@ -75,7 +64,6 @@ export function Present({
         </div>
       ) : null}
 
-      {/* box */}
       <svg
         viewBox="0 0 64 64"
         aria-hidden
@@ -130,7 +118,6 @@ export function Present({
         ) : null}
       </svg>
 
-      {/* lid and bow */}
       <svg
         viewBox="0 0 64 64"
         aria-hidden

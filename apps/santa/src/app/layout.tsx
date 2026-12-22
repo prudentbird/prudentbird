@@ -63,7 +63,6 @@ export default function RootLayout({
         <Providers>
           <div className="flex min-h-dvh flex-col">
             <SiteHeader />
-            {/* A present's lid flies past the screen edge as it opens. */}
             <main className="flex-1 overflow-x-clip">{children}</main>
             <SiteFooter />
           </div>

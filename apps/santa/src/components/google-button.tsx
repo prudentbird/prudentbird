@@ -44,7 +44,6 @@ export function GoogleButton({
   const signIn = async () => {
     setLoading(true);
     setError(null);
-    // The client returns most failures as `error` and throws when offline.
     const failed = await authClient.signIn
       .social({ provider: "google", callbackURL })
       .then(({ error }) => !!error)

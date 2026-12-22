@@ -5,7 +5,6 @@ import { FEEDBACK_MAX, FEEDBACK_PER_DAY } from "./lib/feedback";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Saves a message for the owner, who reads them in the Convex dashboard. */
 export const send = mutation({
   args: { message: v.string() },
   handler: async (ctx, args) => {
