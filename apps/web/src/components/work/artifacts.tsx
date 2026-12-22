@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "~/lib/utils";
 import { externalProps } from "~/lib/content";
 import { RetailyticsState } from "./retailytics-state";
+import { SantaPresent } from "./santa-present";
 import { work } from "~/components/home/work";
 
 function useLoop(
@@ -548,6 +549,49 @@ function YankArtifact({ active }: { active: boolean }) {
   );
 }
 
+const PRESENTS = [
+  { wrap: "var(--santa-red)", gifts: ["reindeer", "tree"] },
+  { wrap: "var(--santa-green)", gifts: ["cocoa", "globe"] },
+] as const;
+function SantaArtifact({ active }: { active: boolean }) {
+  const [step, setStep] = useState(0);
+  useLoop(
+    active,
+    700,
+    () => {
+      setStep(step + 1);
+      return [900, 2300, 750][step % 3];
+    },
+    700,
+  );
+  const turn = Math.floor((step + 2) / 3);
+  const open = step % 3 === 2;
+  return (
+    <div className="relative h-full [--santa-blue:#a9d0e6] [--santa-brown:#8b5a36] [--santa-gold:#eab84a] [--santa-green:#2f7d57] [--santa-ink:#17211c] [--santa-red:#d42a3c] dark:[--santa-blue:#8cc8ee] dark:[--santa-brown:#b77a4c] dark:[--santa-gold:#ffcb57] dark:[--santa-green:#3cab75] dark:[--santa-ink:#45564d] dark:[--santa-red:#ef4056]">
+      {PRESENTS.map(({ wrap, gifts }, i) => {
+        const right = (i + turn) % 2 === 1;
+        const lift = right ? -1 : 1;
+        return (
+          <m.div
+            key={wrap}
+            initial={false}
+            animate={{
+              left: right ? "44%" : "0%",
+              y: turn > 0 ? ["0%", `${lift * 16}%`, "0%"] : "0%",
+              rotate: turn > 0 ? [0, lift * -7, 0] : 0,
+            }}
+            transition={{ duration: 0.75, ease: "easeInOut" }}
+            className="absolute inset-y-0 my-auto aspect-square w-[56%]"
+            style={{ zIndex: right ? 0 : 1 }}
+          >
+            <SantaPresent wrap={wrap} gift={gifts[turn % 2]!} open={open} />
+          </m.div>
+        );
+      })}
+    </div>
+  );
+}
+
 const CHAT = [
   { from: "you", text: "What's a monad, briefly?" },
   {
@@ -707,6 +751,7 @@ function FamilyTreeArtifact({ active }: { active: boolean }) {
 const ARTIFACTS: Record<string, (props: { active: boolean }) => ReactNode> = {
   Voxx: VoxxArtifact,
   Beakcrypt: BeakcryptArtifact,
+  Santa: SantaArtifact,
   Yank: YankArtifact,
   Sudoku: SudokuArtifact,
   FuseIon: FuseIonArtifact,
