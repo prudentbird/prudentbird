@@ -13,7 +13,7 @@ const SECTIONS = [
   },
   {
     title: "Who else handles it",
-    body: "Google handles sign-in, Convex stores the data, and Vercel hosts the site and counts visits. Your details aren’t sold or used for ads.",
+    body: "Google handles sign-in, Convex stores the data, and Vercel hosts the site, counts visits and measures how fast pages load. Your details aren’t sold or used for ads.",
   },
 ];
 
