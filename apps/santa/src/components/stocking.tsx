@@ -98,7 +98,11 @@ export function Stocking() {
         <ul className="grid grid-cols-1 gap-x-5 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3">
           {data.sent.map((present) => (
             <li key={present._id}>
-              <SentItem present={present} drawn={!waiting} />
+              <SentItem
+                present={present}
+                drawn={!waiting}
+                editable={phase === "open"}
+              />
             </li>
           ))}
         </ul>
@@ -115,9 +119,11 @@ const sentTime = new Intl.DateTimeFormat("en-GB", {
 function SentItem({
   present,
   drawn,
+  editable,
 }: {
   present: SentPresent;
   drawn: boolean;
+  editable: boolean;
 }) {
   const gift = getGift(present.giftId);
   if (!gift) return null;
@@ -154,7 +160,7 @@ function SentItem({
           <SheetDescription className="sr-only">
             The note you sent with this gift
           </SheetDescription>
-          <SentNote present={present} editable={!drawn} />
+          <SentNote present={present} editable={editable} />
           <dl className="flex flex-col gap-2 border-t border-line pt-5 text-[15px]">
             <div className="flex justify-between gap-6">
               <dt className="text-ink-2">Sent</dt>
