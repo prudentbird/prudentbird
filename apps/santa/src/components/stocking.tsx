@@ -334,7 +334,12 @@ function StockingItem({
           {gift.note && !gift.fromSanta ? (
             <button
               type="button"
-              onClick={() => void report({ entryId })}
+              onClick={() => {
+                setError(null);
+                report({ entryId }).catch(() =>
+                  setError("Couldn’t report it. Try again."),
+                );
+              }}
               className="cursor-pointer self-start text-sm text-ink-2 underline underline-offset-4 hover:text-ink"
             >
               Report this note
