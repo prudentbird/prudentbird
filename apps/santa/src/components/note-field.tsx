@@ -1,4 +1,4 @@
-import { NOTE_MAX } from "~/convex/lib/note";
+import { clampNote, NOTE_MAX } from "~/convex/lib/note";
 
 export function NoteField({
   value,
@@ -17,7 +17,7 @@ export function NoteField({
       <textarea
         value={value}
         autoFocus={autoFocus}
-        onChange={(e) => onChange(e.target.value.slice(0, NOTE_MAX))}
+        onChange={(e) => onChange(clampNote(e.target.value))}
         rows={3}
         aria-label="Your note"
         placeholder="Merry Christmas! Hope this makes you smile."

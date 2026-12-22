@@ -11,6 +11,10 @@ const PHONE = /(?:\d[\s().+-]*){7,}/;
 const ABUSE =
   /\b(fuck\w*|motherfuck\w*|cunts?|nigg(?:er|a)s?|fagg?ots?|retards?|whores?|sluts?|bitch(?:es)?|rape[ds]?|rapist|kill yourself|kys)\b/i;
 
+export function clampNote(note: string): string {
+  return note.slice(0, NOTE_MAX).replace(/[\uD800-\uDBFF]$/, "");
+}
+
 export function noteProblem(note: string): string | null {
   if (note.length > NOTE_MAX) {
     return `Keep the note under ${NOTE_MAX} characters.`;

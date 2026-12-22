@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NOTE_MAX, noteProblem } from "../src/convex/lib/note.ts";
+import { clampNote, NOTE_MAX, noteProblem } from "../src/convex/lib/note.ts";
 
 test("ordinary notes pass", () => {
   for (const note of [
@@ -39,4 +39,9 @@ test("contact details are refused", () => {
 test("abuse and overlong notes are refused", () => {
   assert.match(noteProblem("fuck off") ?? "", /kind/);
   assert.match(noteProblem("x".repeat(NOTE_MAX + 1)) ?? "", /under/);
+});
+
+test("cutting a note never splits an emoji", () => {
+  assert.equal(clampNote("x".repeat(NOTE_MAX - 1) + "🎄").length, NOTE_MAX - 1);
+  assert.equal(clampNote("x".repeat(NOTE_MAX - 2) + "🎄").length, NOTE_MAX);
 });
