@@ -28,8 +28,7 @@ email. Nothing alerts you to new messages either.
    (runs `convex dev`, which creates the deployment and `_generated/`).
 2. Set the Convex variables listed in `.env.example` with
    `npx convex env set NAME value`, one at a time.
-3. Google OAuth redirect: `<SITE_URL>/api/auth/callback/google`, plus one for
-   each address in `TRUSTED_ORIGINS`.
+3. Google OAuth redirect: `<SITE_URL>/api/auth/callback/google`.
 
 To test the draw early, run `christmas:run` with `{ "force": true }` from the
 dev deployment's dashboard. It runs once per season and closes sending, so

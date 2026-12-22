@@ -17,7 +17,6 @@ import type * as lib_draw from "../lib/draw.js";
 import type * as lib_feedback from "../lib/feedback.js";
 import type * as lib_gifts from "../lib/gifts.js";
 import type * as lib_note from "../lib/note.js";
-import type * as lib_origins from "../lib/origins.js";
 import type * as lib_season from "../lib/season.js";
 import type * as presents from "../presents.js";
 
@@ -37,7 +36,6 @@ declare const fullApi: ApiFromModules<{
   "lib/feedback": typeof lib_feedback;
   "lib/gifts": typeof lib_gifts;
   "lib/note": typeof lib_note;
-  "lib/origins": typeof lib_origins;
   "lib/season": typeof lib_season;
   presents: typeof presents;
 }>;
