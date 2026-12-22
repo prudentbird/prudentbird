@@ -17,17 +17,17 @@ A pnpm + Turborepo monorepo for Prudent Bird's (Daniel Wari) web apps:
 
 - Next.js (App Router) + React 19, TypeScript
 - Tailwind CSS v4, shadcn/ui (Radix primitives)
-- Convex for realtime data (sudoku only), Better Auth via `@convex-dev/better-auth`
+- Convex for realtime data (sudoku and santa), Better Auth via `@convex-dev/better-auth`
 - pnpm workspaces + Turborepo
 - Deployed on Vercel (one Vercel project per app; set Root Directory accordingly)
 
 ## Commands (run from the repo root)
 
-- `pnpm dev` — start every app's dev server; `pnpm dev:web`, `pnpm dev:sudoku`
-  (the sudoku one also runs `convex dev`)
+- `pnpm dev` — start every app's dev server; `pnpm dev:web`, `pnpm dev:sudoku`,
+  `pnpm dev:santa` (sudoku and santa also run `convex dev`)
 - `pnpm build` — production build of all apps (via turbo)
 - `pnpm lint` / `pnpm typecheck` / `pnpm format`
-- Target one app with `pnpm --filter <web|sudoku> <script>`
+- Target one app with `pnpm --filter <web|sudoku|santa> <script>`
 
 Run `pnpm lint` and `pnpm typecheck` before considering a change done.
 
