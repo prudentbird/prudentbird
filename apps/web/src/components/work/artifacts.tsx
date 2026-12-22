@@ -569,7 +569,7 @@ function SantaArtifact({ active }: { active: boolean }) {
   const turn = Math.floor((step + 1) / 3);
   const open = step % 3 === 0;
   return (
-    <div className="relative h-full overflow-hidden rounded-[28px] bg-[#e9ece6]">
+    <div className="relative -my-8 h-[calc(100%+4rem)] overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_15%,#000_85%,transparent)]">
       {[turn - 1, turn].map((n) => {
         if (n < 0) return null;
         const { gift, wrap } = SWAPS[n % SWAPS.length]!;
@@ -581,7 +581,7 @@ function SantaArtifact({ active }: { active: boolean }) {
               n === turn ? { x: 0, rotate: 0 } : { x: "100%", rotate: 8 }
             }
             transition={{ type: "spring", stiffness: 140, damping: 20 }}
-            className="absolute inset-0 grid place-items-center"
+            className="absolute inset-x-0 inset-y-8 grid place-items-center"
           >
             <div className="aspect-square h-[72%]">
               <SantaPresent gift={gift} wrap={wrap} open={n === turn && open} />
