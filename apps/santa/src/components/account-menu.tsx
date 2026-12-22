@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { authClient } from "~/lib/auth-client";
@@ -12,9 +13,16 @@ export function AccountMenu({
 }) {
   const router = useRouter();
 
+  const [status, setStatus] = useState<"idle" | "pending" | "failed">("idle");
+
   const signOut = async () => {
-    await authClient.signOut();
-    router.push("/");
+    setStatus("pending");
+    const failed = await authClient
+      .signOut()
+      .then(({ error }) => !!error)
+      .catch(() => true);
+    if (failed) setStatus("failed");
+    else router.push("/");
   };
 
   return (
@@ -35,10 +43,18 @@ export function AccountMenu({
             {user.email}
           </Menu.Label>
           <Menu.Item
-            onSelect={signOut}
+            disabled={status === "pending"}
+            onSelect={(event) => {
+              event.preventDefault();
+              void signOut();
+            }}
             className="cursor-pointer rounded-[14px] px-3 py-2 outline-none data-highlighted:bg-ink/5"
           >
-            Sign out
+            {status === "pending"
+              ? "Signing out…"
+              : status === "failed"
+                ? "Couldn’t sign out. Try again"
+                : "Sign out"}
           </Menu.Item>
         </Menu.Content>
       </Menu.Portal>
