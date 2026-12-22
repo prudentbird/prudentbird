@@ -20,7 +20,7 @@ export function SiteHeader() {
       >
         Santa
       </Link>
-      <nav className="flex items-center gap-1.5 text-[15px]">
+      <nav aria-label="Main" className="flex items-center gap-1.5 text-[15px]">
         <SoundToggle />
         {session ? (
           <>
