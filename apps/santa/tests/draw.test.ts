@@ -94,5 +94,6 @@ test("a season opens, draws, then closes at the end of January", () => {
   assert.equal(at("2026-12-24T23:00:00Z"), "drawing");
   assert.equal(at("2026-12-24T23:00:00Z", true), "drawn");
   assert.equal(at("2027-01-31T22:59:00Z", true), "drawn");
+  assert.equal(at("2027-01-31T23:00:00Z", true), "closed");
   assert.equal(at("2027-06-01T00:00:00Z", true), "closed");
 });
