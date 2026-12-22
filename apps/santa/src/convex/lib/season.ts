@@ -12,15 +12,23 @@ export function drawAt(season: number): number {
   return watMidnight(season, 11, 25);
 }
 
+export function closesAt(season: number): number {
+  return watMidnight(season + 1, 1, 1);
+}
+
 export function seasonFor(now: number): number {
   const year = new Date(now + WAT_OFFSET_MS).getUTCFullYear();
   return now >= opensAt(year) ? year : year - 1;
 }
 
-export type SeasonPhase = "closed" | "open" | "drawn";
+export type SeasonPhase = "closed" | "open" | "drawing" | "drawn";
 
-export function phaseAt(season: number, now: number): SeasonPhase {
-  if (now < opensAt(season)) return "closed";
-  if (now < drawAt(season)) return "open";
-  return "drawn";
+export function phaseAt(
+  season: number,
+  now: number,
+  drawn: boolean,
+): SeasonPhase {
+  if (now < opensAt(season) || now >= closesAt(season)) return "closed";
+  if (drawn) return "drawn";
+  return now < drawAt(season) ? "open" : "drawing";
 }

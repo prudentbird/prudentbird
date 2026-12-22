@@ -66,7 +66,7 @@ export const status = query({
     return {
       season,
       drawAt: drawAt(season),
-      phase: drawn ? ("drawn" as const) : phaseAt(season, now),
+      phase: phaseAt(season, now, !!drawn),
     };
   },
 });

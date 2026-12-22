@@ -83,7 +83,16 @@ test("season timing is West Africa Time", () => {
   assert.equal(seasonFor(Date.UTC(2026, 11, 18)), 2026);
   assert.equal(seasonFor(Date.UTC(2027, 0, 5)), 2026);
   assert.equal(seasonFor(Date.UTC(2026, 10, 2)), 2026);
-  assert.equal(phaseAt(2026, Date.UTC(2026, 11, 24, 22, 59)), "open");
-  assert.equal(phaseAt(2026, Date.UTC(2026, 11, 24, 23, 0)), "drawn");
-  assert.equal(phaseAt(2027, Date.UTC(2027, 5, 1)), "closed");
+});
+
+test("a season opens, draws, then closes at the end of January", () => {
+  const at = (iso: string, drawn = false) =>
+    phaseAt(2026, Date.parse(iso), drawn);
+  assert.equal(at("2026-10-31T22:59:00Z"), "closed");
+  assert.equal(at("2026-12-24T22:59:00Z"), "open");
+  assert.equal(at("2026-12-24T22:59:00Z", true), "drawn");
+  assert.equal(at("2026-12-24T23:00:00Z"), "drawing");
+  assert.equal(at("2026-12-24T23:00:00Z", true), "drawn");
+  assert.equal(at("2027-01-31T22:59:00Z", true), "drawn");
+  assert.equal(at("2027-06-01T00:00:00Z", true), "closed");
 });

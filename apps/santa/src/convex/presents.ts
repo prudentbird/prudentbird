@@ -11,7 +11,7 @@ async function isOpen(ctx: MutationCtx, season: number, now: number) {
     .query("draws")
     .withIndex("by_season", (q) => q.eq("season", season))
     .unique();
-  return !drawn && phaseAt(season, now) === "open";
+  return phaseAt(season, now, !!drawn) === "open";
 }
 
 function checkNote(raw: string): string {
