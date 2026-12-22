@@ -5,6 +5,8 @@ const LINK =
 const DOMAIN = /[a-zA-Z0-9-]*[a-zA-Z][a-zA-Z0-9-]*\.[a-z]{2,}\b/;
 const EMAIL = /\S+@\S+\.\S+/;
 const HANDLE = /(^|\W)@\w{2,}/;
+const DATE =
+  /(?<!\d)(?:(?:19|20)\d\d([-./])(?:0?[1-9]|1[0-2])\1(?:0?[1-9]|[12]\d|3[01])|(?:0?[1-9]|[12]\d|3[01])([-./])(?:0?[1-9]|[12]\d|3[01])\2(?:19|20)\d\d)(?!\d)/g;
 const PHONE = /(?:\d[\s().+-]*){7,}/;
 const ABUSE =
   /\b(fuck\w*|motherfuck\w*|cunts?|nigg(?:er|a)s?|fagg?ots?|retards?|whores?|sluts?|bitch(?:es)?|rape[ds]?|rapist|kill yourself|kys)\b/i;
@@ -18,7 +20,7 @@ export function noteProblem(note: string): string | null {
     LINK.test(note) ||
     DOMAIN.test(note) ||
     HANDLE.test(note) ||
-    PHONE.test(note)
+    PHONE.test(note.replace(DATE, "date"))
   ) {
     return "Gifts are anonymous, so leave out links, handles and phone numbers.";
   }
