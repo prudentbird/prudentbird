@@ -8,6 +8,7 @@ test("ordinary notes pass", () => {
     "Merry Christmas! Hope this makes you smile.",
     "Happy 2026, and an even better 2027.",
     "See you on 25/12/2026!",
+    "Merry Christmas.Enjoy it... and rest, e.g. at 9 a.m.",
     "E ku odun o. God bless you... and your family.",
     "x".repeat(NOTE_MAX),
   ]) {
@@ -23,6 +24,8 @@ test("contact details are refused", () => {
     "https://example.com/win",
     "go to example.ng now",
     "find me @santa_claus",
+    "Visit example.dev",
+    "example.online is mine",
   ]) {
     assert.match(noteProblem(note) ?? "", /anonymous/, note);
   }

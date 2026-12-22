@@ -2,6 +2,7 @@ export const NOTE_MAX = 280;
 
 const LINK =
   /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|ng|net|org|io|co|me|link|app|ly|xyz)\b/i;
+const DOMAIN = /[a-zA-Z0-9-]*[a-zA-Z][a-zA-Z0-9-]*\.[a-z]{2,}\b/;
 const EMAIL = /\S+@\S+\.\S+/;
 const HANDLE = /(^|\s)@\w{2,}/;
 const PHONE = /(?:\d[\s().+-]*){7,}/;
@@ -15,6 +16,7 @@ export function noteProblem(note: string): string | null {
   if (
     EMAIL.test(note) ||
     LINK.test(note) ||
+    DOMAIN.test(note) ||
     HANDLE.test(note) ||
     PHONE.test(note)
   ) {
