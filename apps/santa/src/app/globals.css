@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    var(--font-funnel-display), var(--font-funnel-sans), sans-serif;
+  --font-hand: var(--font-gochi), cursive;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-tile: var(--tile);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-red: var(--red);
+  --color-red-deep: var(--red-deep);
+  --color-pine: var(--pine);
+  --color-gold: var(--gold);
+  --color-paper: var(--paper);
+  --color-background: var(--canvas);
+  --color-foreground: var(--ink);
+  --color-muted-foreground: var(--ink-2);
+  --color-destructive: var(--red);
+  --color-border: var(--line);
+  --color-ring: var(--red);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  color-scheme: light;
+  --canvas: #f4f5f2;
+  --surface: #ffffff;
+  --tile: #e9ece6;
+  --line: #dde1da;
+  --ink: #17211c;
+  --ink-2: #56625b;
+  --ink-3: #8a948e;
+  --red: #d61f33;
+  --red-deep: #ad1627;
+  --pine: #1e6a47;
+  --gold: #c99a2e;
+  --paper: #fffdf8;
+  --ink-hand: #23324a;
+
+  --art-red: #d42a3c;
+  --art-gold: #eab84a;
+  --art-ivory: #fbf6ea;
+  --art-green: #2f7d57;
+  --art-brown: #8b5a36;
+  --art-tan: #e0b384;
+  --art-sky: #a9d0e6;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  * {
+    @apply border-line outline-red/50;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--red) 18%, transparent);
+  }
+}
+
+@layer components {
+  .press {
+    transition: transform 160ms var(--ease-out);
+  }
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+.ruled {
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 1px),
+    color-mix(in oklab, var(--ink-hand) 16%, transparent) 0
+  );
+  background-size: 100% 2.1rem;
+  line-height: 2.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press:active:not(:disabled) {
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
