@@ -4,7 +4,7 @@ const LINK =
   /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|ng|net|org|io|co|me|link|app|ly|xyz)\b/i;
 const DOMAIN = /[a-zA-Z0-9-]*[a-zA-Z][a-zA-Z0-9-]*\.[a-z]{2,}\b/;
 const EMAIL = /\S+@\S+\.\S+/;
-const HANDLE = /(^|\s)@\w{2,}/;
+const HANDLE = /(^|\W)@\w{2,}/;
 const PHONE = /(?:\d[\s().+-]*){7,}/;
 const ABUSE =
   /\b(fuck\w*|motherfuck\w*|cunts?|nigg(?:er|a)s?|fagg?ots?|retards?|whores?|sluts?|bitch(?:es)?|rape[ds]?|rapist|kill yourself|kys)\b/i;

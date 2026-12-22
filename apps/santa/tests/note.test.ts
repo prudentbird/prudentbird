@@ -24,6 +24,7 @@ test("contact details are refused", () => {
     "https://example.com/win",
     "go to example.ng now",
     "find me @santa_claus",
+    "me:@santa_claus",
     "Visit example.dev",
     "example.online is mine",
   ]) {
