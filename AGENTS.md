@@ -10,8 +10,8 @@ A pnpm + Turborepo monorepo for Prudent Bird's (Daniel Wari) web apps:
 - `apps/sudoku` — `sudoku.prudentbird.com`, a realtime multiplayer sudoku game
   (Next.js + Convex + Better Auth with Google sign-in). See `apps/sudoku/README.md`.
 - `apps/santa` — `santa.prudentbird.com`, a free Christmas gift swap: send an
-  illustrated gift and a note, receive a random stranger's at the Christmas Day draw
-  (Next.js + Convex + Better Auth). See `apps/santa/README.md`.
+  illustrated gift and a note, receive a random stranger's gift at the Christmas Day
+  draw (Next.js + Convex + Better Auth). See `apps/santa/README.md`.
 
 ## Stack
 
