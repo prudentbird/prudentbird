@@ -11,7 +11,7 @@ const STEPS = [
   },
   {
     title: "The swap",
-    body: "At midnight on 25 December, every gift goes to someone else at random. Nobody gets their own.",
+    body: "At midnight on 25 December, gifts are swapped at random. Nobody gets their own, and Santa fills in for anyone left without a match.",
   },
   {
     title: "Open your stocking",
