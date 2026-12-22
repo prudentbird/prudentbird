@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "~/lib/utils";
 import { externalProps } from "~/lib/content";
 import { RetailyticsState } from "./retailytics-state";
+import { SantaPresent } from "./santa-present";
 import { work } from "~/components/home/work";
 
 function useLoop(
@@ -548,6 +549,50 @@ function YankArtifact({ active }: { active: boolean }) {
   );
 }
 
+const SWAPS = [
+  { gift: "reindeer", wrap: "#6b4a33" },
+  { gift: "cocoa", wrap: "#d42a3c" },
+  { gift: "tree", wrap: "#1f6b45" },
+  { gift: "globe", wrap: "#5b8fd6" },
+] as const;
+function SantaArtifact({ active }: { active: boolean }) {
+  const [step, setStep] = useState(0);
+  useLoop(
+    active,
+    750,
+    () => {
+      setStep(step + 1);
+      return [650, 850, 2400][step % 3];
+    },
+    1400,
+  );
+  const turn = Math.floor((step + 1) / 3);
+  const open = step % 3 === 0;
+  return (
+    <div className="relative h-full overflow-hidden rounded-[28px] bg-[#e9ece6]">
+      {[turn - 1, turn].map((n) => {
+        if (n < 0) return null;
+        const { gift, wrap } = SWAPS[n % SWAPS.length]!;
+        return (
+          <m.div
+            key={n}
+            initial={n > 0 ? { x: "-100%", rotate: -8 } : false}
+            animate={
+              n === turn ? { x: 0, rotate: 0 } : { x: "100%", rotate: 8 }
+            }
+            transition={{ type: "spring", stiffness: 140, damping: 20 }}
+            className="absolute inset-0 grid place-items-center"
+          >
+            <div className="aspect-square h-[72%]">
+              <SantaPresent gift={gift} wrap={wrap} open={n === turn && open} />
+            </div>
+          </m.div>
+        );
+      })}
+    </div>
+  );
+}
+
 const CHAT = [
   { from: "you", text: "What's a monad, briefly?" },
   {
@@ -707,6 +752,7 @@ function FamilyTreeArtifact({ active }: { active: boolean }) {
 const ARTIFACTS: Record<string, (props: { active: boolean }) => ReactNode> = {
   Voxx: VoxxArtifact,
   Beakcrypt: BeakcryptArtifact,
+  Santa: SantaArtifact,
   Yank: YankArtifact,
   Sudoku: SudokuArtifact,
   FuseIon: FuseIonArtifact,
