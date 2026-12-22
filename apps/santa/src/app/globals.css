@@ -87,32 +87,3 @@
   background-size: 100% 2.1rem;
   line-height: 2.1rem;
 }
-
-@keyframes shake {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  20% {
-    transform: rotate(-3deg);
-  }
-  40% {
-    transform: rotate(3deg);
-  }
-  60% {
-    transform: rotate(-2deg);
-  }
-  80% {
-    transform: rotate(1deg);
-  }
-}
-
-.animate-shake {
-  animation: shake 450ms var(--ease-out);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-shake {
-    animation: none;
-  }
-}
