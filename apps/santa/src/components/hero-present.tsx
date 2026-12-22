@@ -40,7 +40,7 @@ export function HeroPresent() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={open ? "Wrap it back up" : "Peek inside the present"}
+      aria-expanded={open}
       className="press group relative block aspect-square w-full cursor-pointer rounded-[36px] bg-tile outline-none focus-visible:ring-[3px] focus-visible:ring-red/30"
     >
       <div className="absolute inset-[14%] transition-transform duration-300 ease-(--ease-out) will-change-transform group-hover:-rotate-2 motion-reduce:transform-none">
