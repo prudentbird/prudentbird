@@ -77,6 +77,14 @@ function createContext() {
   return context;
 }
 
+export function unlockSound() {
+  if (!isSoundEnabled()) return;
+  try {
+    ctx ??= createContext();
+    if (ctx.state !== "running") void ctx.resume();
+  } catch {}
+}
+
 async function play(name: string) {
   stopSound();
   if (!isSoundEnabled()) return;

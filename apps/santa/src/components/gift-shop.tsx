@@ -8,7 +8,13 @@ import { api } from "~/convex/_generated/api";
 import { getGift, GIFTS, type Gift } from "~/convex/lib/gifts";
 import { useSeason } from "~/hooks/use-season";
 import { celebrate } from "~/lib/confetti";
-import { playGift, playSent, preloadSound, stopSound } from "~/lib/sound";
+import {
+  playGift,
+  playSent,
+  preloadSound,
+  stopSound,
+  unlockSound,
+} from "~/lib/sound";
 import { clearDraft, readDraft, saveDraft } from "~/lib/draft";
 import { GiftArt } from "~/components/gift-art";
 import { GoogleButton } from "~/components/google-button";
@@ -84,6 +90,7 @@ function SendGift({ gift, onClose }: { gift: Gift; onClose: () => void }) {
   const isOpen = !phase || phase === "open";
 
   const submit = async () => {
+    unlockSound();
     setSending(true);
     setError(null);
     try {
