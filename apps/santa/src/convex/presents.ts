@@ -6,6 +6,23 @@ import { getGift, MAX_PER_PERSON } from "./lib/gifts";
 import { noteProblem } from "./lib/note";
 import { phaseAt, seasonFor } from "./lib/season";
 
+/** Whether gifts can still be sent or changed, up to the draw. */
+async function isOpen(ctx: MutationCtx, season: number, now: number) {
+  // The draw can be run early, so check for it as well as the date.
+  const drawn = await ctx.db
+    .query("draws")
+    .withIndex("by_season", (q) => q.eq("season", season))
+    .unique();
+  return !drawn && phaseAt(season, now) === "open";
+}
+
+function checkNote(raw: string): string {
+  const note = raw.trim();
+  const problem = noteProblem(note);
+  if (problem) throw new ConvexError(problem);
+  return note;
+}
+
 /** Puts a gift under the tree for this season's draw. */
 export const send = mutation({
   args: { giftId: v.string(), note: v.string() },
@@ -16,18 +33,11 @@ export const send = mutation({
 
     const now = Date.now();
     const season = seasonFor(now);
-    // The draw can be run early, so check for it as well as the date.
-    const drawn = await ctx.db
-      .query("draws")
-      .withIndex("by_season", (q) => q.eq("season", season))
-      .unique();
-    if (drawn || phaseAt(season, now) !== "open") {
+    if (!(await isOpen(ctx, season, now))) {
       throw new ConvexError("The swap is closed until next Christmas.");
     }
 
-    const note = args.note.trim();
-    const problem = noteProblem(note);
-    if (problem) throw new ConvexError(problem);
+    const note = checkNote(args.note);
 
     const sent = await ctx.db
       .query("presents")
@@ -48,6 +58,22 @@ export const send = mutation({
       note,
       sentAt: now,
     });
+  },
+});
+
+/** Rewrites the note on a gift that hasn't gone out yet. */
+export const editNote = mutation({
+  args: { presentId: v.id("presents"), note: v.string() },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx);
+    const present = await ctx.db.get(args.presentId);
+    if (!present || present.userId !== user._id) {
+      throw new ConvexError("That isn't one of your gifts.");
+    }
+    if (!(await isOpen(ctx, present.season, Date.now()))) {
+      throw new ConvexError("It's already on its way, so the note is final.");
+    }
+    await ctx.db.patch(present._id, { note: checkNote(args.note) });
   },
 });
 

@@ -6,11 +6,11 @@ import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { api } from "~/convex/_generated/api";
 import { getGift, GIFTS, type Gift } from "~/convex/lib/gifts";
-import { NOTE_MAX } from "~/convex/lib/note";
 import { celebrate } from "~/lib/confetti";
 import { saveDraft, takeDraft } from "~/lib/draft";
 import { GiftArt } from "~/components/gift-art";
 import { GoogleButton } from "~/components/google-button";
+import { NoteField } from "~/components/note-field";
 import { Present } from "~/components/present";
 import { Button } from "~/components/ui/button";
 import {
@@ -144,27 +144,7 @@ function SendGift({ gift, onClose }: { gift: Gift; onClose: () => void }) {
         <SheetDescription className="text-ink-2">{gift.blurb}</SheetDescription>
       </div>
 
-      <div className="rounded-2xl border border-line bg-paper px-5 pt-4 pb-3 shadow-[0_1px_0_#0000000a]">
-        <p className="font-hand text-[1.35rem] text-[var(--ink-hand)]">
-          Dear stranger,
-        </p>
-        <textarea
-          value={note}
-          onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))}
-          rows={3}
-          aria-label="Your note"
-          placeholder="Merry Christmas! Hope this makes you smile."
-          className="ruled w-full resize-none bg-transparent font-hand text-[1.35rem] text-[var(--ink-hand)] outline-none placeholder:text-[var(--ink-hand)]/35"
-        />
-        <div className="flex items-baseline justify-between">
-          <p className="font-hand text-[1.35rem] text-[var(--ink-hand)]">
-            A secret Santa
-          </p>
-          <span className="text-xs text-ink-3 tabular-nums">
-            {note.length}/{NOTE_MAX}
-          </span>
-        </div>
-      </div>
+      <NoteField value={note} onChange={setNote} />
 
       <p className="-mt-3 text-sm text-ink-2">
         Every gift is anonymous. The stranger only sees your note.

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
+import { ConvexError } from "convex/values";
 import { api } from "~/convex/_generated/api";
 import type { FunctionReturnType } from "convex/server";
 import type { Id } from "~/convex/_generated/dataModel";
@@ -12,6 +13,7 @@ import { Present } from "~/components/present";
 import { GiftArt } from "~/components/gift-art";
 import { GoogleButton } from "~/components/google-button";
 import { NoteCard } from "~/components/note-card";
+import { NoteField } from "~/components/note-field";
 import { Button } from "~/components/ui/button";
 import {
   Sheet,
@@ -139,11 +141,7 @@ function SentItem({
           <SheetDescription className="sr-only">
             The note you sent with this gift
           </SheetDescription>
-          <NoteCard
-            note={present.note}
-            greeting="Dear stranger,"
-            from="A secret Santa"
-          />
+          <SentNote present={present} editable={!drawn} />
           <dl className="flex flex-col gap-2 border-t border-line pt-5 text-[15px]">
             <div className="flex justify-between gap-6">
               <dt className="text-ink-2">Sent</dt>
@@ -159,6 +157,81 @@ function SentItem({
         </div>
       </SheetContent>
     </Sheet>
+  );
+}
+
+/** The note on a sent gift, which can be rewritten until the draw. */
+function SentNote({
+  present,
+  editable,
+}: {
+  present: SentPresent;
+  editable: boolean;
+}) {
+  const editNote = useMutation(api.presents.editNote);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!editable || draft === null) {
+    return (
+      <div className="flex flex-col gap-3">
+        <NoteCard
+          note={present.note}
+          greeting="Dear stranger,"
+          from="A secret Santa"
+        />
+        {editable ? (
+          <button
+            type="button"
+            onClick={() => setDraft(present.note)}
+            className="cursor-pointer self-start px-1 text-sm text-ink-2 underline underline-offset-4 hover:text-ink"
+          >
+            Edit note
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
+  const close = () => {
+    setDraft(null);
+    setError(null);
+  };
+
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      await editNote({ presentId: present._id, note: draft });
+      close();
+    } catch (err) {
+      setError(
+        err instanceof ConvexError
+          ? String(err.data)
+          : "Couldn’t save it. Try again.",
+      );
+    }
+    setSaving(false);
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <NoteField value={draft} onChange={setDraft} autoFocus />
+      <div className="flex gap-2">
+        <Button onClick={save} disabled={saving}>
+          {saving ? "Saving…" : "Save"}
+        </Button>
+        <Button variant="ghost" onClick={close} disabled={saving}>
+          Cancel
+        </Button>
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm text-red">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

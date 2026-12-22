@@ -10,7 +10,7 @@ value; the paid version is kept on the `feat/santa` branch.
 - `src/convex/lib/gifts.ts` — the catalog and the per-person limit.
 - `src/convex/lib/season.ts` — season opens 1 Nov, draws 25 Dec (WAT).
 - `src/convex/lib/note.ts` — refuses contact details, links and slurs in notes.
-- `src/convex/presents.ts` — `send`, `open` and `report`.
+- `src/convex/presents.ts` — `send`, `editNote` (until the draw), `open` and `report`.
 - `src/convex/christmas.ts` — `run` (the draw, from `crons.ts`), `status`,
   `stocking`. `lib/draw.ts` pairs gifts so nobody receives their own; if one
   person holds more than half the entries, Santa covers the rest himself.
