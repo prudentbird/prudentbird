@@ -567,7 +567,7 @@ function SantaArtifact({ active }: { active: boolean }) {
   const turn = Math.floor((step + 2) / 3);
   const open = step % 3 === 2;
   return (
-    <div className="relative h-full [--santa-blue:#a9d0e6] [--santa-brown:#8b5a36] [--santa-gold:#eab84a] [--santa-green:#2f7d57] [--santa-ink:#17211c] [--santa-red:#d42a3c] dark:[--santa-blue:#8cc8ee] dark:[--santa-brown:#b77a4c] dark:[--santa-gold:#ffcb57] dark:[--santa-green:#35a06c] dark:[--santa-ink:var(--background)] dark:[--santa-red:#ef4056]">
+    <div className="relative h-full [--santa-blue:#a9d0e6] [--santa-brown:#8b5a36] [--santa-gold:#eab84a] [--santa-green:#2f7d57] [--santa-ink:#17211c] [--santa-red:#d42a3c] dark:[--santa-blue:#8cc8ee] dark:[--santa-brown:#b77a4c] dark:[--santa-gold:#ffcb57] dark:[--santa-green:#3cab75] dark:[--santa-ink:#45564d] dark:[--santa-red:#ef4056]">
       {PRESENTS.map(({ wrap, gifts }, i) => {
         const right = (i + turn) % 2 === 1;
         const lift = right ? -1 : 1;

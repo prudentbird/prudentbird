@@ -55,8 +55,8 @@ function Reindeer() {
         {...ink}
       />
       <ellipse cx="32" cy="48" rx="7" ry="5" fill={T} />
-      <circle cx="26" cy="31" r="2" fill={INK} />
-      <circle cx="38" cy="31" r="2" fill={INK} />
+      <circle cx="26" cy="31" r="2" fill="#17211c" />
+      <circle cx="38" cy="31" r="2" fill="#17211c" />
       <circle cx="32" cy="47" r="5" fill={R} {...ink} />
       <circle cx="30.5" cy="45.5" r="1.4" fill={W} />
     </>
