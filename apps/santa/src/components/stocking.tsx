@@ -75,7 +75,10 @@ export function Stocking() {
             const gift = getGift(present.giftId);
             if (!gift) return null;
             return (
-              <li key={present._id} className="flex items-center gap-4 py-4">
+              <li
+                key={present._id}
+                className={`flex gap-4 py-5 ${present.note ? "items-start" : "items-center"}`}
+              >
                 <div className="relative size-14 shrink-0 rounded-2xl bg-tile">
                   <div className="absolute inset-[14%]">
                     <GiftArt id={gift.id} />
@@ -84,9 +87,12 @@ export function Stocking() {
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{gift.name}</p>
                   {present.note ? (
-                    <p className="truncate font-hand text-lg text-[var(--ink-hand)]">
-                      {present.note}
-                    </p>
+                    <NoteCard
+                      note={present.note}
+                      greeting="Dear stranger,"
+                      from="A secret Santa"
+                      className="mt-3 max-w-md"
+                    />
                   ) : null}
                 </div>
               </li>
