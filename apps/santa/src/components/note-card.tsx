@@ -19,7 +19,11 @@ export function NoteCard({
       )}
     >
       {note && greeting ? <p className="mb-2">{greeting}</p> : null}
-      {note ? <p className="text-pretty">{note}</p> : null}
+      {note ? (
+        <p className="text-pretty wrap-break-word whitespace-pre-line">
+          {note}
+        </p>
+      ) : null}
       <p className={note ? "mt-2" : undefined}>{from}</p>
     </div>
   );
