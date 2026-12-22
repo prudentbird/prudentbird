@@ -34,8 +34,8 @@ export default async function Home({
             Send a gift to a stranger. Get one back on Christmas.
           </h1>
           <p className="max-w-[31rem] text-lg leading-relaxed text-pretty text-ink-2">
-            Pick a gift and write a note. At midnight on Christmas, everyone’s
-            gifts are swapped at random and one lands in your stocking.
+            Pick a gift and write a note. At midnight on Christmas, the gifts
+            are swapped at random, and you get one back for each one you send.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button size="lg" asChild>
