@@ -33,6 +33,8 @@ export function GiftShop({ initialGiftId }: { initialGiftId?: string }) {
     () => getGift(initialGiftId ?? "") ?? null,
   );
 
+  const lastGiftId = useRef(initialGiftId);
+
   useEffect(() => stopSound, []);
 
   const close = () => {
@@ -47,8 +49,10 @@ export function GiftShop({ initialGiftId }: { initialGiftId?: string }) {
           <li key={gift.id}>
             <button
               type="button"
+              id={`gift-${gift.id}`}
               onPointerEnter={() => preloadSound(gift.id)}
               onClick={() => {
+                lastGiftId.current = gift.id;
                 setSelected(gift);
                 playGift(gift.id);
               }}
@@ -66,7 +70,12 @@ export function GiftShop({ initialGiftId }: { initialGiftId?: string }) {
       </ul>
 
       <Sheet open={!!selected} onOpenChange={(open) => !open && close()}>
-        <SheetContent>
+        <SheetContent
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            document.getElementById(`gift-${lastGiftId.current}`)?.focus();
+          }}
+        >
           {selected ? (
             <SendGift key={selected.id} gift={selected} onClose={close} />
           ) : null}
