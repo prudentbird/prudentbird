@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { authClient } from "~/lib/auth-client";
 import { Avatar } from "~/components/avatar";
 import { SoundToggle } from "~/components/sound-toggle";
 
 export function SiteHeader() {
+  const router = useRouter();
   const { data: session } = authClient.useSession();
   const user = session?.user;
 
   const signOut = async () => {
     await authClient.signOut();
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.href = "/";
+    router.push("/");
   };
 
   return (

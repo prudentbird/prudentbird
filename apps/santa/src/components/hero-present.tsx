@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GIFTS } from "~/convex/lib/gifts";
 import { Present } from "~/components/present";
 import { playGift, preloadSound, stopSound } from "~/lib/sound";
@@ -13,16 +13,12 @@ function pickOther(than: string) {
 export function HeroPresent() {
   const [open, setOpen] = useState(false);
   const [giftId, setGiftId] = useState("tree");
-  const [nextId, setNextId] = useState<string | null>(null);
+  const nextId = useRef<string | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- random, so it can't be picked during server render
-    setNextId(pickOther(giftId));
+    nextId.current = pickOther(giftId);
+    preloadSound(nextId.current);
   }, [giftId]);
-
-  useEffect(() => {
-    if (nextId) preloadSound(nextId);
-  }, [nextId]);
 
   useEffect(() => stopSound, []);
 
@@ -32,7 +28,7 @@ export function HeroPresent() {
       stopSound();
       return;
     }
-    const id = nextId ?? pickOther(giftId);
+    const id = nextId.current ?? pickOther(giftId);
     setGiftId(id);
     setOpen(true);
     playGift(id);

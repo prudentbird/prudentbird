@@ -8,7 +8,7 @@ import { api } from "~/convex/_generated/api";
 import { getGift, GIFTS, type Gift } from "~/convex/lib/gifts";
 import { celebrate } from "~/lib/confetti";
 import { playGift, playSent, preloadSound, stopSound } from "~/lib/sound";
-import { saveDraft, takeDraft } from "~/lib/draft";
+import { clearDraft, readDraft, saveDraft } from "~/lib/draft";
 import { GiftArt } from "~/components/gift-art";
 import { GoogleButton } from "~/components/google-button";
 import { NoteField } from "~/components/note-field";
@@ -73,17 +73,12 @@ function SendGift({ gift, onClose }: { gift: Gift; onClose: () => void }) {
   const { isAuthenticated, isLoading } = useConvexAuth();
   const status = useQuery(api.christmas.status);
   const send = useMutation(api.presents.send);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(() => readDraft(gift.id)?.note ?? "");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const draft = takeDraft();
-    if (draft?.giftId !== gift.id) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring from storage
-    setNote(draft.note);
-  }, [gift.id]);
+  useEffect(clearDraft, []);
 
   const isOpen = status ? status.phase === "open" : true;
 
