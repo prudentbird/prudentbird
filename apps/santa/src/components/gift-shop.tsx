@@ -19,6 +19,7 @@ import { clearDraft, readDraft, saveDraft } from "~/lib/draft";
 import { GiftArt } from "~/components/gift-art";
 import { GoogleButton } from "~/components/google-button";
 import { NoteField } from "~/components/note-field";
+import { isBlankNote } from "~/convex/lib/note";
 import { Present } from "~/components/present";
 import { Button } from "~/components/ui/button";
 import {
@@ -184,7 +185,11 @@ function SendGift({ gift, onClose }: { gift: Gift; onClose: () => void }) {
         ) : isLoading ? (
           <div className="h-13" />
         ) : isAuthenticated ? (
-          <Button size="lg" onClick={submit} disabled={sending}>
+          <Button
+            size="lg"
+            onClick={submit}
+            disabled={sending || isBlankNote(note)}
+          >
             {sending ? "Wrapping…" : "Send to a stranger"}
           </Button>
         ) : (

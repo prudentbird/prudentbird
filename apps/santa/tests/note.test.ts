@@ -4,7 +4,6 @@ import { clampNote, NOTE_MAX, noteProblem } from "../src/convex/lib/note.ts";
 
 test("ordinary notes pass", () => {
   for (const note of [
-    "",
     "Merry Christmas! Hope this makes you smile.",
     "Happy 2026, and an even better 2027.",
     "See you on 25/12/2026!",
@@ -13,8 +12,16 @@ test("ordinary notes pass", () => {
     "Merry Christmas.Enjoy it... and rest, e.g. at 9 a.m.",
     "E ku odun o. God bless you... and your family.",
     "x".repeat(NOTE_MAX),
+    "🎄",
+    "❤️",
   ]) {
     assert.equal(noteProblem(note), null, note);
+  }
+});
+
+test("blank notes are refused", () => {
+  for (const note of ["", "  \n\t", "\u200b", "\u3164", "\u2800 \ufe0f"]) {
+    assert.match(noteProblem(note) ?? "", /Write/, JSON.stringify(note));
   }
 });
 

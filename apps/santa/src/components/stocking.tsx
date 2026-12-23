@@ -15,6 +15,7 @@ import { GiftArt } from "~/components/gift-art";
 import { GoogleButton } from "~/components/google-button";
 import { NoteCard } from "~/components/note-card";
 import { NoteField } from "~/components/note-field";
+import { isBlankNote } from "~/convex/lib/note";
 import { Button } from "~/components/ui/button";
 import {
   Sheet,
@@ -243,7 +244,7 @@ function SentNote({
         autoFocus
       />
       <div className="flex gap-2">
-        <Button onClick={save} disabled={saving}>
+        <Button onClick={save} disabled={saving || isBlankNote(draft)}>
           {saving ? "Saving…" : "Save"}
         </Button>
         <Button variant="ghost" onClick={close} disabled={saving}>
