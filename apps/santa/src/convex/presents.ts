@@ -1,7 +1,12 @@
 import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
-import { mutation, type MutationCtx } from "./_generated/server";
+import {
+  internalMutation,
+  mutation,
+  type MutationCtx,
+} from "./_generated/server";
 import { requireUser } from "./auth";
+import { emailKey } from "./lib/email";
 import { getGift, MAX_PER_PERSON } from "./lib/gifts";
 import { noteProblem } from "./lib/note";
 import { phaseAt, seasonFor } from "./lib/season";
@@ -100,5 +105,43 @@ export const report = mutation({
     if (entry.receivedFrom && !entry.reportedAt) {
       await ctx.db.patch(entryId, { reportedAt: Date.now() });
     }
+  },
+});
+
+export const addPersonal = internalMutation({
+  args: {
+    email: v.string(),
+    name: v.string(),
+    giftId: v.string(),
+    note: v.string(),
+    from: v.string(),
+  },
+  handler: async (ctx, { email, ...gift }) => {
+    if (!getGift(gift.giftId)) throw new Error(`No gift "${gift.giftId}"`);
+    if (!gift.note.trim()) throw new Error("The note is empty");
+
+    const key = emailKey(email);
+    const existing = await ctx.db
+      .query("personalGifts")
+      .withIndex("by_email", (q) => q.eq("emailKey", key))
+      .unique();
+    if (existing?.openedAt) throw new Error("It has already been opened");
+    if (existing) {
+      await ctx.db.patch(existing._id, gift);
+      return existing._id;
+    }
+    return await ctx.db.insert("personalGifts", { emailKey: key, ...gift });
+  },
+});
+
+export const openPersonal = mutation({
+  args: { giftId: v.id("personalGifts") },
+  handler: async (ctx, { giftId }) => {
+    const user = await requireUser(ctx);
+    const gift = await ctx.db.get(giftId);
+    if (!gift || gift.emailKey !== emailKey(user.email)) {
+      throw new ConvexError("That isn't in your stocking.");
+    }
+    if (!gift.openedAt) await ctx.db.patch(giftId, { openedAt: Date.now() });
   },
 });
