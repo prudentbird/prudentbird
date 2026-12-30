@@ -23,8 +23,11 @@ export default defineSchema({
     giftId: v.string(),
     note: v.string(),
     from: v.string(),
+    senderKey: v.optional(v.string()),
     openedAt: v.optional(v.number()),
-  }).index("by_email", ["emailKey"]),
+  })
+    .index("by_email", ["emailKey"])
+    .index("by_sender", ["senderKey"]),
 
   feedback: defineTable({
     userId: v.string(),

@@ -115,8 +115,10 @@ export const addPersonal = internalMutation({
     giftId: v.string(),
     note: v.string(),
     from: v.string(),
+    senderEmail: v.string(),
   },
-  handler: async (ctx, { email, ...gift }) => {
+  handler: async (ctx, { email, senderEmail, ...rest }) => {
+    const gift = { ...rest, senderKey: emailKey(senderEmail) };
     if (!getGift(gift.giftId)) throw new Error(`No gift "${gift.giftId}"`);
     if (!gift.note.trim()) throw new Error("The note is empty");
 
@@ -125,7 +127,12 @@ export const addPersonal = internalMutation({
       .query("personalGifts")
       .withIndex("by_email", (q) => q.eq("emailKey", key))
       .unique();
-    if (existing?.openedAt) throw new Error("It has already been opened");
+    if (
+      existing?.openedAt &&
+      (existing.note !== gift.note || existing.giftId !== gift.giftId)
+    ) {
+      throw new Error("It has already been opened");
+    }
     if (existing) {
       await ctx.db.patch(existing._id, gift);
       return existing._id;
