@@ -32,6 +32,10 @@ type SentPresent = NonNullable<
   FunctionReturnType<typeof api.christmas.stocking>
 >["sent"][number];
 
+type PersonalGift = NonNullable<
+  NonNullable<FunctionReturnType<typeof api.christmas.stocking>>["personal"]
+>;
+
 export function Stocking() {
   const { isAuthenticated, isLoading } = useConvexAuth();
   const { season, phase } = useSeason();
@@ -55,7 +59,7 @@ export function Stocking() {
   }
   if (!data) return null;
 
-  if (data.entries.length === 0) {
+  if (data.entries.length === 0 && !data.personal) {
     return (
       <div className="flex flex-col items-start gap-5">
         <p className="max-w-md text-lg text-ink-2">
@@ -69,7 +73,9 @@ export function Stocking() {
     );
   }
 
-  const waiting = data.entries.every((e) => e.gift.state === "waiting");
+  const waiting =
+    data.entries.length > 0 &&
+    data.entries.every((e) => e.gift.state === "waiting");
 
   return (
     <div className="flex flex-col gap-16">
@@ -84,6 +90,11 @@ export function Stocking() {
               : "Merry Christmas. Tap a present to open it."}
         </p>
         <ul className="grid grid-cols-1 gap-x-5 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3">
+          {data.personal ? (
+            <li>
+              <PersonalItem gift={data.personal} />
+            </li>
+          ) : null}
           {data.entries.map((entry) => (
             <li key={entry.entryId}>
               <StockingItem entryId={entry.entryId} gift={entry.gift} />
@@ -92,22 +103,24 @@ export function Stocking() {
         </ul>
       </section>
 
-      <section className="flex flex-col gap-5 border-t border-line pt-10">
-        <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">
-          You sent
-        </h2>
-        <ul className="grid grid-cols-1 gap-x-5 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3">
-          {data.sent.map((present) => (
-            <li key={present._id}>
-              <SentItem
-                present={present}
-                drawn={!waiting}
-                editable={phase === "open"}
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
+      {data.sent.length > 0 ? (
+        <section className="flex flex-col gap-5 border-t border-line pt-10">
+          <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">
+            You sent
+          </h2>
+          <ul className="grid grid-cols-1 gap-x-5 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3">
+            {data.sent.map((present) => (
+              <li key={present._id}>
+                <SentItem
+                  present={present}
+                  drawn={!waiting}
+                  editable={phase === "open"}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -319,6 +332,24 @@ function StockingItem({
           {error}
         </p>
       ) : null}
+    </WrappedGift>
+  );
+}
+
+function PersonalItem({ gift }: { gift: PersonalGift }) {
+  const open = useMutation(api.presents.openPersonal);
+
+  return (
+    <WrappedGift
+      giftId={gift.giftId}
+      opened={gift.opened}
+      onOpen={() => open({ giftId: gift._id })}
+    >
+      <NoteCard
+        note={gift.note}
+        greeting={`Dear ${gift.name},`}
+        from={gift.from}
+      />
     </WrappedGift>
   );
 }
