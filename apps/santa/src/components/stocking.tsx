@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { PencilIcon } from "lucide-react";
@@ -32,6 +32,10 @@ type SentPresent = NonNullable<
   FunctionReturnType<typeof api.christmas.stocking>
 >["sent"][number];
 
+type PersonalGift = NonNullable<
+  NonNullable<FunctionReturnType<typeof api.christmas.stocking>>["personal"]
+>;
+
 export function Stocking() {
   const { isAuthenticated, isLoading } = useConvexAuth();
   const { season, phase } = useSeason();
@@ -55,7 +59,7 @@ export function Stocking() {
   }
   if (!data) return null;
 
-  if (data.entries.length === 0) {
+  if (data.entries.length === 0 && !data.personal) {
     return (
       <div className="flex flex-col items-start gap-5">
         <p className="max-w-md text-lg text-ink-2">
@@ -69,21 +73,30 @@ export function Stocking() {
     );
   }
 
-  const waiting = data.entries.every((e) => e.gift.state === "waiting");
+  const waiting =
+    data.entries.length > 0 &&
+    data.entries.every((e) => e.gift.state === "waiting");
 
   return (
     <div className="flex flex-col gap-16">
       <section className="flex flex-col gap-6">
         <p className="text-lg text-ink-2">
-          {waiting && phase === "drawing"
-            ? "Swapping gifts now. Yours will show up here in a moment."
-            : waiting
-              ? data.entries.length === 1
-                ? "One gift is coming your way at midnight on Christmas."
-                : `${data.entries.length} gifts are coming your way at midnight on Christmas.`
-              : "Merry Christmas. Tap a present to open it."}
+          {data.personal
+            ? "Merry Christmas. Tap a present to open it."
+            : waiting && phase === "drawing"
+              ? "Swapping gifts now. Yours will show up here in a moment."
+              : waiting
+                ? data.entries.length === 1
+                  ? "One gift is coming your way at midnight on Christmas."
+                  : `${data.entries.length} gifts are coming your way at midnight on Christmas.`
+                : "Merry Christmas. Tap a present to open it."}
         </p>
         <ul className="grid grid-cols-1 gap-x-5 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3">
+          {data.personal ? (
+            <li>
+              <PersonalItem gift={data.personal} />
+            </li>
+          ) : null}
           {data.entries.map((entry) => (
             <li key={entry.entryId}>
               <StockingItem entryId={entry.entryId} gift={entry.gift} />
@@ -92,22 +105,24 @@ export function Stocking() {
         </ul>
       </section>
 
-      <section className="flex flex-col gap-5 border-t border-line pt-10">
-        <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">
-          You sent
-        </h2>
-        <ul className="grid grid-cols-1 gap-x-5 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3">
-          {data.sent.map((present) => (
-            <li key={present._id}>
-              <SentItem
-                present={present}
-                drawn={!waiting}
-                editable={phase === "open"}
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
+      {data.sent.length > 0 ? (
+        <section className="flex flex-col gap-5 border-t border-line pt-10">
+          <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">
+            You sent
+          </h2>
+          <ul className="grid grid-cols-1 gap-x-5 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3">
+            {data.sent.map((present) => (
+              <li key={present._id}>
+                <SentItem
+                  present={present}
+                  drawn={!waiting}
+                  editable={phase === "open"}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -269,14 +284,7 @@ function StockingItem({
 }) {
   const open = useMutation(api.presents.open);
   const report = useMutation(api.presents.report);
-  const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const wrapped =
-    gift.state === "ready" && !gift.opened ? gift.giftId : undefined;
-  useEffect(() => {
-    if (wrapped) preloadSound(wrapped);
-  }, [wrapped]);
 
   if (gift.state === "waiting") {
     return (
@@ -290,10 +298,85 @@ function StockingItem({
     );
   }
 
-  const item = getGift(gift.giftId);
+  return (
+    <WrappedGift
+      giftId={gift.giftId}
+      opened={gift.opened}
+      onOpen={() => open({ entryId })}
+    >
+      {gift.reported ? (
+        <p className="text-sm text-ink-2">
+          Thanks for telling us. The note is hidden.
+        </p>
+      ) : (
+        <NoteCard
+          note={gift.note}
+          greeting={gift.fromSanta ? undefined : "Dear stranger,"}
+          from={gift.fromSanta ? "Santa himself" : "A secret Santa"}
+        />
+      )}
+      {gift.note && !gift.fromSanta ? (
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            report({ entryId }).catch(() =>
+              setError("Couldn’t report it. Try again."),
+            );
+          }}
+          className="cursor-pointer self-start text-sm text-ink-2 underline underline-offset-4 hover:text-ink"
+        >
+          Report this note
+        </button>
+      ) : null}
+      {error ? (
+        <p role="alert" className="text-sm text-red">
+          {error}
+        </p>
+      ) : null}
+    </WrappedGift>
+  );
+}
+
+function PersonalItem({ gift }: { gift: PersonalGift }) {
+  const open = useMutation(api.presents.openPersonal);
+
+  return (
+    <WrappedGift
+      giftId={gift.giftId}
+      opened={gift.opened}
+      onOpen={() => open({ giftId: gift._id })}
+    >
+      <NoteCard
+        note={gift.note}
+        greeting={`Dear ${gift.name},`}
+        from={gift.from}
+      />
+    </WrappedGift>
+  );
+}
+
+function WrappedGift({
+  giftId,
+  opened,
+  onOpen,
+  children,
+}: {
+  giftId: string;
+  opened: boolean;
+  onOpen: () => Promise<unknown>;
+  children: ReactNode;
+}) {
+  const [opening, setOpening] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!opened) preloadSound(giftId);
+  }, [giftId, opened]);
+
+  const item = getGift(giftId);
   if (!item) return null;
-  const isOpen = gift.opened || opening;
-  const from = gift.fromSanta ? "Santa himself" : "A secret Santa";
+  const isOpen = opened || opening;
 
   return (
     <div className="flex flex-col gap-3">
@@ -308,7 +391,7 @@ function StockingItem({
           celebrate();
           playGift(item.id);
           setError(null);
-          open({ entryId }).catch(() => {
+          onOpen().catch(() => {
             setOpening(false);
             stopSound();
             setError("Couldn’t open it. Try again.");
@@ -326,31 +409,7 @@ function StockingItem({
       {isOpen ? (
         <div className="flex animate-in flex-col gap-3 px-1 duration-500 fade-in-0 slide-in-from-bottom-2">
           <p className="font-medium">{item.name}</p>
-          {gift.reported ? (
-            <p className="text-sm text-ink-2">
-              Thanks for telling us. The note is hidden.
-            </p>
-          ) : (
-            <NoteCard
-              note={gift.note}
-              greeting={gift.fromSanta ? undefined : "Dear stranger,"}
-              from={from}
-            />
-          )}
-          {gift.note && !gift.fromSanta ? (
-            <button
-              type="button"
-              onClick={() => {
-                setError(null);
-                report({ entryId }).catch(() =>
-                  setError("Couldn’t report it. Try again."),
-                );
-              }}
-              className="cursor-pointer self-start text-sm text-ink-2 underline underline-offset-4 hover:text-ink"
-            >
-              Report this note
-            </button>
-          ) : null}
+          {children}
         </div>
       ) : null}
       {error ? (
