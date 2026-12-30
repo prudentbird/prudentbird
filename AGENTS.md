@@ -46,6 +46,8 @@ Run `pnpm lint` and `pnpm typecheck` before considering a change done.
   `feat/santa`; don't bring payments back without the payment provider's written
   approval. Every gift is anonymous both ways: never return the sender's identity to
   the recipient, or the recipient's to the sender.
+  The exception is `personalGifts`: signed gifts Prudent Bird adds by hand with
+  `presents:addPersonal`, shown only to the Google account they were added for.
 
 ## Layout (per app)
 
