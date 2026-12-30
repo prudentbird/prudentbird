@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { PencilIcon } from "lucide-react";
@@ -269,14 +269,7 @@ function StockingItem({
 }) {
   const open = useMutation(api.presents.open);
   const report = useMutation(api.presents.report);
-  const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const wrapped =
-    gift.state === "ready" && !gift.opened ? gift.giftId : undefined;
-  useEffect(() => {
-    if (wrapped) preloadSound(wrapped);
-  }, [wrapped]);
 
   if (gift.state === "waiting") {
     return (
@@ -290,10 +283,67 @@ function StockingItem({
     );
   }
 
-  const item = getGift(gift.giftId);
+  return (
+    <WrappedGift
+      giftId={gift.giftId}
+      opened={gift.opened}
+      onOpen={() => open({ entryId })}
+    >
+      {gift.reported ? (
+        <p className="text-sm text-ink-2">
+          Thanks for telling us. The note is hidden.
+        </p>
+      ) : (
+        <NoteCard
+          note={gift.note}
+          greeting={gift.fromSanta ? undefined : "Dear stranger,"}
+          from={gift.fromSanta ? "Santa himself" : "A secret Santa"}
+        />
+      )}
+      {gift.note && !gift.fromSanta ? (
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            report({ entryId }).catch(() =>
+              setError("Couldn’t report it. Try again."),
+            );
+          }}
+          className="cursor-pointer self-start text-sm text-ink-2 underline underline-offset-4 hover:text-ink"
+        >
+          Report this note
+        </button>
+      ) : null}
+      {error ? (
+        <p role="alert" className="text-sm text-red">
+          {error}
+        </p>
+      ) : null}
+    </WrappedGift>
+  );
+}
+
+function WrappedGift({
+  giftId,
+  opened,
+  onOpen,
+  children,
+}: {
+  giftId: string;
+  opened: boolean;
+  onOpen: () => Promise<unknown>;
+  children: ReactNode;
+}) {
+  const [opening, setOpening] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!opened) preloadSound(giftId);
+  }, [giftId, opened]);
+
+  const item = getGift(giftId);
   if (!item) return null;
-  const isOpen = gift.opened || opening;
-  const from = gift.fromSanta ? "Santa himself" : "A secret Santa";
+  const isOpen = opened || opening;
 
   return (
     <div className="flex flex-col gap-3">
@@ -308,7 +358,7 @@ function StockingItem({
           celebrate();
           playGift(item.id);
           setError(null);
-          open({ entryId }).catch(() => {
+          onOpen().catch(() => {
             setOpening(false);
             stopSound();
             setError("Couldn’t open it. Try again.");
@@ -326,31 +376,7 @@ function StockingItem({
       {isOpen ? (
         <div className="flex animate-in flex-col gap-3 px-1 duration-500 fade-in-0 slide-in-from-bottom-2">
           <p className="font-medium">{item.name}</p>
-          {gift.reported ? (
-            <p className="text-sm text-ink-2">
-              Thanks for telling us. The note is hidden.
-            </p>
-          ) : (
-            <NoteCard
-              note={gift.note}
-              greeting={gift.fromSanta ? undefined : "Dear stranger,"}
-              from={from}
-            />
-          )}
-          {gift.note && !gift.fromSanta ? (
-            <button
-              type="button"
-              onClick={() => {
-                setError(null);
-                report({ entryId }).catch(() =>
-                  setError("Couldn’t report it. Try again."),
-                );
-              }}
-              className="cursor-pointer self-start text-sm text-ink-2 underline underline-offset-4 hover:text-ink"
-            >
-              Report this note
-            </button>
-          ) : null}
+          {children}
         </div>
       ) : null}
       {error ? (
