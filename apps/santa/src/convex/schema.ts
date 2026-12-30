@@ -17,6 +17,15 @@ export default defineSchema({
     .index("by_season", ["season"])
     .index("by_received_from", ["receivedFrom"]),
 
+  personalGifts: defineTable({
+    emailKey: v.string(),
+    name: v.string(),
+    giftId: v.string(),
+    note: v.string(),
+    from: v.string(),
+    openedAt: v.optional(v.number()),
+  }).index("by_email", ["emailKey"]),
+
   feedback: defineTable({
     userId: v.string(),
     email: v.string(),
