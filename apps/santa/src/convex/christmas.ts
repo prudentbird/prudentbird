@@ -142,9 +142,24 @@ export const stocking = query({
       .withIndex("by_email", (q) => q.eq("emailKey", emailKey(user.email)))
       .unique();
 
+    const personalSent = await ctx.db
+      .query("personalGifts")
+      .withIndex("by_sender", (q) => q.eq("senderKey", emailKey(user.email)))
+      .order("desc")
+      .collect();
+
     return {
       sent,
       entries,
+      personalSent: personalSent.map((gift) => ({
+        _id: gift._id,
+        name: gift.name,
+        giftId: gift.giftId,
+        note: gift.note,
+        from: gift.from,
+        sentAt: gift._creationTime,
+        openedAt: gift.openedAt ?? null,
+      })),
       personal: personal && {
         _id: personal._id,
         name: personal.name,
