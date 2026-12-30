@@ -14,7 +14,7 @@ updates:
       # Revisit when the plugins support the removed ESLint context APIs.
       - dependency-name: "eslint"
         versions: [">=10.0.0"]
-      # @convex-dev/better-auth 0.12.5 requires better-auth >=1.6.11 <1.7.0.
-      # Upgrade the adapter before accepting Better Auth 1.7 or later.
+      # @convex-dev/better-auth 0.13.1 requires better-auth >=1.7.25 <1.8.0.
+      # Upgrade the adapter before accepting Better Auth 1.8 or later.
       - dependency-name: "better-auth"
-        versions: [">=1.7.0"]
+        versions: [">=1.8.0"]
