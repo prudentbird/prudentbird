@@ -59,7 +59,10 @@ export function Stocking() {
   }
   if (!data) return null;
 
-  if (data.entries.length === 0 && !data.personal) {
+  const personalSent = data.personalSent ?? [];
+  const received = data.entries.length > 0 || !!data.personal;
+
+  if (!received && personalSent.length === 0) {
     return (
       <div className="flex flex-col items-start gap-5">
         <p className="max-w-md text-lg text-ink-2">
@@ -79,38 +82,58 @@ export function Stocking() {
 
   return (
     <div className="flex flex-col gap-16">
-      <section className="flex flex-col gap-6">
-        <p className="text-lg text-ink-2">
-          {data.personal
-            ? "Merry Christmas. Tap a present to open it."
-            : waiting && phase === "drawing"
-              ? "Swapping gifts now. Yours will show up here in a moment."
-              : waiting
-                ? data.entries.length === 1
-                  ? "One gift is coming your way at midnight on Christmas."
-                  : `${data.entries.length} gifts are coming your way at midnight on Christmas.`
-                : "Merry Christmas. Tap a present to open it."}
-        </p>
-        <ul className="grid grid-cols-1 gap-x-5 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3">
-          {data.personal ? (
-            <li>
-              <PersonalItem gift={data.personal} />
-            </li>
-          ) : null}
-          {data.entries.map((entry) => (
-            <li key={entry.entryId}>
-              <StockingItem entryId={entry.entryId} gift={entry.gift} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      {received ? (
+        <section className="flex flex-col gap-6">
+          <p className="text-lg text-ink-2">
+            {data.personal
+              ? "Merry Christmas. Tap a present to open it."
+              : waiting && phase === "drawing"
+                ? "Swapping gifts now. Yours will show up here in a moment."
+                : waiting
+                  ? data.entries.length === 1
+                    ? "One gift is coming your way at midnight on Christmas."
+                    : `${data.entries.length} gifts are coming your way at midnight on Christmas.`
+                  : "Merry Christmas. Tap a present to open it."}
+          </p>
+          <ul className="grid grid-cols-1 gap-x-5 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3">
+            {data.personal ? (
+              <li>
+                <PersonalItem gift={data.personal} />
+              </li>
+            ) : null}
+            {data.entries.map((entry) => (
+              <li key={entry.entryId}>
+                <StockingItem entryId={entry.entryId} gift={entry.gift} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
-      {data.sent.length > 0 ? (
+      {data.sent.length + personalSent.length > 0 ? (
         <section className="flex flex-col gap-5 border-t border-line pt-10">
           <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">
             You sent
           </h2>
           <ul className="grid grid-cols-1 gap-x-5 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3">
+            {personalSent.map((gift) => (
+              <li key={gift._id}>
+                <SentGift
+                  giftId={gift.giftId}
+                  to={gift.name}
+                  sentAt={gift.sentAt}
+                  opened={
+                    gift.openedAt ? sentTime.format(gift.openedAt) : "Not yet"
+                  }
+                >
+                  <NoteCard
+                    note={gift.note}
+                    greeting={`Dear ${gift.name},`}
+                    from={gift.from}
+                  />
+                </SentGift>
+              </li>
+            ))}
             {data.sent.map((present) => (
               <li key={present._id}>
                 <SentItem
@@ -141,14 +164,38 @@ function SentItem({
   drawn: boolean;
   editable: boolean;
 }) {
-  const gift = getGift(present.giftId);
-  if (!gift) return null;
-
   const opened = present.openedAt
     ? sentTime.format(present.openedAt)
     : present.delivered
       ? "Not yet"
       : "There wasn’t a stranger left for this one";
+
+  return (
+    <SentGift
+      giftId={present.giftId}
+      sentAt={present.sentAt}
+      opened={drawn ? opened : undefined}
+    >
+      <SentNote present={present} editable={editable} />
+    </SentGift>
+  );
+}
+
+function SentGift({
+  giftId,
+  to,
+  sentAt,
+  opened,
+  children,
+}: {
+  giftId: string;
+  to?: string;
+  sentAt: number;
+  opened?: string;
+  children: ReactNode;
+}) {
+  const gift = getGift(giftId);
+  if (!gift) return null;
 
   return (
     <Sheet onOpenChange={(open) => (open ? playGift(gift.id) : stopSound())}>
@@ -161,7 +208,10 @@ function SentItem({
             <GiftArt id={gift.id} />
           </span>
         </span>
-        <span className="px-1 font-medium">{gift.name}</span>
+        <span className="flex flex-col px-1">
+          <span className="font-medium">{gift.name}</span>
+          {to ? <span className="text-sm text-ink-2">For {to}</span> : null}
+        </span>
       </SheetTrigger>
       <SheetContent>
         <div className="flex flex-col gap-6 p-5 pb-6 sm:p-6">
@@ -176,13 +226,13 @@ function SentItem({
           <SheetDescription className="sr-only">
             The note you sent with this gift
           </SheetDescription>
-          <SentNote present={present} editable={editable} />
+          {children}
           <dl className="flex flex-col gap-2 border-t border-line pt-5 text-[15px]">
             <div className="flex justify-between gap-6">
               <dt className="text-ink-2">Sent</dt>
-              <dd className="text-right">{sentTime.format(present.sentAt)}</dd>
+              <dd className="text-right">{sentTime.format(sentAt)}</dd>
             </div>
-            {drawn ? (
+            {opened ? (
               <div className="flex justify-between gap-6">
                 <dt className="text-ink-2">First opened</dt>
                 <dd className="text-right">{opened}</dd>
