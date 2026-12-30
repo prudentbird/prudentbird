@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { internalMutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { draw } from "./lib/draw";
+import { emailKey } from "./lib/email";
 import { SANTA_GIFT_ID } from "./lib/gifts";
 import { drawAt, seasonFor } from "./lib/season";
 
@@ -136,6 +137,22 @@ export const stocking = query({
       }),
     );
 
-    return { sent, entries };
+    const personal = await ctx.db
+      .query("personalGifts")
+      .withIndex("by_email", (q) => q.eq("emailKey", emailKey(user.email)))
+      .unique();
+
+    return {
+      sent,
+      entries,
+      personal: personal && {
+        _id: personal._id,
+        name: personal.name,
+        giftId: personal.giftId,
+        note: personal.note,
+        from: personal.from,
+        opened: !!personal.openedAt,
+      },
+    };
   },
 });
