@@ -34,10 +34,10 @@ importers:
         version: 0.13.11(typescript@6.0.2)(zod@4.6.7)
       '@vercel/analytics':
         specifier: ^2.0.1
-        version: 2.0.1(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 2.0.1(next@16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@vercel/speed-insights':
         specifier: ^2.1.1
-        version: 2.1.1(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 2.1.1(next@16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       better-auth:
         specifier: ~1.7.32
         version: 1.7.32(@types/react@19.3.4)(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -101,7 +101,7 @@ importers:
         version: 9.39.5(jiti@2.7.0)
       eslint-config-next:
         specifier: 16.5.3
-        version: 16.5.3(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2)
+        version: 16.5.3(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2)
       react-email:
         specifier: ^6.11.24
         version: 6.11.24(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -131,10 +131,10 @@ importers:
         version: 0.13.11(typescript@6.0.2)(zod@4.6.7)
       '@vercel/analytics':
         specifier: ^2.0.1
-        version: 2.0.1(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 2.0.1(next@16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@vercel/speed-insights':
         specifier: ^2.1.1
-        version: 2.1.1(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 2.1.1(next@16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       better-auth:
         specifier: ~1.7.32
         version: 1.7.32(@types/react@19.3.4)(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -228,10 +228,10 @@ importers:
         version: 0.13.11(typescript@6.0.2)(zod@4.6.7)
       '@vercel/analytics':
         specifier: ^2.0.1
-        version: 2.0.1(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 2.0.1(next@16.6.0-canary.40(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@vercel/speed-insights':
         specifier: ^2.1.1
-        version: 2.1.1(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 2.1.1(next@16.6.0-canary.40(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -242,8 +242,8 @@ importers:
         specifier: ^1.97.0
         version: 1.97.0(@types/react@19.3.4)(react@19.3.1)
       next:
-        specifier: 16.5.3
-        version: 16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 16.6.0-canary.40
+        version: 16.6.0-canary.40(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -288,8 +288,8 @@ importers:
         specifier: ^9.39.5
         version: 9.39.5(jiti@2.7.0)
       eslint-config-next:
-        specifier: 16.5.3
-        version: 16.5.3(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2)
+        specifier: 16.6.0-canary.40
+        version: 16.6.0-canary.40(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -316,10 +316,10 @@ importers:
         version: 0.13.11(typescript@6.0.2)(zod@4.6.7)
       '@vercel/analytics':
         specifier: ^2.0.1
-        version: 2.0.1(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 2.0.1(next@16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@vercel/speed-insights':
         specifier: ^2.1.1
-        version: 2.1.1(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 2.1.1(next@16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -410,10 +410,10 @@ importers:
         version: 0.13.11(typescript@6.0.2)(zod@4.6.7)
       '@vercel/analytics':
         specifier: ^2.0.1
-        version: 2.0.1(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 2.0.1(next@16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@vercel/speed-insights':
         specifier: ^2.1.1
-        version: 2.1.1(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 2.1.1(next@16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -1263,8 +1263,14 @@ packages:
   '@next/env@16.5.3':
     resolution: {integrity: sha512-nbG6LWUHzmaOmclRdHMWDlSUXqnCcYGlnDjSWCWt5YeuKNsRec3GQaBuG6mdK1lDYPnGTm6eurl7qbI4rwadwA==}
 
+  '@next/env@16.6.0-canary.40':
+    resolution: {integrity: sha512-uDHmWyze9dPPy0IKdkPYZMRHgXPBR1FJKlDF9iA1h6b4iLq2XlAmAn0Eb+DffUcBM6W6ytoXbeL5iy2FQY9K9w==}
+
   '@next/eslint-plugin-next@16.5.3':
     resolution: {integrity: sha512-n4h3UnNTOGCuab2o9msLmXKU/mWU8dkUeNzsVdq0tgRBgY3vvhR1W01vE3TfUkqvZdDnLQPd9WW4WjVgGRiqpw==}
+
+  '@next/eslint-plugin-next@16.6.0-canary.40':
+    resolution: {integrity: sha512-Gb3Wx8b5jfyVKCHAPbn8unvYXf2Y1JAvfQq4LNyy7Xp7F56655SLV1eSHAg6+5+HGZcbKU6TLGseflURlw3nAQ==}
 
   '@next/safe-image-optimization-darwin-arm64@0.0.5':
     resolution: {integrity: sha512-eLmNqQUXb15/Rxdax/VJAgumutFqlSs5pcWYFYv/34UXaI9uTaguhBcPCkSlJWzrpmtLhDWR/iF86efmmcglJA==}
@@ -1340,6 +1346,12 @@ packages:
     cpu: [arm64]
     os: [darwin]
 
+  '@next/swc-darwin-arm64@16.6.0-canary.40':
+    resolution: {integrity: sha512-PV/GGJ0KoQKQ3CqfVu19f8vDmkTcrkn8GvVguGjaD21bz6bnyvddGJpJTJiDspdrfOcptzfWaRqxLKsGnuR/fw==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [darwin]
+
   '@next/swc-darwin-x64@16.5.0':
     resolution: {integrity: sha512-FRX4oVXdMblWYQNhJF3/tSd4yDtDIcJs4Kogt50kFoSbz/DnU9QGOAw4Imtv25SPs9o33rP7xcFwRG2o9LlnzQ==}
     engines: {node: '>= 10'}
@@ -1348,6 +1360,12 @@ packages:
 
   '@next/swc-darwin-x64@16.5.3':
     resolution: {integrity: sha512-UvvF2wy1pJ/wWflVN5JyfGv2LZjJis9DkubPA3sEtEs6VQ6iYYycmCo4E90BluPY18QVm6cBgRShrpMAKpzzkA==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@next/swc-darwin-x64@16.6.0-canary.40':
+    resolution: {integrity: sha512-watr2uXnQYenimusu9tN9XgJOJPJX2cS4QKQEw3BMOXzTg6g1FI8QgkYvuLW8O3SW+onP9TsdcKBS2o3IhJ12w==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [darwin]
@@ -1364,6 +1382,12 @@ packages:
     cpu: [arm64]
     os: [linux]
 
+  '@next/swc-linux-arm64-gnu@16.6.0-canary.40':
+    resolution: {integrity: sha512-3c84vNT1ZdcSbOMyAzVPexo3hV23g3Shy+xOzEzy7sTcUB9oURZo3kGIcqLGYGOhkVMEL+CAAzB5awKg1B0rXA==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [linux]
+
   '@next/swc-linux-arm64-musl@16.5.0':
     resolution: {integrity: sha512-FflgsUED69t0wt5+Iu0nnQXEvRYum9A8KvJgZCelvILYMke4W/XkZ/uVBcGvLw29kan/n0jCEhCQ7qsUBovXLg==}
     engines: {node: '>= 10'}
@@ -1372,6 +1396,12 @@ packages:
 
   '@next/swc-linux-arm64-musl@16.5.3':
     resolution: {integrity: sha512-SE6N1V+VNpyubI5A0ubBsFs2KLqyUoGLWdR79Wbm5K1xyzOO/37LbYREyQ+8DZtkZajTqDd0trj/9WMV7NNb7g==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [linux]
+
+  '@next/swc-linux-arm64-musl@16.6.0-canary.40':
+    resolution: {integrity: sha512-piiGMlZbHLGo2+aOcMNztdauaYTrMR5SBV5oB1LcINnuHNQtdpizKRgMLUw50CRFzeAYw3yFiJ/AvBVY9HbCnQ==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [linux]
@@ -1388,6 +1418,12 @@ packages:
     cpu: [x64]
     os: [linux]
 
+  '@next/swc-linux-x64-gnu@16.6.0-canary.40':
+    resolution: {integrity: sha512-DyGYR+Hup2Rmd3eYBWEW7oQxk5ImsWL4ATFHjL/Bs5ecAwOSXq06o60rRHISDM3SvTXrGSMaN6FgLS+grYzUYg==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [linux]
+
   '@next/swc-linux-x64-musl@16.5.0':
     resolution: {integrity: sha512-WPirUqmwM9WcBn7J1hVNrr4/Gfm0XOw1Lgbir2xGYOPEJXSOgIGMdDCIfoQr90VL65SwIZcx3ms+IqJO4xf5Gg==}
     engines: {node: '>= 10'}
@@ -1396,6 +1432,12 @@ packages:
 
   '@next/swc-linux-x64-musl@16.5.3':
     resolution: {integrity: sha512-fTRp3ylpYTflgPS0mK5JI0zQVpux2wO8plcuXA/NUb1QsvfGejG4uQREWtiGLwYePQy12UL/QbtUEUXPEbCC1Q==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [linux]
+
+  '@next/swc-linux-x64-musl@16.6.0-canary.40':
+    resolution: {integrity: sha512-KNEKmAabo1e4MJsxFfZV61RnYWbebNGt5B1f3nuSEDh74M1u7UMjS7qnx0Gg05ilM7dgSlh0Bmsoo+w2Nz66rQ==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [linux]
@@ -1412,6 +1454,12 @@ packages:
     cpu: [arm64]
     os: [win32]
 
+  '@next/swc-win32-arm64-msvc@16.6.0-canary.40':
+    resolution: {integrity: sha512-PhJGNhJ1bcaxQsK7vDnCHkR5V5GZnRPfWQeus78QYsJmxnbN3k/MLkBOmNF/LQo8Ule0gWNitY//vKcOLKa14w==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [win32]
+
   '@next/swc-win32-x64-msvc@16.5.0':
     resolution: {integrity: sha512-oYw8PhjiF/vs0EMowkzmCvkZ906dNI3rnTLt2NipsDVJLBtytyvexUQMHc0koRaSNcteSlMuaiRXhU8y6TZvBw==}
     engines: {node: '>= 10'}
@@ -1420,6 +1468,12 @@ packages:
 
   '@next/swc-win32-x64-msvc@16.5.3':
     resolution: {integrity: sha512-TwnpMTU8jLdN/bPCQpCebVV/8piHpVtp8hbKWoowMWNJnclFgWAgO9kfdqiFTes8E7CofNZSgOL6rgHh8NodUA==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [win32]
+
+  '@next/swc-win32-x64-msvc@16.6.0-canary.40':
+    resolution: {integrity: sha512-5uZ5MT8BCwNG+hS7xxZDpKqNp+1nVSVbnbzgfnSB98WORKGV+uHNHAuInuCGWJmSvBa4B90TVueVA9nwpox/5g==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
@@ -2877,6 +2931,15 @@ packages:
       typescript:
         optional: true
 
+  eslint-config-next@16.6.0-canary.40:
+    resolution: {integrity: sha512-gJK2q7AqmewB97K5ez6wyrDBb0qMSrWe80VFFGjRxip/c3OaBsr4zN0BGbeQgY5Pmusfd126LznKnUAn69nCqw==}
+    peerDependencies:
+      eslint: '>=9.0.0'
+      typescript: '>=4.8.4 <6.1.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
   eslint-import-resolver-node@0.3.10:
     resolution: {integrity: sha512-tRrKqFyCaKict5hOd244sL6EQFNycnMQnBe+j8uqGNXYzsImGbGUU4ibtoaBmv5FLwJwcFJNeg1GeVjQfbMrDQ==}
 
@@ -3667,6 +3730,27 @@ packages:
 
   next@16.5.3:
     resolution: {integrity: sha512-B70cRnJcU6bYtTNOp3dA2kQypTQ1hLvqUvKqK/nsuRDXOj6dMpsC3KLk2AFCE3ZAM22/9ZRRbnOkuonQN4k1tA==}
+    engines: {node: '>=20.9.0'}
+    hasBin: true
+    peerDependencies:
+      '@opentelemetry/api': ^1.1.0
+      '@playwright/test': ^1.51.1
+      babel-plugin-react-compiler: '*'
+      react: ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0
+      react-dom: ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0
+      sass: ^1.3.0
+    peerDependenciesMeta:
+      '@opentelemetry/api':
+        optional: true
+      '@playwright/test':
+        optional: true
+      babel-plugin-react-compiler:
+        optional: true
+      sass:
+        optional: true
+
+  next@16.6.0-canary.40:
+    resolution: {integrity: sha512-DLa2JgaeCqbKQA5GMWNX7u7wHpIK/S0LeCIrJKYOOtopUHw+erCCJL2ziveZjM/m/JRBIWSL/O7x891htsaZPw==}
     engines: {node: '>=20.9.0'}
     hasBin: true
     peerDependencies:
@@ -5074,7 +5158,16 @@ snapshots:
 
   '@next/env@16.5.3': {}
 
+  '@next/env@16.6.0-canary.40': {}
+
   '@next/eslint-plugin-next@16.5.3(eslint@9.39.5(jiti@2.7.0))':
+    dependencies:
+      '@eslint-community/eslint-utils': 4.9.1(eslint@9.39.5(jiti@2.7.0))
+      fast-glob: 3.3.1
+    transitivePeerDependencies:
+      - eslint
+
+  '@next/eslint-plugin-next@16.6.0-canary.40(eslint@9.39.5(jiti@2.7.0))':
     dependencies:
       '@eslint-community/eslint-utils': 4.9.1(eslint@9.39.5(jiti@2.7.0))
       fast-glob: 3.3.1
@@ -5134,10 +5227,16 @@ snapshots:
   '@next/swc-darwin-arm64@16.5.3':
     optional: true
 
+  '@next/swc-darwin-arm64@16.6.0-canary.40':
+    optional: true
+
   '@next/swc-darwin-x64@16.5.0':
     optional: true
 
   '@next/swc-darwin-x64@16.5.3':
+    optional: true
+
+  '@next/swc-darwin-x64@16.6.0-canary.40':
     optional: true
 
   '@next/swc-linux-arm64-gnu@16.5.0':
@@ -5146,10 +5245,16 @@ snapshots:
   '@next/swc-linux-arm64-gnu@16.5.3':
     optional: true
 
+  '@next/swc-linux-arm64-gnu@16.6.0-canary.40':
+    optional: true
+
   '@next/swc-linux-arm64-musl@16.5.0':
     optional: true
 
   '@next/swc-linux-arm64-musl@16.5.3':
+    optional: true
+
+  '@next/swc-linux-arm64-musl@16.6.0-canary.40':
     optional: true
 
   '@next/swc-linux-x64-gnu@16.5.0':
@@ -5158,10 +5263,16 @@ snapshots:
   '@next/swc-linux-x64-gnu@16.5.3':
     optional: true
 
+  '@next/swc-linux-x64-gnu@16.6.0-canary.40':
+    optional: true
+
   '@next/swc-linux-x64-musl@16.5.0':
     optional: true
 
   '@next/swc-linux-x64-musl@16.5.3':
+    optional: true
+
+  '@next/swc-linux-x64-musl@16.6.0-canary.40':
     optional: true
 
   '@next/swc-win32-arm64-msvc@16.5.0':
@@ -5170,10 +5281,16 @@ snapshots:
   '@next/swc-win32-arm64-msvc@16.5.3':
     optional: true
 
+  '@next/swc-win32-arm64-msvc@16.6.0-canary.40':
+    optional: true
+
   '@next/swc-win32-x64-msvc@16.5.0':
     optional: true
 
   '@next/swc-win32-x64-msvc@16.5.3':
+    optional: true
+
+  '@next/swc-win32-x64-msvc@16.6.0-canary.40':
     optional: true
 
   '@noble/ciphers@2.4.0': {}
@@ -5985,14 +6102,24 @@ snapshots:
       '@use-gesture/core': 10.3.1
       react: 19.3.1
 
-  '@vercel/analytics@2.0.1(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@vercel/analytics@2.0.1(next@16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
       next: 16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
 
-  '@vercel/speed-insights@2.1.1(next@16.5.3(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@vercel/analytics@2.0.1(next@16.6.0-canary.40(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+    optionalDependencies:
+      next: 16.6.0-canary.40(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+
+  '@vercel/speed-insights@2.1.1(next@16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
       next: 16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+
+  '@vercel/speed-insights@2.1.1(next@16.6.0-canary.40(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+    optionalDependencies:
+      next: 16.6.0-canary.40(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
 
   accepts@1.3.9:
@@ -6621,13 +6748,13 @@ snapshots:
 
   escape-string-regexp@4.0.0: {}
 
-  eslint-config-next@16.5.3(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2):
+  eslint-config-next@16.5.3(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2):
     dependencies:
       '@next/eslint-plugin-next': 16.5.3(eslint@9.39.5(jiti@2.7.0))
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
       eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
+      eslint-plugin-import: 2.32.0(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-jsx-a11y: 6.10.2(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-react: 7.37.5(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-react-hooks: 7.1.1(eslint@9.39.5(jiti@2.7.0))
@@ -6643,13 +6770,13 @@ snapshots:
       - supports-color
       - tsrs
 
-  eslint-config-next@16.5.3(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2):
+  eslint-config-next@16.6.0-canary.40(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2):
     dependencies:
-      '@next/eslint-plugin-next': 16.5.3(eslint@9.39.5(jiti@2.7.0))
+      '@next/eslint-plugin-next': 16.6.0-canary.40(eslint@9.39.5(jiti@2.7.0))
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-import: 2.32.0(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-jsx-a11y: 6.10.2(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-react: 7.37.5(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-react-hooks: 7.1.1(eslint@9.39.5(jiti@2.7.0))
@@ -6673,7 +6800,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0)):
+  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)):
     dependencies:
       '@nolyfill/is-core-module': 1.0.39
       debug: 4.4.3
@@ -6688,11 +6815,36 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0)):
+  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0)):
+    dependencies:
+      '@nolyfill/is-core-module': 1.0.39
+      debug: 4.4.3
+      eslint: 9.39.5(jiti@2.7.0)
+      get-tsconfig: 4.14.8
+      is-bun-module: 2.0.0
+      stable-hash: 0.0.5
+      tinyglobby: 0.2.17
+      unrs-resolver: 1.13.0
+    optionalDependencies:
+      eslint-plugin-import: 2.32.0(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
+    transitivePeerDependencies:
+      - supports-color
+
+  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
       '@typescript-eslint/parser': 8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2)
+      eslint: 9.39.5(jiti@2.7.0)
+      eslint-import-resolver-node: 0.3.10
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
+    transitivePeerDependencies:
+      - supports-color
+
+  eslint-module-utils@2.14.0(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0)):
+    dependencies:
+      debug: 3.2.7
+    optionalDependencies:
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
       eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0))
@@ -6710,7 +6862,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
+      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
       hasown: 2.0.4
       is-core-module: 2.19.0
       is-glob: 4.0.3
@@ -6739,7 +6891,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.2))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
+      eslint-module-utils: 2.14.0(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
       hasown: 2.0.4
       is-core-module: 2.19.0
       is-glob: 4.0.3
@@ -7530,6 +7682,34 @@ snapshots:
       '@next/swc-linux-x64-musl': 16.5.3
       '@next/swc-win32-arm64-msvc': 16.5.3
       '@next/swc-win32-x64-msvc': 16.5.3
+      babel-plugin-react-compiler: 1.0.0
+      sharp: 0.35.6(@types/node@26.6.12)
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@next/safe-image-optimization-wasm32'
+      - '@types/node'
+      - babel-plugin-macros
+
+  next@16.6.0-canary.40(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    dependencies:
+      '@next/env': 16.6.0-canary.40
+      '@next/safe-image-optimization': 0.0.5
+      '@swc/helpers': 0.5.24
+      baseline-browser-mapping: 2.11.46
+      caniuse-lite: 1.0.30001835
+      postcss: 8.5.23
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      styled-jsx: 5.1.6(@babel/core@7.29.21)(react@19.3.1)
+    optionalDependencies:
+      '@next/swc-darwin-arm64': 16.6.0-canary.40
+      '@next/swc-darwin-x64': 16.6.0-canary.40
+      '@next/swc-linux-arm64-gnu': 16.6.0-canary.40
+      '@next/swc-linux-arm64-musl': 16.6.0-canary.40
+      '@next/swc-linux-x64-gnu': 16.6.0-canary.40
+      '@next/swc-linux-x64-musl': 16.6.0-canary.40
+      '@next/swc-win32-arm64-msvc': 16.6.0-canary.40
+      '@next/swc-win32-x64-msvc': 16.6.0-canary.40
       babel-plugin-react-compiler: 1.0.0
       sharp: 0.35.6(@types/node@26.6.12)
     transitivePeerDependencies:
