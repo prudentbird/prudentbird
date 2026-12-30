@@ -47,7 +47,7 @@ export default function GiftsSwapped({
         {greeting}{" "}
         {one
           ? "You sent a gift on santa.prudentbird.com before Christmas. The swap has happened, and a stranger’s gift is in your stocking, with the note they wrote you."
-          : `You sent gifts on santa.prudentbird.com before Christmas. The swap has happened, and ${giftCount} from strangers are in your stocking, each with a note.`}
+          : `You sent gifts on santa.prudentbird.com before Christmas. The swap has happened, and ${giftCount} gifts from strangers are in your stocking, each with a note.`}
       </Text>
       <Button
         href={STOCKING}
